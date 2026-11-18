@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+
+  backend:
+    name: Backend · cobertura mínima 80 %
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Tests con umbral bloqueante del 80 %
+        run: >
+          pytest
+          --cov=app
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-fail-under=80
+
+      - name: Publicar el informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-backend
+          path: backend/coverage.xml
+          if-no-files-found: warn
+
+  desktop:
+    name: Desktop · cobertura mínima 80 %
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Compilar, probar y medir cobertura (JUnit 5 + JaCoCo)
+        run: mvn -B -ntp verify
+
+      - name: Exigir cobertura de líneas ≥ 80 %
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ ! -f "$CSV" ]; then
+            echo "No existe $CSV: falta el informe de JaCoCo (jacoco-maven-plugin:report)"
+            exit 1
+          fi
+          # Columnas del CSV: 8 = LINE_MISSED, 9 = LINE_COVERED
+          awk -F, 'NR > 1 { perdidas += $8; cubiertas += $9 }
+                   END {
+                     total = cubiertas + perdidas
+                     if (total == 0) { print "Sin datos de cobertura"; exit 1 }
+                     porcentaje = cubiertas * 100 / total
+                     printf "Cobertura de líneas: %d de %d = %.2f %%\n", cubiertas, total, porcentaje
+                     if (porcentaje < 80) {
+                       print "Por debajo del mínimo del 80 %"
+                       exit 1
+                     }
+                   }' "$CSV"
+
+      - name: Publicar el informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-desktop
+          path: desktop/target/site/jacoco/
+          if-no-files-found: warn
