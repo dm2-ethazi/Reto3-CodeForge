@@ -1,0 +1,64 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# IDE and editor files
+.vs/
+.idea/
+.vscode/
+.gradle/
+.consulo/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+*.unityproj
+*.tmp
+*.orig
+*.swp
+*.swo
+
+# Build outputs
+*.apk
+*.aab
+*.app
+*.exe
+*.x86
+*.x86_64
+*.dll.mdb
+
+# Crash and diagnostic files
+sysinfo.txt
+*.stackdump
+
+# macOS / Windows
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Optional: local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Keep Unity .meta files tracked.
+# Do not ignore *.meta files.
