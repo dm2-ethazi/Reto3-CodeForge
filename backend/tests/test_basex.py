@@ -45,18 +45,51 @@ def test_disponible_es_falso_si_no_hay_conexion() -> None:
 
 
 def test_guardar_hace_put_con_la_ruta_del_documento() -> None:
-    cliente, peticiones = _cliente(lambda peticion: httpx.Response(201))
+    def handler(peticion: httpx.Request) -> httpx.Response:
+        # La colección ya existe; solo se escribe el documento.
+        if peticion.method == "GET":
+            return httpx.Response(200, text="")
+        return httpx.Response(201)
+
+    cliente, peticiones = _cliente(handler)
 
     cliente.guardar("dobby", "<personaje/>")
 
-    assert peticiones[0].method == "PUT"
-    assert peticiones[0].url.path.endswith("/rest/anuario/personajes/dobby.xml")
-    assert peticiones[0].read() == b"<personaje/>"
-    assert peticiones[0].headers["content-type"].startswith("application/xml")
+    assert peticiones[0].method == "GET"
+    documento = peticiones[1]
+    assert documento.method == "PUT"
+    assert documento.url.path.endswith("/rest/anuario/personajes/dobby.xml")
+    assert documento.read() == b"<personaje/>"
+    assert documento.headers["content-type"].startswith("application/xml")
+
+
+def test_la_primera_escritura_crea_la_coleccion() -> None:
+    def handler(peticion: httpx.Request) -> httpx.Response:
+        if peticion.method == "GET":
+            return httpx.Response(404, text="Database 'anuario' was not found.")
+        if peticion.url.path == "/rest/anuario":
+            return httpx.Response(201)
+        return httpx.Response(201)
+
+    cliente, peticiones = _cliente(handler)
+
+    cliente.guardar("dobby", "<personaje/>")
+    cliente.guardar("luna", "<personaje/>")
+
+    assert [p.method for p in peticiones] == ["GET", "PUT", "PUT", "PUT"]
+    assert peticiones[1].url.path == "/rest/anuario"
+    assert peticiones[2].url.path.endswith("dobby.xml")
+    # La colección se comprueba una sola vez por proceso.
+    assert peticiones[3].url.path.endswith("luna.xml")
 
 
 def test_guardar_documento_invalido_responde_xml_invalido() -> None:
-    cliente, _ = _cliente(lambda peticion: httpx.Response(400))
+    def handler(peticion: httpx.Request) -> httpx.Response:
+        if peticion.method == "GET":
+            return httpx.Response(200, text="")
+        return httpx.Response(400)
+
+    cliente, _ = _cliente(handler)
 
     with pytest.raises(ApiError) as error:
         cliente.guardar("dobby", "<personaje/>")
@@ -87,7 +120,10 @@ def test_listar_construye_xquery_con_filtros_escapados() -> None:
 
     cliente.listar("Gryffindor", "O'Hara")
 
-    consulta = peticiones[0].url.params.get("query", "")
+    # La primera petición asegura la colección; la última es la consulta XQuery.
+    consulta = peticiones[-1].read().decode("utf-8")
+    assert peticiones[-1].headers["content-type"].startswith("application/xml")
+    assert '<query xmlns="http://basex.org/rest">' in consulta
     assert "collection('anuario/personajes')" in consulta
     assert "'Gryffindor'" in consulta
     # La aguja va en minúsculas, sin comodines y con la comilla escapada.
@@ -105,7 +141,7 @@ def test_modificar_rol_ejecuta_la_actualizacion_y_devuelve_el_documento() -> Non
 
     documento = cliente.modificar_rol("albus-dumbledore", "Director")
 
-    consulta = peticiones[0].url.params.get("query", "")
+    consulta = peticiones[0].read().decode("utf-8")
     assert "replace value of node" in consulta
     assert "<rol>Director</rol>" in documento
 

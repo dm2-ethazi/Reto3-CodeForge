@@ -30,6 +30,11 @@ pip install -e ".[dev]"
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
+Cuentas de la demo en Compose: `admin@anuario.local` / `Admin12345` y
+`auror@anuario.local` / `Auror12345`. La base XML es BaseX 12.4 —el registro
+oficial ya no publica la rama 11, y el REST y XQuery usados son los mismos— con
+su interfaz en `http://127.0.0.1:1984/rest` (usuario `admin`).
+
 Documentación interactiva: `http://127.0.0.1:8000/docs` y el contrato formal en
 `/openapi.json`.
 

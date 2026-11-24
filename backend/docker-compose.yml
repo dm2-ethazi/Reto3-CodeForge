@@ -5,11 +5,13 @@ services:
     build: .
     container_name: anuario-api
     ports:
-      - "8000:8000"
+      # El puerto del host es configurable para no chocar con otros servicios.
+      - "${ANUARIO_PUERTO:-8000}:8000"
     environment:
       ANUARIO_ENTORNO: demo
       ANUARIO_DATABASE_URL: postgresql://anuario:anuario@postgres:5432/anuario
-      ANUARIO_BASEX_URL: http://basex:1984
+      # BaseX sirve REST por HTTP en 8080 (1984 es el protocolo cliente/servidor).
+      ANUARIO_BASEX_URL: http://basex:8080
       ANUARIO_BASEX_USUARIO: admin
       ANUARIO_BASEX_CLAVE: admin
       ANUARIO_DATOS_DIR: /app/datos
@@ -49,12 +51,18 @@ services:
     restart: unless-stopped
 
   basex:
-    image: basex/basexhttp:11
+    # Imagen oficial (GitHub Container Registry). El registro solo publica las
+    # ramas 12 y 13: se fija 12.4, con el mismo REST y XQuery que el 11 del contrato.
+    image: ghcr.io/basexdb/basex:12.4
     container_name: anuario-basex
+    environment:
+      # Solo se aplica en el primer arranque; después se cambia desde la DBA.
+      BASEX_ADMIN_PASSWORD: admin
     ports:
-      - "1984:1984"
+      # 1984 en el host (el puerto que documenta el contrato) apunta al REST del contenedor.
+      - "1984:8080"
     volumes:
-      - basexdata:/srv/basex/data
+      - basexdata:/opt/basex/data
     restart: unless-stopped
 
 volumes:

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from threading import RLock
 from typing import Any
+from xml.sax.saxutils import escape
 
 import httpx
 from lxml import etree
@@ -40,6 +41,7 @@ class BaseXRest:
         self._coleccion = ajustes.basex_coleccion
         self._auth = (ajustes.basex_usuario, ajustes.basex_clave)
         self._cliente = cliente or httpx.Client(timeout=10.0)
+        self._coleccion_lista = False
 
     # --- Infraestructura ---------------------------------------------------
     def _ruta(self, sufijo: str = "") -> str:
@@ -63,7 +65,24 @@ class BaseXRest:
             return False
 
     # --- Operaciones del contrato -----------------------------------------
+    def _asegurar_coleccion(self) -> None:
+        """BaseX no crea la base al guardar un documento: hay que crearla antes."""
+        if self._coleccion_lista:
+            return
+        respuesta = self._peticion("GET", f"/{self._coleccion}")
+        if respuesta.status_code == 404:
+            creada = self._peticion("PUT", f"/{self._coleccion}")
+            if creada.status_code >= 400:
+                raise ApiError(
+                    "BASE_XML_NO_DISPONIBLE",
+                    f"No se pudo crear la colección XML «{self._coleccion}».",
+                    503,
+                )
+            LOGGER.info("basex_coleccion_creada", coleccion=self._coleccion)
+        self._coleccion_lista = True
+
     def guardar(self, slug: str, documento: str) -> None:
+        self._asegurar_coleccion()
         respuesta = self._peticion(
             "PUT",
             f"/{self._coleccion}/personajes/{slug}.xml",
@@ -86,6 +105,7 @@ class BaseXRest:
         return respuesta.text
 
     def listar(self, casa: str | None, consulta: str | None) -> str:
+        self._asegurar_coleccion()
         condiciones = ["true()"]
         if casa:
             condiciones.append(f"$p/*:personaje/*:casa = {_literal(casa)}")
@@ -126,7 +146,22 @@ class BaseXRest:
         return self._consulta(xquery)
 
     def _consulta(self, xquery: str) -> str:
-        respuesta = self._peticion("POST", params={"query": xquery})
+        """Ejecuta la consulta con el XML que espera el REST desde BaseX 7.2.
+
+        El cuerpo crudo ya no se evalúa como XQuery: hay que enviar
+        ``<query><text>…</text></query>`` en el espacio de nombres del REST. El
+        texto va escapado, así que la consulta no puede inyectar marcado.
+        """
+        cuerpo = (
+            '<query xmlns="http://basex.org/rest"><text>'
+            f"{escape(xquery)}"
+            "</text></query>"
+        )
+        respuesta = self._peticion(
+            "POST",
+            content=cuerpo.encode("utf-8"),
+            headers={"Content-Type": "application/xml; charset=utf-8"},
+        )
         if respuesta.status_code >= 400:
             raise ApiError(
                 "BASE_XML_NO_DISPONIBLE",

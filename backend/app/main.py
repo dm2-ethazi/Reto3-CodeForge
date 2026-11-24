@@ -86,6 +86,28 @@ def _sembrar_personajes(cont: Contenedor) -> None:
     LOGGER.info("personajes_demo_sembrados", total=len(demo))
 
 
+def _sincronizar_xml(cont: Contenedor) -> None:
+    """Vuelca a BaseX los personajes ya guardados en la fuente de verdad.
+
+    Sin esto, un volumen de BaseX recién creado solo tendría los documentos que
+    se escriban a partir de ese arranque, y el listado XML no coincidiría con
+    el catálogo. Con el almacén en memoria no hay nada que recuperar.
+    """
+    if cont.almacen_xml.nombre != "basex":
+        return
+    if not cont.almacen_xml.disponible():
+        LOGGER.warning("xml_no_disponible_al_arranque")
+        return
+    try:
+        personajes = cont.personajes.todas()
+    except Exception:  # noqa: BLE001 - el arranque no depende del volcado XML
+        LOGGER.warning("xml_sin_sincronizar_al_arranque")
+        return
+    for personaje in personajes:
+        cont.servicio_xml.sincronizar(personaje)
+    LOGGER.info("xml_sincronizado", total=len(personajes))
+
+
 def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
     """Fábrica de la aplicación; las pruebas le pasan sus propios ajustes."""
     ajustes = config or Ajustes()
@@ -97,6 +119,7 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
         _preparar_directorios(cont)
         _sembrar_usuarios(cont)
         _sembrar_personajes(cont)
+        _sincronizar_xml(cont)
         if ajustes.entorno != "dev" and "cambiar-en-produccion" in ajustes.jwt_secreto:
             LOGGER.warning("jwt_secreto_por_defecto", entorno=ajustes.entorno)
         LOGGER.info(
