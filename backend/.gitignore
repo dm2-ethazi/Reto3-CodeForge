@@ -1,0 +1,20 @@
+# Entorno y cachés de Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# Cobertura y artefactos de pruebas
+coverage.xml
+.coverage
+htmlcov/
+
+# Configuración local con secretos: solo se versiona .env.example
+.env
+
+# Datos generados en ejecución (medios, instantáneas, exportaciones)
+datos/

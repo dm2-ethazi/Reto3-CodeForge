@@ -1,0 +1,242 @@
+"""Modelo canónico del anuario.
+
+Los nombres en castellano son los del contrato y del DDL; la API los publica en
+camelCase (``longitudCm``, ``nombreLugar``, ``actualizadoEn``) mediante el
+generador de alias, tal como muestra el anexo B.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+from uuid import UUID, uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.alias_generators import to_camel
+
+
+class Casa(StrEnum):
+    """Dominio cerrado de casas: el SGBD aplica la misma lista con un DOMAIN."""
+
+    GRYFFINDOR = "Gryffindor"
+    SLYTHERIN = "Slytherin"
+    RAVENCLAW = "Ravenclaw"
+    HUFFLEPUFF = "Hufflepuff"
+    SIN_CASA = "SinCasa"
+
+
+class Rol(StrEnum):
+    """Roles de acceso: visitante lee, auror escribe medios, admin lo controla todo."""
+
+    VISITANTE = "VISITANTE"
+    AUROR = "AUROR"
+    ADMIN = "ADMIN"
+
+
+class ModeloAnuario(BaseModel):
+    """Base con alias camelCase y lectura por nombre original."""
+
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        str_strip_whitespace=True,
+    )
+
+
+class Varita(ModeloAnuario):
+    """Tipo compuesto del SGBD: siempre se lee junto al personaje."""
+
+    madera: str | None = Field(default=None, max_length=40)
+    nucleo: str | None = Field(default=None, max_length=40)
+    longitud_cm: float | None = Field(default=None, ge=0, le=50)
+
+    @field_validator("madera", "nucleo", mode="before")
+    @classmethod
+    def _vacio_a_nulo(cls, valor: object) -> object:
+        if isinstance(valor, str) and not valor.strip():
+            return None
+        return valor
+
+    def util(self) -> bool:
+        """Una varita sin ningún dato útil no se guarda como objeto vacío."""
+        return any(valor is not None for valor in (self.madera, self.nucleo, self.longitud_cm))
+
+
+class UbicacionMuggle(ModeloAnuario):
+    """Lugar favorito en una ciudad muggle, con coordenadas redondeadas a 6 decimales."""
+
+    latitud: float = Field(ge=-90, le=90)
+    longitud: float = Field(ge=-180, le=180)
+    nombre_lugar: str = Field(min_length=1, max_length=100)
+
+    @field_validator("latitud", "longitud")
+    @classmethod
+    def _redondear(cls, valor: float) -> float:
+        return round(valor, 6)
+
+
+class Medios(ModeloAnuario):
+    """Referencias por huella SHA-256; el binario vive en el volumen de datos."""
+
+    retrato: str | None = None
+    video: str | None = None
+    autorretrato: str | None = None
+
+
+class Personaje(ModeloAnuario):
+    """Ficha completa del anuario: la unidad que comparten SQL, XML, CSV y binario."""
+
+    id: UUID = Field(default_factory=uuid4)
+    slug: str = Field(min_length=1, max_length=80)
+    nombre: str = Field(min_length=1, max_length=120)
+    casa: Casa = Casa.SIN_CASA
+    rol: str | None = Field(default=None, max_length=40)
+    alias: list[str] = Field(default_factory=list)
+    varita: Varita | None = None
+    ubicacion_muggle: UbicacionMuggle | None = None
+    descripcion: str | None = None
+    medios: Medios = Field(default_factory=Medios)
+    creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    actualizado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    # Internos: no se publican en la API pero se conservan para trazabilidad.
+    eliminado: bool = Field(default=False, exclude=True)
+    datos_origen: dict[str, Any] = Field(default_factory=dict, exclude=True)
+
+
+class PersonajeResumen(ModeloAnuario):
+    """Fila de listado: lo justo para pintar la rejilla de retratos."""
+
+    id: UUID
+    slug: str
+    nombre: str
+    casa: Casa
+    rol: str | None = None
+    alias: list[str] = Field(default_factory=list)
+    retrato: str | None = None
+    actualizado_en: datetime
+
+    @classmethod
+    def desde_personaje(cls, personaje: Personaje) -> PersonajeResumen:
+        return cls(
+            id=personaje.id,
+            slug=personaje.slug,
+            nombre=personaje.nombre,
+            casa=personaje.casa,
+            rol=personaje.rol,
+            alias=list(personaje.alias),
+            retrato=personaje.medios.retrato,
+            actualizado_en=personaje.actualizado_en,
+        )
+
+
+class Pagina(ModeloAnuario):
+    """Respuesta paginada con los nombres del contrato 5.1."""
+
+    total: int
+    pagina: int
+    tamano: int
+    paginas: int
+    elementos: list[PersonajeResumen]
+
+
+class PersonajeAlta(ModeloAnuario):
+    """Cuerpo de alta. El slug es opcional: si falta se deriva del nombre."""
+
+    nombre: str = Field(min_length=1, max_length=120)
+    slug: str | None = Field(default=None, max_length=80)
+    casa: Casa = Casa.SIN_CASA
+    rol: str | None = Field(default=None, max_length=40)
+    alias: list[str] = Field(default_factory=list)
+    varita: Varita | None = None
+    ubicacion_muggle: UbicacionMuggle | None = None
+    descripcion: str | None = None
+
+
+class PersonajeParche(ModeloAnuario):
+    """Modificación parcial: solo se tocan los campos enviados."""
+
+    nombre: str | None = Field(default=None, min_length=1, max_length=120)
+    casa: Casa | None = None
+    rol: str | None = Field(default=None, max_length=40)
+    alias: list[str] | None = None
+    varita: Varita | None = None
+    ubicacion_muggle: UbicacionMuggle | None = None
+    descripcion: str | None = None
+
+
+class UbicacionEntrada(ModeloAnuario):
+    """Cuerpo del PUT de geolocalización muggle."""
+
+    latitud: float = Field(ge=-90, le=90)
+    longitud: float = Field(ge=-180, le=180)
+    nombre_lugar: str = Field(min_length=1, max_length=100)
+
+
+class Usuario(ModeloAnuario):
+    """Cuenta de la API. El hash nunca se serializa."""
+
+    id: UUID = Field(default_factory=uuid4)
+    correo: str = Field(min_length=3, max_length=120)
+    rol: Rol
+    hash_clave: str = Field(exclude=True)
+    creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class TokenEntrada(ModeloAnuario):
+    """Credenciales del login."""
+
+    correo: str = Field(min_length=3, max_length=120)
+    clave: str = Field(min_length=1, max_length=128)
+
+
+class TokenRespuesta(BaseModel):
+    """Respuesta estándar OAuth2 para que la usen los tres clientes."""
+
+    # Sin alias camelCase: los clientes esperan los nombres OAuth2 habituales.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    rol: Rol
+    correo: str
+
+
+class Perfil(ModeloAnuario):
+    """Perfil del token actual (``GET /auth/yo``)."""
+
+    id: UUID
+    correo: str
+    rol: Rol
+
+
+class EstadoImportacion(StrEnum):
+    EN_CURSO = "EN_CURSO"
+    OK = "OK"
+    ERROR = "ERROR"
+
+
+class Importacion(ModeloAnuario):
+    """Trabajo de ingesta con su checkpoint reanudable."""
+
+    id: UUID = Field(default_factory=uuid4)
+    iniciada_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    finalizada_en: datetime | None = None
+    ultima_pagina: int = 0
+    registros: int = 0
+    descartados: int = 0
+    estado: EstadoImportacion = EstadoImportacion.EN_CURSO
+    mensaje: str | None = None
+
+
+class FiltroPersonajes(ModeloAnuario):
+    """Filtros ya validados que recibe el repositorio."""
+
+    q: str | None = None
+    casa: Casa | None = None
+    rol: str | None = None
+    orden: str = "nombre"
+    pagina: int = 1
+    tamano: int = 20
