@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Esquema del anuario (contrato 8.2). Todo documento entra en BaseX validado. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="https://anuario.hogwarts/schema/v1"
+           xmlns="https://anuario.hogwarts/schema/v1"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="casaTipo">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Gryffindor"/>
+      <xs:enumeration value="Slytherin"/>
+      <xs:enumeration value="Ravenclaw"/>
+      <xs:enumeration value="Hufflepuff"/>
+      <xs:enumeration value="SinCasa"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="personaje">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="nombre" type="xs:string"/>
+        <xs:element name="casa" type="casaTipo"/>
+        <xs:element name="rol" type="xs:string" minOccurs="0"/>
+        <xs:element name="alias" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="alias" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="varita" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="madera" type="xs:string"/>
+            <xs:attribute name="nucleo" type="xs:string"/>
+            <xs:attribute name="longitud_cm" type="xs:decimal"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="ubicacion_muggle" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="nombre_lugar" type="xs:string"/>
+            </xs:sequence>
+            <xs:attribute name="latitud" type="xs:decimal" use="required"/>
+            <xs:attribute name="longitud" type="xs:decimal" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="medios" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="retrato" type="xs:string"/>
+            <xs:attribute name="autorretrato" type="xs:string"/>
+            <xs:attribute name="video" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="slug" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

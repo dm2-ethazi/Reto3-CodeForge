@@ -1,0 +1,198 @@
+"""Base XML nativa.
+
+Dos implementaciones de la misma interfaz:
+
+* :class:`BaseXRest` habla con BaseX 11 por su interfaz REST (``/rest``): guarda
+  documentos, los consulta con XQuery y los modifica con XQuery Update.
+* :class:`XmlMemoria` mantiene los documentos en memoria para el CI, donde no hay
+  BaseX arrancado. La consulta XQuery libre no se simula: devuelve 503, porque
+  fingirla daría una falsa sensación de cumplimiento del pliego.
+"""
+
+from __future__ import annotations
+
+from threading import RLock
+from typing import Any
+
+import httpx
+from lxml import etree
+
+from app.core.config import Ajustes
+from app.core.errors import ApiError
+from app.core.logging import obtener_logger
+
+LOGGER = obtener_logger("anuario.basex")
+NS = "https://anuario.hogwarts/schema/v1"
+
+
+def _literal(valor: str) -> str:
+    """Escapa un literal XQuery entrecomillado (nunca se interpola sin escapar)."""
+    return "'" + valor.replace("&", "&amp;").replace("'", "''") + "'"
+
+
+class BaseXRest:
+    """Cliente de la base XML nativa por HTTP."""
+
+    nombre = "basex"
+
+    def __init__(self, ajustes: Ajustes, cliente: httpx.Client | None = None) -> None:
+        self._base = ajustes.basex_url.rstrip("/")
+        self._coleccion = ajustes.basex_coleccion
+        self._auth = (ajustes.basex_usuario, ajustes.basex_clave)
+        self._cliente = cliente or httpx.Client(timeout=10.0)
+
+    # --- Infraestructura ---------------------------------------------------
+    def _ruta(self, sufijo: str = "") -> str:
+        return f"{self._base}/rest{sufijo}"
+
+    def _peticion(self, metodo: str, sufijo: str = "", **kwargs: Any) -> httpx.Response:
+        try:
+            return self._cliente.request(metodo, self._ruta(sufijo), auth=self._auth, **kwargs)
+        except httpx.HTTPError as exc:
+            LOGGER.error("basex_no_disponible", detalle=type(exc).__name__)
+            raise ApiError(
+                "BASE_XML_NO_DISPONIBLE",
+                "La base XML nativa no responde.",
+                503,
+            ) from exc
+
+    def disponible(self) -> bool:
+        try:
+            return self._peticion("GET").status_code == 200
+        except ApiError:
+            return False
+
+    # --- Operaciones del contrato -----------------------------------------
+    def guardar(self, slug: str, documento: str) -> None:
+        respuesta = self._peticion(
+            "PUT",
+            f"/{self._coleccion}/personajes/{slug}.xml",
+            content=documento.encode("utf-8"),
+            headers={"Content-Type": "application/xml; charset=utf-8"},
+        )
+        if respuesta.status_code >= 400:
+            raise ApiError(
+                "XML_INVALIDO",
+                f"BaseX rechazó el documento de «{slug}» ({respuesta.status_code}).",
+                422,
+            )
+
+    def obtener(self, slug: str) -> str | None:
+        respuesta = self._peticion("GET", f"/{self._coleccion}/personajes/{slug}.xml")
+        if respuesta.status_code == 404:
+            return None
+        if respuesta.status_code >= 400:
+            raise ApiError("BASE_XML_NO_DISPONIBLE", "No se pudo leer el documento XML.", 503)
+        return respuesta.text
+
+    def listar(self, casa: str | None, consulta: str | None) -> str:
+        condiciones = ["true()"]
+        if casa:
+            condiciones.append(f"$p/*:personaje/*:casa = {_literal(casa)}")
+        if consulta:
+            # Se normalizan los dos lados: el texto del documento y la aguja.
+            aguja = _literal(consulta.lower())
+            condiciones.append(
+                "contains(translate(lower-case($p/*:personaje/*:nombre), "
+                "'áéíóúüñ', 'aeiouun'), "
+                f"translate({aguja}, 'áéíóúüñ', 'aeiouun'))"
+            )
+        xquery = (
+            "<fichas>{"
+            f"for $p in collection('{self._coleccion}/personajes')"
+            f" where {' and '.join(condiciones)}"
+            " order by $p/*:personaje/*:nombre"
+            " return <ficha slug=\"{$p/*:personaje/@slug/string()}\""
+            " casa=\"{$p/*:personaje/*:casa/string()}\""
+            " rol=\"{$p/*:personaje/*:rol/string()}\">"
+            "{$p/*:personaje/*:nombre/text()}</ficha>"
+            "}</fichas>"
+        )
+        return self._consulta(xquery)
+
+    def modificar_rol(self, slug: str, rol: str) -> str:
+        """Modificación persistente con XQuery Update (apartado 8.3)."""
+        xquery = (
+            f"let $doc := doc('{self._coleccion}/personajes/{slug}.xml') "
+            f"return replace value of node $doc/*:personaje/*:rol with {_literal(rol)}"
+        )
+        self._consulta(xquery)
+        documento = self.obtener(slug)
+        if documento is None:
+            raise ApiError("NO_ENCONTRADO", f"No existe el documento XML de «{slug}».", 404)
+        return documento
+
+    def consulta(self, xquery: str) -> str:
+        return self._consulta(xquery)
+
+    def _consulta(self, xquery: str) -> str:
+        respuesta = self._peticion("POST", params={"query": xquery})
+        if respuesta.status_code >= 400:
+            raise ApiError(
+                "BASE_XML_NO_DISPONIBLE",
+                "BaseX no pudo ejecutar la consulta.",
+                503,
+            )
+        return respuesta.text
+
+
+class XmlMemoria:
+    """Doble en memoria de la base XML, con las mismas operaciones."""
+
+    nombre = "memoria"
+
+    def __init__(self) -> None:
+        self._documentos: dict[str, str] = {}
+        self._lock = RLock()
+
+    def disponible(self) -> bool:
+        return True
+
+    def guardar(self, slug: str, documento: str) -> None:
+        with self._lock:
+            self._documentos[slug] = documento
+
+    def obtener(self, slug: str) -> str | None:
+        with self._lock:
+            return self._documentos.get(slug)
+
+    def listar(self, casa: str | None, consulta: str | None) -> str:
+        with self._lock:
+            documentos = list(self._documentos.values())
+        raiz = etree.Element("fichas")
+        for documento in documentos:
+            arbol = etree.fromstring(documento.encode("utf-8"))
+            nodo_casa = arbol.find(f"{{{NS}}}casa")
+            valor_casa = nodo_casa.text if nodo_casa is not None else None
+            if casa and valor_casa != casa:
+                continue
+            nombre = arbol.findtext(f"{{{NS}}}nombre", default="")
+            if consulta and consulta.casefold() not in nombre.casefold():
+                continue
+            ficha = etree.SubElement(raiz, "ficha")
+            ficha.set("slug", arbol.get("slug", ""))
+            ficha.set("casa", valor_casa or "")
+            ficha.set("rol", arbol.findtext(f"{{{NS}}}rol", default=""))
+            ficha.text = nombre
+        return etree.tostring(raiz, encoding="unicode")
+
+    def modificar_rol(self, slug: str, rol: str) -> str:
+        with self._lock:
+            documento = self._documentos.get(slug)
+            if documento is None:
+                raise ApiError("NO_ENCONTRADO", f"No existe el documento XML de «{slug}».", 404)
+            arbol = etree.fromstring(documento.encode("utf-8"))
+            nodo_rol = arbol.find(f"{{{NS}}}rol")
+            if nodo_rol is None:
+                nodo_rol = etree.SubElement(arbol, f"{{{NS}}}rol")
+            nodo_rol.text = rol
+            nuevo = etree.tostring(arbol, encoding="unicode")
+            self._documentos[slug] = nuevo
+            return nuevo
+
+    def consulta(self, xquery: str) -> str:
+        raise ApiError(
+            "BASE_XML_NO_DISPONIBLE",
+            "La consulta XQuery libre necesita BaseX; no hay base nativa configurada.",
+            503,
+        )

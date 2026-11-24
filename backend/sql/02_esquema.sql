@@ -1,0 +1,76 @@
+-- Esquema del anuario: material, usuario, importacion y personaje (con herencia).
+
+CREATE TABLE material (
+    sha256     CHAR(64) PRIMARY KEY,
+    tipo       VARCHAR(16) NOT NULL CHECK (tipo IN ('RETRATO', 'AUTORRETRATO', 'VIDEO')),
+    mime       VARCHAR(60) NOT NULL,
+    bytes      BIGINT NOT NULL CHECK (bytes > 0),
+    duracion_s SMALLINT CHECK (duracion_s IS NULL OR duracion_s BETWEEN 1 AND 60),
+    ruta       TEXT NOT NULL,
+    creado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE usuario (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    correo     VARCHAR(120) NOT NULL UNIQUE,
+    hash_clave TEXT NOT NULL,
+    rol        VARCHAR(16) NOT NULL CHECK (rol IN ('VISITANTE', 'AUROR', 'ADMIN')),
+    creado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE importacion (
+    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    iniciada_en   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finalizada_en TIMESTAMPTZ,
+    ultima_pagina INTEGER NOT NULL DEFAULT 0,
+    registros     INTEGER NOT NULL DEFAULT 0,
+    descartados   INTEGER NOT NULL DEFAULT 0,
+    estado        VARCHAR(16) NOT NULL CHECK (estado IN ('EN_CURSO', 'OK', 'ERROR'))
+);
+
+CREATE TABLE personaje (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    slug             VARCHAR(80) NOT NULL UNIQUE,
+    nombre           VARCHAR(120) NOT NULL,
+    casa             casa_hogwarts NOT NULL,
+    rol              VARCHAR(40),
+    alias            TEXT[] NOT NULL DEFAULT '{}',
+    varita           tipo_varita,
+    ubicacion_muggle tipo_ubicacion,
+    descripcion      TEXT,
+    datos_origen     JSONB NOT NULL DEFAULT '{}'::jsonb,
+    retrato_sha      CHAR(64) REFERENCES material (sha256),
+    autorretrato_sha CHAR(64) REFERENCES material (sha256),
+    video_sha        CHAR(64) REFERENCES material (sha256),
+    eliminado        BOOLEAN NOT NULL DEFAULT false,
+    creado_en        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    actualizado_en   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Herencia de tablas: el personal del castillo comparte identidad con el
+-- personaje y añade su cargo. Una consulta a `personaje` los devuelve también.
+CREATE TABLE personal_hogwarts (
+    cargo        VARCHAR(60),
+    departamento VARCHAR(80)
+) INHERITS (personaje);
+
+-- Array de alias: búsqueda directa por cualquiera de ellos sin JOIN.
+CREATE INDEX ix_alias ON personaje USING GIN (alias);
+
+-- Búsqueda textual de nombre y descripción.
+CREATE INDEX ix_busqueda ON personaje
+    USING GIN (to_tsvector('spanish'::regconfig, nombre || ' ' || coalesce(descripcion, '')));
+
+CREATE INDEX ix_casa ON personaje (casa);
+CREATE INDEX ix_actualizado ON personaje (actualizado_en DESC);
+
+CREATE OR REPLACE FUNCTION tocar_actualizado() RETURNS trigger AS $$
+BEGIN
+    NEW.actualizado_en := now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tr_personaje_actualizado
+    BEFORE UPDATE ON personaje
+    FOR EACH ROW EXECUTE FUNCTION tocar_actualizado();
