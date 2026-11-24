@@ -1,0 +1,63 @@
+# Despliegue de referencia: `docker compose up -d --build` y esperar a /health.
+services:
+
+  api:
+    build: .
+    container_name: anuario-api
+    ports:
+      - "8000:8000"
+    environment:
+      ANUARIO_ENTORNO: demo
+      ANUARIO_DATABASE_URL: postgresql://anuario:anuario@postgres:5432/anuario
+      ANUARIO_BASEX_URL: http://basex:1984
+      ANUARIO_BASEX_USUARIO: admin
+      ANUARIO_BASEX_CLAVE: admin
+      ANUARIO_DATOS_DIR: /app/datos
+      ANUARIO_JWT_SECRETO: ${ANUARIO_JWT_SECRETO:-cambiar-este-secreto-en-la-demo}
+      ANUARIO_ADMIN_CORREO: ${ANUARIO_ADMIN_CORREO:-admin@anuario.local}
+      ANUARIO_ADMIN_CLAVE: ${ANUARIO_ADMIN_CLAVE:-Admin12345}
+      ANUARIO_AUROR_CORREO: ${ANUARIO_AUROR_CORREO:-auror@anuario.local}
+      ANUARIO_AUROR_CLAVE: ${ANUARIO_AUROR_CLAVE:-Auror12345}
+      ANUARIO_SEMBRAR_DEMO: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      basex:
+        condition: service_started
+    volumes:
+      - datos:/app/datos
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: anuario-postgres
+    environment:
+      POSTGRES_USER: anuario
+      POSTGRES_PASSWORD: anuario
+      POSTGRES_DB: anuario
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # El initdb ejecuta los SQL en orden alfabético: tipos, esquema y semilla.
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U anuario -d anuario"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  basex:
+    image: basex/basexhttp:11
+    container_name: anuario-basex
+    ports:
+      - "1984:1984"
+    volumes:
+      - basexdata:/srv/basex/data
+    restart: unless-stopped
+
+volumes:
+  datos:
+  pgdata:
+  basexdata:
