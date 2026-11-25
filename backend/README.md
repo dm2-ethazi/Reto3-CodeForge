@@ -1,26 +1,82 @@
 # API del Anuario Digital de Hogwarts
 
-Backend del Reto 3. Es el núcleo del sistema: importa personajes de PotterDB, los
-normaliza y los conserva en cinco formatos —JSON de origen, CSV, XML validado en
-BaseX, instantánea binaria MessagePack y PostgreSQL objeto-relacional— para que
-los tres clientes (JavaFX, Unity y Android) consuman una única API.
+Backend del Reto 3. Es el núcleo del sistema: importa personajes de PotterDB bajo
+demanda, los normaliza y los conserva en cinco formatos —JSON de origen, CSV, XML
+editorial validado en BaseX, sobre binario MessagePack y PostgreSQL
+objeto-relacional— para que los tres clientes (JavaFX, Unity y Android) consuman
+una única API.
 
-Contrato de referencia: `reto3/Contrato-Reto3-Anuario-Hogwarts.docx` (apartados 5
-a 11) y `reto/Pliego Reto 03 (Conjunto).md`.
+Cada dato tiene un dueño (contrato 4.4): PostgreSQL guarda los hechos y la
+procedencia; BaseX, la ficha editorial (biografía, citas, curiosidades y
+etiquetas) con un espejo de identidad para XQuery.
 
-## Arranque rápido
+## Arranque en otro equipo con Docker
 
-Con PostgreSQL y BaseX mediante Docker Compose:
+Requisitos: Docker Desktop (Windows/macOS) o Docker Engine con el plugin
+`compose` (Linux). No hace falta Python ni PostgreSQL instalados.
 
 ```bash
-cd backend
-cp .env.example .env          # rellena ANUARIO_JWT_SECRETO
-docker compose up -d --build  # API en http://127.0.0.1:8000
+git clone https://github.com/dm2-ethazi/Reto3-CodeForge.git
+cd Reto3-CodeForge/backend
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+docker compose up -d --build
 curl http://127.0.0.1:8000/health
 ```
 
-Sin Docker (desarrollo y pruebas), la API arranca con repositorio en memoria y
-seis personajes de ejemplo:
+La primera vez tarda unos minutos: construye la imagen, crea el volumen de
+PostgreSQL con el esquema y arranca BaseX. La API espera a que ambos respondan,
+aplica las migraciones pendientes y enlaza el catálogo con BaseX.
+
+- Documentación interactiva: `http://127.0.0.1:8000/docs` y `/redoc`.
+- Contrato OpenAPI: `http://127.0.0.1:8000/openapi.json`.
+- BaseX REST: `http://127.0.0.1:1984/rest` (usuario `admin`).
+
+Cuentas de la demo: `admin@anuario.local` / `Admin12345` y
+`auror@anuario.local` / `Auror12345`. Cámbialas en `.env` antes de una demo
+fuera de casa, junto con `ANUARIO_JWT_SECRETO`.
+
+### Puertos ocupados
+
+Todo se cambia en `.env` sin tocar el Compose:
+
+| Variable | Defecto | Servicio |
+| --- | --- | --- |
+| `ANUARIO_PUERTO` | 8000 | API |
+| `ANUARIO_PG_PUERTO` | 5432 | PostgreSQL |
+| `ANUARIO_BASEX_PUERTO` | 1984 | BaseX |
+
+```bash
+ANUARIO_PUERTO=8080 docker compose up -d
+```
+
+### Acceso desde un móvil de la red local
+
+La API escucha en `0.0.0.0` dentro del contenedor, así que basta abrir el puerto
+en el cortafuegos del equipo y usar `http://IP-DEL-EQUIPO:8000` desde el móvil.
+En Windows, la primera vez que se publica el puerto aparece un aviso del
+cortafuegos: hay que permitir la red privada.
+
+### Resetear los datos
+
+```bash
+docker compose down          # conserva los volúmenes
+docker compose down -v       # borra base, XML y medios; vuelve a sembrar
+```
+
+Al levantar de nuevo, el `initdb` ejecuta `sql/*.sql`. Las columnas añadidas
+después se aplican solas desde `sql/migraciones` aunque el volumen ya exista.
+
+### Problemas frecuentes
+
+- **Docker no arranca**: abre Docker Desktop y espera a que el motor esté en
+  verde antes de `docker compose up`.
+- **BaseX no responde al arrancar**: la API reintenta 40 s
+  (`ANUARIO_BASEX_ESPERA_S`). Si el volumen está corrupto, `down -v`.
+- **El puerto sigue ocupado**: cambia la variable correspondiente en `.env`.
+- **Mac con ARM**: si la imagen de BaseX no tiene build para ARM, añade
+  `platform: linux/amd64` al servicio `basex` (funciona por emulación).
+
+## Arranque sin Docker
 
 ```bash
 cd backend
@@ -30,13 +86,10 @@ pip install -e ".[dev]"
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Cuentas de la demo en Compose: `admin@anuario.local` / `Admin12345` y
-`auror@anuario.local` / `Auror12345`. La base XML es BaseX 12.4 —el registro
-oficial ya no publica la rama 11, y el REST y XQuery usados son los mismos— con
-su interfaz en `http://127.0.0.1:1984/rest` (usuario `admin`).
-
-Documentación interactiva: `http://127.0.0.1:8000/docs` y el contrato formal en
-`/openapi.json`.
+Sin `ANUARIO_DATABASE_URL` ni `ANUARIO_BASEX_URL` arranca con repositorio en
+memoria y seis personajes de ejemplo: suficiente para probar la API. Para usar
+los servicios reales, apunta las variables a `127.0.0.1` y levanta solo
+`postgres` y `basex` con Compose.
 
 ## Variables de entorno
 
@@ -48,7 +101,8 @@ documenta las claves sin valores reales.
 | `ANUARIO_JWT_SECRETO` | Firma HS256 de los tokens | secreto de desarrollo |
 | `ANUARIO_DATABASE_URL` | DSN de PostgreSQL | vacío: memoria |
 | `ANUARIO_BASEX_URL` / `_USUARIO` / `_CLAVE` | BaseX REST | vacío: memoria |
-| `ANUARIO_DATOS_DIR` | Medios, instantáneas y exportaciones | `datos` |
+| `ANUARIO_BASEX_ESPERA_S` | Margen de espera al enlazar BaseX | 40 |
+| `ANUARIO_DATOS_DIR` | Medios, instantáneas, caché y exportaciones | `datos` |
 | `ANUARIO_ADMIN_CORREO` / `_CLAVE` | Cuenta ADMIN sembrada al arrancar | `admin@anuario.test` |
 | `ANUARIO_AUROR_CORREO` / `_CLAVE` | Cuenta AUROR sembrada al arrancar | `auror@anuario.test` |
 | `ANUARIO_SEMBRAR_DEMO` | Seis personajes de ejemplo sin PostgreSQL | `true` |
@@ -58,70 +112,85 @@ documenta las claves sin valores reales.
 
 | Rol | Puede |
 | --- | --- |
-| `VISITANTE` | Leer catálogo, casas, XML y medios |
+| `VISITANTE` | Leer catálogo, casas, XML, medios y caché |
 | `AUROR` | Además: alta, edición, autorretrato, vídeo, ubicación muggle, CSV e informes |
-| `ADMIN` | Además: baja lógica, importación, modificación XML y consulta XQuery |
+| `ADMIN` | Además: baja lógica, importación, edición editorial del XML y consulta XQuery |
 
 Login: `POST /api/v1/auth/token` con `{"correo": "...", "clave": "..."}`. La
-respuesta usa nombres OAuth2 (`access_token`, `token_type`, `expires_in`), así
-que los tres clientes pueden apoyarse en librerías estándar. El token dura 30
-minutos y lleva el rol dentro: la API no guarda sesiones.
+respuesta usa nombres OAuth2 (`access_token`, `token_type`, `expires_in`). El
+token dura 30 minutos y lleva el rol dentro: la API no guarda sesiones.
 
 ## Endpoints (`/api/v1`)
+
+Rutas canónicas del contrato; las castellanas de la versión anterior siguen
+funcionando como alias (`/personajes`, `/xml/personajes`, `/importacion`) pero no
+aparecen en el OpenAPI.
 
 | Método | Ruta | Rol |
 | --- | --- | --- |
 | GET | `/health` | público |
 | POST | `/auth/token` · GET `/auth/yo` | público · autenticado |
 | GET | `/casas` | público |
-| GET | `/personajes` (`q`, `casa`, `rol`, `orden`, `page`, `tamano`) | público |
-| GET | `/personajes/{id}` · `/personajes/{id}/binario` | público |
-| POST · PATCH | `/personajes` · `/personajes/{id}` | AUROR, ADMIN |
-| DELETE | `/personajes/{id}` | ADMIN |
-| PUT | `/personajes/{id}/ubicacion-muggle` | AUROR, ADMIN |
-| POST | `/personajes/{id}/autorretrato` · `/video` | AUROR, ADMIN |
+| GET | `/characters` (`q`, `casa`, `rol`, `orden`, `page`, `tamano`) | público |
+| GET | `/characters/{id}` | público |
+| POST · PATCH | `/characters` · `/characters/{id}` | AUROR, ADMIN |
+| DELETE | `/characters/{id}` | ADMIN |
+| PUT | `/characters/{id}/ubicacion` | AUROR, ADMIN |
+| POST | `/characters/{id}/imagen` · `/video` | AUROR, ADMIN |
 | GET | `/media/{sha256}` · `/media/{sha256}/miniatura` | público |
+| GET | `/cache/anu` · `/cache/anu/estado` | público |
 | GET | `/export/csv` | AUROR, ADMIN |
-| POST | `/importacion/potterdb` · `/importacion/csv`; GET `/importacion/{id}` | ADMIN |
-| GET | `/xml/personajes` · `/xml/personajes/{slug}` | público |
-| PUT | `/xml/personajes/{slug}` · POST `/xml/consulta` | ADMIN |
+| POST | `/import/potterdb` · `/import/csv` | ADMIN |
+| GET | `/xml/characters` · `/xml/characters/{slug}` | público |
+| PUT | `/xml/characters/{slug}` · POST `/xml/reindexar`, `/xml/validar`, `/xml/consulta` | ADMIN |
 | GET | `/informes/anuario` | AUROR, ADMIN |
 
+### Importación bajo demanda
+
+`POST /import/potterdb` acepta `{"slug": "harry-potter"}` o
+`{"busqueda": "Potter", "casa": "Gryffindor", "maximo": 5}`. Devuelve
+`{importados, actualizados, conservados, reutilizados, descartados, origen}` o,
+si la búsqueda da varias coincidencias, `candidatos` sin guardar nada.
+
+La reimportación respeta lo editado: la tabla `personaje` guarda en
+`campos_editados` qué campos tocó el anuario y el UPSERT los conserva. Con
+`forzarOrigen: true` se aceptan los valores de PotterDB y se limpia la marca.
+El volcado masivo no está expuesto; para preparar una máquina nueva:
+
+```bash
+python -m app.volcado        # todo el catálogo
+python -m app.volcado 5      # cinco páginas
+```
+
+### XML editorial
+
+El documento tiene identidad (espejo de solo lectura) y editorial. `PUT
+/xml/characters/{slug}` recibe `{biografia, citas, curiosidades, etiquetas}`,
+valida contra el XSD, escribe con XQuery Update y devuelve `ETag`. Si se envía
+`If-Match` con una huella antigua responde 409 `CONFLICTO_EDICION`.
+`POST /xml/reindexar` crea los documentos que falten y fusiona solo la
+identidad: nunca reconstruye la biografía.
+
 Los errores siempre tienen la forma `{"codigo", "mensaje", "traza_id"}` y cada
-respuesta incluye `X-Request-Id`, que es el mismo identificador que aparece en
-los logs JSON.
+respuesta incluye `X-Request-Id`, que es el mismo identificador de los logs JSON.
 
 ## Estructura
 
 ```
 app/
-  core/        configuración, logs JSON, errores normalizados, JWT y Argon2id
+  core/        configuración, logs JSON, errores, JWT, Argon2id y migraciones
   modelos/     modelo canónico del anuario (alias camelCase del contrato)
   repos/       protocolos, memoria, PostgreSQL, BaseX y almacén de medios
-  servicios/   catálogo, medios, importación, normalizador, CSV, XML, binario, informes
+  servicios/   catálogo, medios, importación, normalizador, CSV, XML, caché, informes
   routers/     entrada HTTP: valida, delega y serializa
 sql/           tipos compuestos, dominio, esquema con herencia y semilla
-xsd/           esquema que valida cada documento XML antes de entrar en BaseX
+sql/migraciones/  columnas nuevas aplicadas al arrancar sobre volúmenes existentes
+xsd/           esquema que valida la ficha editorial antes de entrar en BaseX
 tests/         suite con TestClient y repositorios en memoria
 ```
 
 Las dependencias van en un solo sentido: `routers -> servicios -> repos`. Ningún
 router construye SQL y ningún repositorio decide reglas de negocio.
-
-## Decisiones que conviene conocer
-
-- **Repositorio en memoria además del SQL.** El job `backend` del CI ejecuta
-  `pytest` sin servicios; ambos repositorios comparten interfaz, así que el
-  cambio es una variable de entorno. PostgreSQL sigue siendo la fuente de verdad
-  en despliegue y es donde se demuestran los mecanismos objeto-relacionales.
-- **El slug no se regenera** al editar: es la clave natural que comparten SQL,
-  XML, CSV y binario.
-- **La importación no pisa el trabajo del anuario**: el UPSERT por slug conserva
-  autorretrato, vídeo y ubicación muggle.
-- **Medios por huella SHA-256** en `datos/medios/{aa}/`, con `ETag` inmutable y
-  `Range` para el vídeo; la base solo guarda metadatos y referencias.
-- **MessagePack** en lugar de `pickle` (no ejecuta código) o serialización Java
-  (no ata el formato a una plataforma).
 
 ## Pruebas y calidad
 
@@ -136,5 +205,5 @@ suite no necesita PostgreSQL ni BaseX.
 
 ## Datos generados
 
-`datos/medios` (binarios y `indice.json`), `datos/instantaneas` (MessagePack del
-catálogo tras cada importación) y `datos/exportaciones`. No se versionan.
+`datos/medios` (binarios e `indice.json`), `datos/instantaneas` (MessagePack tras
+cada importación) y `datos/exportaciones` (sobre `anuario.anu`). No se versionan.

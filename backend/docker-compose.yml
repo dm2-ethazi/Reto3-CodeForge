@@ -1,19 +1,26 @@
-# Despliegue de referencia: `docker compose up -d --build` y esperar a /health.
+# Despliegue de referencia para cualquier equipo:
+#   cp .env.example .env && docker compose up -d --build
+# La API espera a PostgreSQL, aplica las migraciones y enlaza con BaseX.
+name: anuario
+
 services:
 
   api:
     build: .
+    image: anuario-api:local
     container_name: anuario-api
+    init: true
     ports:
-      # El puerto del host es configurable para no chocar con otros servicios.
+      # Puerto del host configurable: si 8000 está ocupado, cambia ANUARIO_PUERTO.
       - "${ANUARIO_PUERTO:-8000}:8000"
     environment:
-      ANUARIO_ENTORNO: demo
-      ANUARIO_DATABASE_URL: postgresql://anuario:anuario@postgres:5432/anuario
+      ANUARIO_ENTORNO: ${ANUARIO_ENTORNO:-demo}
+      ANUARIO_LOGS_NIVEL: ${ANUARIO_LOGS_NIVEL:-INFO}
+      ANUARIO_DATABASE_URL: postgresql://${POSTGRES_USER:-anuario}:${POSTGRES_PASSWORD:-anuario}@postgres:5432/${POSTGRES_DB:-anuario}
       # BaseX sirve REST por HTTP en 8080 (1984 es el protocolo cliente/servidor).
       ANUARIO_BASEX_URL: http://basex:8080
       ANUARIO_BASEX_USUARIO: admin
-      ANUARIO_BASEX_CLAVE: admin
+      ANUARIO_BASEX_CLAVE: ${BASEX_ADMIN_PASSWORD:-admin}
       ANUARIO_DATOS_DIR: /app/datos
       ANUARIO_JWT_SECRETO: ${ANUARIO_JWT_SECRETO:-cambiar-este-secreto-en-la-demo}
       ANUARIO_ADMIN_CORREO: ${ANUARIO_ADMIN_CORREO:-admin@anuario.local}
@@ -34,17 +41,18 @@ services:
     image: postgres:16
     container_name: anuario-postgres
     environment:
-      POSTGRES_USER: anuario
-      POSTGRES_PASSWORD: anuario
-      POSTGRES_DB: anuario
+      POSTGRES_USER: ${POSTGRES_USER:-anuario}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anuario}
+      POSTGRES_DB: ${POSTGRES_DB:-anuario}
     ports:
-      - "5432:5432"
+      - "${ANUARIO_PG_PUERTO:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # El initdb ejecuta los SQL en orden alfabético: tipos, esquema y semilla.
+      # initdb solo ejecuta estos SQL con el volumen vacío; las columnas nuevas
+      # de un volumen ya creado las aplica la API desde sql/migraciones.
       - ./sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U anuario -d anuario"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anuario} -d ${POSTGRES_DB:-anuario}"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -52,15 +60,15 @@ services:
 
   basex:
     # Imagen oficial (GitHub Container Registry). El registro solo publica las
-    # ramas 12 y 13: se fija 12.4, con el mismo REST y XQuery que el 11 del contrato.
+    # ramas 12 y 13; se fija 12.4. En un Mac con ARM puede hacer falta
+    # `platform: linux/amd64` (funciona por emulación, más lento).
     image: ghcr.io/basexdb/basex:12.4
     container_name: anuario-basex
     environment:
       # Solo se aplica en el primer arranque; después se cambia desde la DBA.
-      BASEX_ADMIN_PASSWORD: admin
+      BASEX_ADMIN_PASSWORD: ${BASEX_ADMIN_PASSWORD:-admin}
     ports:
-      # 1984 en el host (el puerto que documenta el contrato) apunta al REST del contenedor.
-      - "1984:8080"
+      - "${ANUARIO_BASEX_PUERTO:-1984}:8080"
     volumes:
       - basexdata:/opt/basex/data
     restart: unless-stopped
