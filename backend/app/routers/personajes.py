@@ -1,7 +1,8 @@
 """Catálogo de personajes y operaciones sobre la ficha.
 
-El router traduce HTTP a casos de uso: valida parámetros, delega en el servicio y
-serializa. No construye SQL ni decide reglas de negocio.
+Las rutas canónicas son las del contrato entregado (``/characters``); las
+castellanas se mantienen como alias ocultos para no romper a quien ya las use.
+El router traduce HTTP a casos de uso: valida, delega y serializa.
 """
 
 from __future__ import annotations
@@ -20,12 +21,11 @@ from app.modelos.dominio import (
     PersonajeParche,
     UbicacionEntrada,
 )
-from app.servicios.binario import empaquetar
 
-router = APIRouter(prefix="/personajes", tags=["personajes"])
+router = APIRouter(prefix="/characters", tags=["personajes"])
+router_alias = APIRouter(prefix="/personajes", tags=["personajes"], include_in_schema=False)
 
 
-@router.get("", response_model=Pagina, summary="Listado con búsqueda, filtros y paginación")
 def listar(
     cont: Contenedor = Depends(contenedor),
     q: str | None = Query(None, description="Busca en nombre, alias y descripción"),
@@ -40,36 +40,10 @@ def listar(
     )
 
 
-@router.get("/{personaje_id}", response_model=Personaje, summary="Detalle de la ficha")
 def detalle(personaje_id: UUID, cont: Contenedor = Depends(contenedor)) -> Personaje:
     return cont.servicio_personajes.obtener(personaje_id)
 
 
-@router.get(
-    "/{personaje_id}/binario",
-    summary="Instantánea MessagePack del personaje",
-    response_class=Response,
-    responses={200: {"content": {"application/msgpack": {}}}},
-)
-def binario(personaje_id: UUID, cont: Contenedor = Depends(contenedor)) -> Response:
-    personaje = cont.servicio_personajes.obtener(personaje_id)
-    contenido = empaquetar(personaje)
-    return Response(
-        content=contenido,
-        media_type="application/msgpack",
-        headers={
-            "Content-Disposition": f'inline; filename="{personaje.slug}.msgpack"',
-            "Content-Length": str(len(contenido)),
-        },
-    )
-
-
-@router.post(
-    "",
-    response_model=Personaje,
-    status_code=status.HTTP_201_CREATED,
-    summary="Alta de personaje",
-)
 def crear(
     alta: PersonajeAlta,
     respuesta: Response,
@@ -77,11 +51,10 @@ def crear(
     _: Sesion = Depends(editor),
 ) -> Personaje:
     creado = cont.servicio_personajes.crear(alta)
-    respuesta.headers["Location"] = f"/api/v1/personajes/{creado.id}"
+    respuesta.headers["Location"] = f"/api/v1/characters/{creado.id}"
     return creado
 
 
-@router.patch("/{personaje_id}", response_model=Personaje, summary="Modificación parcial")
 def modificar(
     personaje_id: UUID,
     parche: PersonajeParche,
@@ -91,11 +64,6 @@ def modificar(
     return cont.servicio_personajes.actualizar(personaje_id, parche)
 
 
-@router.delete(
-    "/{personaje_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Baja lógica y liberación de medios",
-)
 def eliminar(
     personaje_id: UUID,
     cont: Contenedor = Depends(contenedor),
@@ -105,11 +73,6 @@ def eliminar(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.put(
-    "/{personaje_id}/ubicacion-muggle",
-    response_model=Personaje,
-    summary="Coordenadas y nombre del lugar favorito",
-)
 def ubicacion(
     personaje_id: UUID,
     entrada: UbicacionEntrada,
@@ -119,12 +82,6 @@ def ubicacion(
     return cont.servicio_personajes.guardar_ubicacion(personaje_id, entrada)
 
 
-@router.post(
-    "/{personaje_id}/autorretrato",
-    response_model=Personaje,
-    status_code=status.HTTP_201_CREATED,
-    summary="Subida del autorretrato muggle",
-)
 def autorretrato(
     personaje_id: UUID,
     archivo: UploadFile = File(..., description="JPEG, PNG o WebP de hasta 5 MB"),
@@ -136,12 +93,6 @@ def autorretrato(
     )
 
 
-@router.post(
-    "/{personaje_id}/video",
-    response_model=Personaje,
-    status_code=status.HTTP_201_CREATED,
-    summary="Vídeo de presentación de 60 s como máximo",
-)
 def video(
     personaje_id: UUID,
     archivo: UploadFile = File(..., description="MP4 de hasta 80 MB y 60 s"),
@@ -151,3 +102,25 @@ def video(
     return cont.servicio_medios.guardar_video(
         personaje_id, archivo.file.read(), archivo.content_type
     )
+
+
+# --- Rutas canónicas del contrato -----------------------------------------
+router.add_api_route("", listar, methods=["GET"], response_model=Pagina, summary="Listado con búsqueda, filtros y paginación")
+router.add_api_route("/{personaje_id}", detalle, methods=["GET"], response_model=Personaje, summary="Detalle de la ficha")
+router.add_api_route("", crear, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED, summary="Alta de personaje")
+router.add_api_route("/{personaje_id}", modificar, methods=["PATCH"], response_model=Personaje, summary="Modificación parcial")
+router.add_api_route("/{personaje_id}", eliminar, methods=["DELETE"], status_code=status.HTTP_204_NO_CONTENT, summary="Baja lógica y liberación de medios")
+router.add_api_route("/{personaje_id}/ubicacion", ubicacion, methods=["PUT"], response_model=Personaje, summary="Coordenadas y nombre del lugar favorito")
+router.add_api_route("/{personaje_id}/imagen", autorretrato, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED, summary="Subida del autorretrato muggle")
+router.add_api_route("/{personaje_id}/video", video, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED, summary="Vídeo de presentación de 60 s como máximo")
+
+
+# --- Alias en castellano de la versión anterior ----------------------------
+router_alias.add_api_route("", listar, methods=["GET"], response_model=Pagina)
+router_alias.add_api_route("/{personaje_id}", detalle, methods=["GET"], response_model=Personaje)
+router_alias.add_api_route("", crear, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED)
+router_alias.add_api_route("/{personaje_id}", modificar, methods=["PATCH"], response_model=Personaje)
+router_alias.add_api_route("/{personaje_id}", eliminar, methods=["DELETE"], status_code=status.HTTP_204_NO_CONTENT)
+router_alias.add_api_route("/{personaje_id}/ubicacion-muggle", ubicacion, methods=["PUT"], response_model=Personaje)
+router_alias.add_api_route("/{personaje_id}/autorretrato", autorretrato, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED)
+router_alias.add_api_route("/{personaje_id}/video", video, methods=["POST"], response_model=Personaje, status_code=status.HTTP_201_CREATED)

@@ -66,7 +66,7 @@ def test_importacion_csv_crea_y_actualiza(
     )
 
     respuesta = cliente.post(
-        "/api/v1/importacion/csv",
+        "/api/v1/import/csv",
         files={"archivo": ("anuario.csv", contenido.encode("utf-8"), "text/csv")},
         headers=cabeceras_admin,
     )
@@ -77,11 +77,11 @@ def test_importacion_csv_crea_y_actualiza(
     assert resultado["actualizados"] == 1
     assert resultado["descartados"] == 0
 
-    snape = cliente.get("/api/v1/personajes", params={"q": "snape"}).json()["elementos"][0]
-    detalle = cliente.get(f"/api/v1/personajes/{snape['id']}").json()
+    snape = cliente.get("/api/v1/characters", params={"q": "snape"}).json()["elementos"][0]
+    detalle = cliente.get(f"/api/v1/characters/{snape['id']}").json()
     assert detalle["rol"] == "Director"
     assert detalle["descripcion"] == "Revisado"
-    assert cliente.get("/api/v1/xml/personajes/severus-snape").status_code == 200
+    assert cliente.get("/api/v1/xml/characters/severus-snape").status_code == 200
 
 
 def test_importacion_csv_descarta_filas_invalidas(
@@ -95,7 +95,7 @@ def test_importacion_csv_descarta_filas_invalidas(
     )
 
     respuesta = cliente.post(
-        "/api/v1/importacion/csv",
+        "/api/v1/import/csv",
         files={"archivo": ("roto.csv", contenido.encode("utf-8"), "text/csv")},
         headers=cabeceras_admin,
     )
@@ -110,7 +110,7 @@ def test_importacion_csv_solo_admin(
     cliente: TestClient, cabeceras_auror: dict[str, str]
 ) -> None:
     respuesta = cliente.post(
-        "/api/v1/importacion/csv",
+        "/api/v1/import/csv",
         files={"archivo": ("a.csv", b"slug,nombre\r\n", "text/csv")},
         headers=cabeceras_auror,
     )

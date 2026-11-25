@@ -44,6 +44,8 @@ class Ajustes(BaseSettings):
     basex_usuario: str = "admin"
     basex_clave: str = "admin"
     basex_coleccion: str = "anuario"
+    # En Compose, BaseX arranca a la vez que la API: se le da margen al enlazar.
+    basex_espera_s: int = 40
 
     # --- Ficheros ----------------------------------------------------------
     datos_dir: Path = Path("datos")

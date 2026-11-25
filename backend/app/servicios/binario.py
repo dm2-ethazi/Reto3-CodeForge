@@ -1,12 +1,14 @@
-"""Instantánea binaria versionada en MessagePack.
+"""Sobre binario versionado en MessagePack estándar.
 
-Se elige MessagePack y no ``pickle`` porque no ejecuta código al deserializar,
-y no serialización Java porque ataría el formato a una plataforma. La cabecera
-lleva versión de esquema y fecha para poder reconstruir y verificar.
+El contrato 4.5 fija el contenido: ``version``, ``generadoEn``, ``total``,
+``personajes`` y ``sha256``. No hay formato propio ni códec a medida: los tres
+clientes leen el mapa con librerías oficiales y comprueban la huella antes de
+sustituir su caché local.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime
 
@@ -17,38 +19,34 @@ from app.modelos.dominio import Personaje
 VERSION_ESQUEMA = 1
 
 
-def _cuerpo(personaje: Personaje) -> dict[str, object]:
-    # ``model_dump(by_alias=True)`` ya deja UUID y fechas como texto JSON.
-    ficha = json.loads(personaje.model_dump_json(by_alias=True))
-    # El JSON de origen no se publica en la API, pero sí viaja en la instantánea
-    # para que el dato sea trazable de extremo a extremo.
-    ficha["datosOrigen"] = personaje.datos_origen
-    return ficha
+def _ficha(personaje: Personaje) -> dict[str, object]:
+    # ``model_dump_json(by_alias=True)`` deja UUID y fechas como texto JSON.
+    return json.loads(personaje.model_dump_json(by_alias=True))
 
 
-def empaquetar(personaje: Personaje) -> bytes:
-    """Instantánea de un personaje."""
-    sobre = {
+def empaquetar_catalogo(
+    personajes: list[Personaje], generado_en: datetime | None = None
+) -> bytes:
+    """Sobre del catálogo; el ``sha256`` cubre todo menos él mismo.
+
+    ``generadoEn`` es la fecha del dato más reciente (no la del reloj), de modo
+    que dos peticiones sin cambios producen el mismo fichero y el mismo ETag.
+    """
+    cuerpo = {
         "version": VERSION_ESQUEMA,
-        "esquema": "anuario.personaje",
-        "generadoEn": datetime.now(UTC).isoformat(),
-        "personaje": _cuerpo(personaje),
-    }
-    return msgpack.packb(sobre, use_bin_type=True)
-
-
-def empaquetar_catalogo(personajes: list[Personaje]) -> bytes:
-    """Instantánea completa del catálogo, reconstruible desde SQL."""
-    sobre = {
-        "version": VERSION_ESQUEMA,
-        "esquema": "anuario.catalogo",
-        "generadoEn": datetime.now(UTC).isoformat(),
+        "generadoEn": (generado_en or datetime.now(UTC)).isoformat(),
         "total": len(personajes),
-        "personajes": [_cuerpo(personaje) for personaje in personajes],
+        "personajes": [_ficha(personaje) for personaje in personajes],
     }
-    return msgpack.packb(sobre, use_bin_type=True)
+    huella = hashlib.sha256(msgpack.packb(cuerpo, use_bin_type=True)).hexdigest()
+    return msgpack.packb({**cuerpo, "sha256": huella}, use_bin_type=True)
 
 
 def desempaquetar(contenido: bytes) -> dict[str, object]:
-    """Lectura simétrica, útil para verificar la instantánea en las pruebas."""
+    """Lectura simétrica, útil para verificar el sobre en las pruebas."""
     return msgpack.unpackb(contenido, raw=False)
+
+
+def huella(contenido: bytes) -> str:
+    """SHA-256 del sobre completo, que se usa como ETag."""
+    return hashlib.sha256(contenido).hexdigest()

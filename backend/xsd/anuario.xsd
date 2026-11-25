@@ -15,45 +15,62 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <!-- Ficha editorial: los hechos viven en PostgreSQL, no aquí. -->
+  <xs:complexType name="editorialTipo">
+    <xs:sequence>
+      <xs:element name="biografia" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="parrafo" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="citas" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cita" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="curiosidades" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="curiosidad" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="etiquetas" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="etiqueta" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="revision" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="usuario" type="xs:string"/>
+          <xs:attribute name="fecha" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
   <xs:element name="personaje">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="nombre" type="xs:string"/>
-        <xs:element name="casa" type="casaTipo"/>
-        <xs:element name="rol" type="xs:string" minOccurs="0"/>
-        <xs:element name="alias" minOccurs="0">
+        <!-- Espejo de identidad: lo escribe la fusión, nadie lo edita por XQuery. -->
+        <xs:element name="identidad">
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="alias" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="nombre" type="xs:string"/>
             </xs:sequence>
           </xs:complexType>
         </xs:element>
-        <xs:element name="varita" minOccurs="0">
-          <xs:complexType>
-            <xs:attribute name="madera" type="xs:string"/>
-            <xs:attribute name="nucleo" type="xs:string"/>
-            <xs:attribute name="longitud_cm" type="xs:decimal"/>
-          </xs:complexType>
-        </xs:element>
-        <xs:element name="ubicacion_muggle" minOccurs="0">
-          <xs:complexType>
-            <xs:sequence>
-              <xs:element name="nombre_lugar" type="xs:string"/>
-            </xs:sequence>
-            <xs:attribute name="latitud" type="xs:decimal" use="required"/>
-            <xs:attribute name="longitud" type="xs:decimal" use="required"/>
-          </xs:complexType>
-        </xs:element>
-        <xs:element name="medios" minOccurs="0">
-          <xs:complexType>
-            <xs:attribute name="retrato" type="xs:string"/>
-            <xs:attribute name="autorretrato" type="xs:string"/>
-            <xs:attribute name="video" type="xs:string"/>
-          </xs:complexType>
-        </xs:element>
-        <xs:element name="descripcion" type="xs:string" minOccurs="0"/>
+        <xs:element name="editorial" type="editorialTipo"/>
       </xs:sequence>
       <xs:attribute name="slug" type="xs:string" use="required"/>
+      <xs:attribute name="casa" type="casaTipo" use="required"/>
+      <xs:attribute name="rol" type="xs:string"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

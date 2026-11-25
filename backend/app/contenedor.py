@@ -20,6 +20,7 @@ from app.repos.basex import BaseXRest, XmlMemoria
 from app.repos.medios import AlmacenMedios
 from app.repos.memoria import ImportacionesMemoria, PersonajesMemoria, UsuariosMemoria
 from app.repos.postgres import ImportacionesPostgres, PersonajesPostgres, UsuariosPostgres
+from app.servicios.cache import ServicioCache
 from app.servicios.csv_io import ServicioCsv
 from app.servicios.importacion import ClientePotterDB, ServicioImportacion
 from app.servicios.medios import ServicioMedios
@@ -42,6 +43,7 @@ class Contenedor:
     servicio_personajes: ServicioPersonajes
     servicio_medios: ServicioMedios
     servicio_importacion: ServicioImportacion
+    servicio_cache: ServicioCache
     servicio_csv: ServicioCsv
 
 
@@ -75,7 +77,8 @@ def construir_contenedor(ajustes: Ajustes) -> Contenedor:
         servicio_personajes=servicio_personajes,
         servicio_medios=servicio_medios,
         servicio_importacion=ServicioImportacion(
-            personajes, importaciones, servicio_xml, cliente_potterdb, ajustes
+            personajes, servicio_xml, cliente_potterdb, ajustes
         ),
+        servicio_cache=ServicioCache(personajes, servicio_xml, ajustes),
         servicio_csv=ServicioCsv(personajes, servicio_personajes, servicio_xml),
     )

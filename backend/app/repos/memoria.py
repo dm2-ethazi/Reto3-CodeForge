@@ -25,6 +25,8 @@ from app.modelos.dominio import (
 )
 from app.repos.base import MaterialInfo
 
+CAMPOS_EDITABLES = ("nombre", "casa", "rol", "alias", "varita", "descripcion", "ubicacion_muggle")
+
 _COLUMNA_MEDIO = {
     "RETRATO": "retrato",
     "AUTORRETRATO": "autorretrato",
@@ -115,8 +117,13 @@ class PersonajesMemoria:
                 return None
             # ``model_copy`` conserva los campos internos (datos de origen) que
             # no se serializan y por tanto se perderían con ``model_dump``.
+            marcados = sorted(set(cambios) & set(CAMPOS_EDITABLES))
             actualizado = actual.model_copy(
-                update={**cambios, "actualizado_en": datetime.now(UTC)}
+                update={
+                    **cambios,
+                    "actualizado_en": datetime.now(UTC),
+                    "campos_editados": sorted(set(actual.campos_editados) | set(marcados)),
+                }
             )
             self._datos[personaje_id] = actualizado
             return deepcopy(actualizado)
@@ -153,25 +160,28 @@ class PersonajesMemoria:
             if actual is None or actual.eliminado:
                 return None
             actual.ubicacion_muggle = ubicacion
+            actual.campos_editados = sorted(set(actual.campos_editados) | {"ubicacion_muggle"})
             actual.actualizado_en = datetime.now(UTC)
             return deepcopy(actual)
 
-    def upsert_importado(self, personaje: Personaje) -> str:
-        """Inserta o actualiza sin pisar lo que aportaron los usuarios."""
+    def upsert_importado(self, personaje: Personaje, forzar_origen: bool = False) -> str:
+        """Inserta o actualiza respetando lo editado desde las apps (4.2)."""
         with self._lock:
             for existente in self._datos.values():
                 if existente.slug != personaje.slug or existente.eliminado:
                     continue
-                existente.nombre = personaje.nombre
-                existente.casa = personaje.casa
-                existente.rol = personaje.rol
-                existente.alias = list(personaje.alias)
-                existente.varita = personaje.varita
-                existente.descripcion = personaje.descripcion
+                conservado = False
+                for campo in ("nombre", "casa", "rol", "alias", "varita", "descripcion"):
+                    if campo in existente.campos_editados and not forzar_origen:
+                        conservado = True
+                        continue
+                    setattr(existente, campo, getattr(personaje, campo))
                 existente.datos_origen = dict(personaje.datos_origen)
+                existente.origen_actualizado_en = datetime.now(UTC)
+                existente.campos_editados = [] if forzar_origen else existente.campos_editados
                 existente.actualizado_en = datetime.now(UTC)
                 # Los medios y la ubicación son del anuario, no de PotterDB.
-                return "actualizado"
+                return "conservado" if conservado else "actualizado"
             self._datos[personaje.id] = deepcopy(personaje)
             return "creado"
 

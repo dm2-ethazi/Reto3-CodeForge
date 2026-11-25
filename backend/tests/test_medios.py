@@ -15,7 +15,7 @@ def _subir_autorretrato(
     content_type: str = "image/png",
 ):
     return cliente.post(
-        f"/api/v1/personajes/{personaje_id}/autorretrato",
+        f"/api/v1/characters/{personaje_id}/imagen",
         files={"archivo": ("foto.png", contenido, content_type)},
         headers=cabeceras,
     )
@@ -117,7 +117,7 @@ def test_video_valido_con_duracion_real(
     personaje = crear_personaje(nombre="Cedric Diggory")
 
     respuesta = cliente.post(
-        f"/api/v1/personajes/{personaje['id']}/video",
+        f"/api/v1/characters/{personaje['id']}/video",
         files={"archivo": ("presentacion.mp4", video_mp4(2), "video/mp4")},
         headers=cabeceras_admin,
     )
@@ -144,7 +144,7 @@ def test_video_de_mas_de_un_minuto_se_rechaza(
     personaje = crear_personaje(nombre="Gregory Goyle")
 
     respuesta = cliente.post(
-        f"/api/v1/personajes/{personaje['id']}/video",
+        f"/api/v1/characters/{personaje['id']}/video",
         files={"archivo": ("largo.mp4", video_mp4(61), "video/mp4")},
         headers=cabeceras_admin,
     )
@@ -165,7 +165,7 @@ def test_video_demasiado_grande(
     ajustes.video_max_bytes = 128
     try:
         respuesta = cliente.post(
-            f"/api/v1/personajes/{personaje['id']}/video",
+            f"/api/v1/characters/{personaje['id']}/video",
             files={"archivo": ("grande.mp4", b"x" * 1024, "video/mp4")},
             headers=cabeceras_admin,
         )
@@ -182,7 +182,7 @@ def test_video_con_mime_incorrecto(
     personaje = crear_personaje(nombre="Filius Flitwick")
 
     respuesta = cliente.post(
-        f"/api/v1/personajes/{personaje['id']}/video",
+        f"/api/v1/characters/{personaje['id']}/video",
         files={"archivo": ("video.txt", b"texto", "text/plain")},
         headers=cabeceras_admin,
     )

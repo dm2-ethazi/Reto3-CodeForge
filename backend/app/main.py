@@ -7,6 +7,7 @@ que el healthcheck de Compose no dependa de la versión de la API.
 
 from __future__ import annotations
 
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -18,11 +19,13 @@ from app.core.config import Ajustes
 from app.core.errors import registrar_manejadores
 from app.core.logging import configurar_logs, obtener_logger
 from app.core.middleware import TrazadorMiddleware
+from app.core.migraciones import aplicar as aplicar_migraciones
 from app.core.security import hash_clave
 from app.datos_demo import personajes_demo
 from app.modelos.dominio import Rol, Usuario
 from app.routers import (
     auth,
+    cache,
     casas,
     export,
     importacion,
@@ -86,16 +89,28 @@ def _sembrar_personajes(cont: Contenedor) -> None:
     LOGGER.info("personajes_demo_sembrados", total=len(demo))
 
 
+def _esperar_basex(cont: Contenedor) -> bool:
+    """En Compose, BaseX puede tardar más que la API en aceptar peticiones."""
+    if cont.almacen_xml.nombre != "basex":
+        return True
+    limite = time.monotonic() + cont.ajustes.basex_espera_s
+    while time.monotonic() < limite:
+        if cont.almacen_xml.disponible():
+            return True
+        time.sleep(2)
+    return False
+
+
 def _sincronizar_xml(cont: Contenedor) -> None:
-    """Vuelca a BaseX los personajes ya guardados en la fuente de verdad.
+    """Enlaza el catálogo con BaseX: crea lo que falte y fusiona identidad.
 
     Sin esto, un volumen de BaseX recién creado solo tendría los documentos que
     se escriban a partir de ese arranque, y el listado XML no coincidiría con
-    el catálogo. Con el almacén en memoria no hay nada que recuperar.
+    el catálogo. Nunca se reconstruye la parte editorial.
     """
     if cont.almacen_xml.nombre != "basex":
         return
-    if not cont.almacen_xml.disponible():
+    if not _esperar_basex(cont):
         LOGGER.warning("xml_no_disponible_al_arranque")
         return
     try:
@@ -105,7 +120,7 @@ def _sincronizar_xml(cont: Contenedor) -> None:
         return
     for personaje in personajes:
         cont.servicio_xml.sincronizar(personaje)
-    LOGGER.info("xml_sincronizado", total=len(personajes))
+    LOGGER.info("xml_sincronizado", total=len(personajes), modo="fusión de identidad")
 
 
 def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
@@ -117,6 +132,7 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
     @asynccontextmanager
     async def ciclo(_: FastAPI) -> AsyncIterator[None]:
         _preparar_directorios(cont)
+        aplicar_migraciones(ajustes)
         _sembrar_usuarios(cont)
         _sembrar_personajes(cont)
         _sincronizar_xml(cont)
@@ -163,8 +179,11 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
 
     app.include_router(salud.router)
     api = APIRouter(prefix="/api/v1")
-    for modulo in (auth, casas, personajes, media, export, importacion, xml, informes):
+    for modulo in (auth, casas, personajes, media, export, importacion, xml, informes, cache):
         api.include_router(modulo.router)
+    # Alias en castellano: siguen funcionando pero no ensucian el OpenAPI.
+    for modulo in (personajes, importacion, xml):
+        api.include_router(modulo.router_alias)
     app.include_router(api)
     return app
 

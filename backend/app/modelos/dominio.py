@@ -84,6 +84,30 @@ class Medios(ModeloAnuario):
     autorretrato: str | None = None
 
 
+class Editorial(ModeloAnuario):
+    """Contenido editorial del anuario: vive en BaseX, no en PostgreSQL.
+
+    La biografía se guarda como párrafos y las listas tal cual, para que el
+    documento XML conserve la jerarquía que no encaja en columnas.
+    """
+
+    biografia: list[str] = Field(default_factory=list)
+    citas: list[str] = Field(default_factory=list)
+    curiosidades: list[str] = Field(default_factory=list)
+    etiquetas: list[str] = Field(default_factory=list)
+    revision_usuario: str | None = None
+    revision_fecha: datetime | None = None
+
+
+class EditorialEntrada(ModeloAnuario):
+    """Cuerpo del PUT editorial: sin sello de revisión, que lo pone el servidor."""
+
+    biografia: list[str] = Field(default_factory=list)
+    citas: list[str] = Field(default_factory=list)
+    curiosidades: list[str] = Field(default_factory=list)
+    etiquetas: list[str] = Field(default_factory=list)
+
+
 class Personaje(ModeloAnuario):
     """Ficha completa del anuario: la unidad que comparten SQL, XML, CSV y binario."""
 
@@ -100,9 +124,14 @@ class Personaje(ModeloAnuario):
     creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
     actualizado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
+    # Editorial: se lee de BaseX al servir la ficha, nunca se guarda en SQL.
+    editorial: Editorial | None = None
+
     # Internos: no se publican en la API pero se conservan para trazabilidad.
     eliminado: bool = Field(default=False, exclude=True)
     datos_origen: dict[str, Any] = Field(default_factory=dict, exclude=True)
+    campos_editados: list[str] = Field(default_factory=list, exclude=True)
+    origen_actualizado_en: datetime | None = Field(default=None, exclude=True)
 
 
 class PersonajeResumen(ModeloAnuario):
@@ -229,6 +258,44 @@ class Importacion(ModeloAnuario):
     descartados: int = 0
     estado: EstadoImportacion = EstadoImportacion.EN_CURSO
     mensaje: str | None = None
+
+
+class Candidato(ModeloAnuario):
+    """Coincidencia de búsqueda cuando PotterDB devuelve más de una ficha."""
+
+    slug: str
+    nombre: str
+
+
+class ImportacionSolicitud(ModeloAnuario):
+    """Petición de relleno puntual: un slug o una búsqueda, nunca un volcado."""
+
+    slug: str | None = Field(default=None, max_length=80)
+    busqueda: str | None = Field(default=None, max_length=120)
+    casa: Casa | None = None
+    maximo: int = Field(default=20, ge=1, le=20)
+    forzar_origen: bool = False
+
+
+class ImportacionResultado(ModeloAnuario):
+    """Informe de la importación: qué entró, qué se actualizó y qué se conservó."""
+
+    importados: int = 0
+    actualizados: int = 0
+    conservados: int = 0
+    reutilizados: int = 0
+    descartados: int = 0
+    origen: str = "potterdb"
+    candidatos: list[Candidato] | None = None
+
+
+class CacheEstado(ModeloAnuario):
+    """Resumen del sobre binario que consulta el cliente sin conexión."""
+
+    version: int
+    generado_en: datetime
+    total: int
+    sha256: str
 
 
 class FiltroPersonajes(ModeloAnuario):

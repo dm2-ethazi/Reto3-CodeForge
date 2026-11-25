@@ -129,13 +129,13 @@ class ServicioPersonajes:
         personaje = self._repositorio.obtener(personaje_id)
         if personaje is None:
             raise no_encontrado(f"No existe el personaje {personaje_id}.")
-        return personaje
+        return self._con_editorial(personaje)
 
     def obtener_por_slug(self, slug: str) -> Personaje:
         personaje = self._repositorio.obtener_por_slug(slug)
         if personaje is None:
             raise no_encontrado(f"No existe el personaje «{slug}».")
-        return personaje
+        return self._con_editorial(personaje)
 
     # --- Escritura ---------------------------------------------------------
     def crear(self, alta: PersonajeAlta) -> Personaje:
@@ -201,6 +201,19 @@ class ServicioPersonajes:
         return actualizado
 
     # --- Auxiliares --------------------------------------------------------
+    def _con_editorial(self, personaje: Personaje) -> Personaje:
+        """Añade la ficha editorial de BaseX sin bloquear la consulta principal."""
+        if self._xml is None:
+            return personaje
+        try:
+            editorial = self._xml.leer_editorial(personaje.slug)
+        except ApiError:
+            LOGGER.warning("xml_no_disponible_al_leer", slug=personaje.slug)
+            return personaje
+        if editorial is None:
+            return personaje
+        return personaje.model_copy(update={"editorial": editorial})
+
     def _sincronizar_xml(self, personaje: Personaje) -> None:
         if self._xml is not None:
             self._xml.sincronizar(personaje)

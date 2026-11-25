@@ -23,14 +23,14 @@ def test_se_respeta_la_traza_del_cliente(cliente: TestClient) -> None:
 
 
 def test_metodo_no_permitido(cliente: TestClient) -> None:
-    respuesta = cliente.put("/api/v1/personajes")
+    respuesta = cliente.put("/api/v1/characters")
 
     assert respuesta.status_code == 405
     assert respuesta.json()["codigo"] == "METODO_NO_PERMITIDO"
 
 
 def test_error_de_validacion_incluye_detalles(cliente: TestClient) -> None:
-    respuesta = cliente.get("/api/v1/personajes", params={"tamano": 0})
+    respuesta = cliente.get("/api/v1/characters", params={"tamano": 0})
 
     assert respuesta.status_code == 422
     cuerpo = respuesta.json()
@@ -47,7 +47,7 @@ def test_error_inesperado_no_filtra_la_traza_tecnica(app, monkeypatch) -> None:
     monkeypatch.setattr(contenedor.servicio_personajes, "listar", explotar)
     cliente = TestClient(app, raise_server_exceptions=False)
 
-    respuesta = cliente.get("/api/v1/personajes")
+    respuesta = cliente.get("/api/v1/characters")
 
     assert respuesta.status_code == 500
     cuerpo = respuesta.json()

@@ -12,6 +12,12 @@ from app.core.errors import ApiError
 from app.repos.basex import BaseXRest
 
 Peticiones = list[httpx.Request]
+DOC = (
+    '<personaje xmlns="https://anuario.hogwarts/schema/v1" slug="dobby" casa="SinCasa" rol="">'
+    "<identidad><nombre>Dobby</nombre></identidad>"
+    "<editorial><biografia><parrafo>Elfo libre.</parrafo></biografia></editorial>"
+    "</personaje>"
+)
 
 
 def _ajustes() -> Ajustes:
@@ -44,63 +50,89 @@ def test_disponible_es_falso_si_no_hay_conexion() -> None:
     assert cliente.disponible() is False
 
 
-def test_guardar_hace_put_con_la_ruta_del_documento() -> None:
+def test_crear_si_falta_escribe_el_documento() -> None:
     def handler(peticion: httpx.Request) -> httpx.Response:
-        # La colección ya existe; solo se escribe el documento.
         if peticion.method == "GET":
-            return httpx.Response(200, text="")
+            return httpx.Response(404, text="no existe")
         return httpx.Response(201)
 
     cliente, peticiones = _cliente(handler)
 
-    cliente.guardar("dobby", "<personaje/>")
+    assert cliente.crear_si_falta("dobby", DOC) is True
 
     assert peticiones[0].method == "GET"
-    documento = peticiones[1]
+    documento = peticiones[-1]
     assert documento.method == "PUT"
     assert documento.url.path.endswith("/rest/anuario/personajes/dobby.xml")
-    assert documento.read() == b"<personaje/>"
+    assert documento.read() == DOC.encode("utf-8")
     assert documento.headers["content-type"].startswith("application/xml")
+
+
+def test_un_listado_de_la_base_cuenta_como_documento_ausente() -> None:
+    """BaseX devuelve 200 con ``<database/>`` cuando la ruta no existe."""
+
+    def handler(peticion: httpx.Request) -> httpx.Response:
+        if peticion.url.path == "/rest/anuario":
+            return httpx.Response(200, text='<database xmlns="http://basex.org/rest" name="anuario"/>')
+        if peticion.method == "GET":
+            return httpx.Response(200, text='<database name="anuario"/>')
+        return httpx.Response(201)
+
+    cliente, peticiones = _cliente(handler)
+
+    assert cliente.crear_si_falta("dobby", DOC) is True
+    assert peticiones[-1].method == "PUT"
+    assert cliente.obtener("dobby") is None
+
+
+def test_crear_si_falta_no_pisa_un_documento_existente() -> None:
+    cliente, peticiones = _cliente(lambda peticion: httpx.Response(200, text=DOC))
+
+    assert cliente.crear_si_falta("dobby", "<otro/>") is False
+    assert all(peticion.method == "GET" for peticion in peticiones)
 
 
 def test_la_primera_escritura_crea_la_coleccion() -> None:
     def handler(peticion: httpx.Request) -> httpx.Response:
-        if peticion.method == "GET":
+        if peticion.url.path == "/rest/anuario" and peticion.method == "GET":
             return httpx.Response(404, text="Database 'anuario' was not found.")
-        if peticion.url.path == "/rest/anuario":
+        if peticion.url.path == "/rest/anuario" and peticion.method == "PUT":
             return httpx.Response(201)
+        if peticion.url.path.endswith(".xml") and peticion.method == "GET":
+            return httpx.Response(404)
         return httpx.Response(201)
 
     cliente, peticiones = _cliente(handler)
 
-    cliente.guardar("dobby", "<personaje/>")
-    cliente.guardar("luna", "<personaje/>")
+    cliente.crear_si_falta("dobby", DOC)
+    cliente.crear_si_falta("luna", DOC)
 
-    assert [p.method for p in peticiones] == ["GET", "PUT", "PUT", "PUT"]
-    assert peticiones[1].url.path == "/rest/anuario"
-    assert peticiones[2].url.path.endswith("dobby.xml")
-    # La colección se comprueba una sola vez por proceso.
-    assert peticiones[3].url.path.endswith("luna.xml")
+    rutas = [peticion.url.path for peticion in peticiones]
+    assert rutas[0] == "/rest/anuario"
+    # La colección se comprueba una sola vez por proceso (GET + PUT de creación).
+    assert rutas.count("/rest/anuario") == 2
 
 
-def test_guardar_documento_invalido_responde_xml_invalido() -> None:
+def test_documento_rechazado_responde_xml_invalido() -> None:
     def handler(peticion: httpx.Request) -> httpx.Response:
+        if peticion.url.path == "/rest/anuario":
+            return httpx.Response(200)
         if peticion.method == "GET":
-            return httpx.Response(200, text="")
+            return httpx.Response(404)
         return httpx.Response(400)
 
     cliente, _ = _cliente(handler)
 
     with pytest.raises(ApiError) as error:
-        cliente.guardar("dobby", "<personaje/>")
+        cliente.crear_si_falta("dobby", "<personaje/>")
 
     assert error.value.codigo == "XML_INVALIDO"
     assert error.value.estado == 422
 
 
 def test_obtener_documento_y_404() -> None:
-    cliente, _ = _cliente(lambda peticion: httpx.Response(200, text="<personaje/>"))
-    assert cliente.obtener("dobby") == "<personaje/>"
+    cliente, _ = _cliente(lambda peticion: httpx.Response(200, text=DOC))
+    assert cliente.obtener("dobby") == DOC
 
     ausente, _ = _cliente(lambda peticion: httpx.Response(404))
     assert ausente.obtener("nadie") is None
@@ -115,12 +147,11 @@ def test_obtener_con_error_del_servidor() -> None:
     assert error.value.codigo == "BASE_XML_NO_DISPONIBLE"
 
 
-def test_listar_construye_xquery_con_filtros_escapados() -> None:
+def test_listar_filtra_por_el_atributo_casa_de_la_identidad() -> None:
     cliente, peticiones = _cliente(lambda peticion: httpx.Response(200, text="<fichas/>"))
 
     cliente.listar("Gryffindor", "O'Hara")
 
-    # La primera petición asegura la colección; la última es la consulta XQuery.
     consulta = peticiones[-1].read().decode("utf-8")
     assert peticiones[-1].headers["content-type"].startswith("application/xml")
     assert '<query xmlns="http://basex.org/rest">' in consulta
@@ -131,19 +162,29 @@ def test_listar_construye_xquery_con_filtros_escapados() -> None:
     assert "translate(" in consulta
 
 
-def test_modificar_rol_ejecuta_la_actualizacion_y_devuelve_el_documento() -> None:
-    def handler(peticion: httpx.Request) -> httpx.Response:
-        if peticion.method == "POST":
-            return httpx.Response(200, text="")
-        return httpx.Response(200, text="<personaje><rol>Director</rol></personaje>")
+def test_fusionar_identidad_solo_toca_la_identidad() -> None:
+    cliente, peticiones = _cliente(lambda peticion: httpx.Response(200, text=""))
 
-    cliente, peticiones = _cliente(handler)
-
-    documento = cliente.modificar_rol("albus-dumbledore", "Director")
+    cliente.fusionar_identidad("albus-dumbledore", "Albus Dumbledore", "Gryffindor", "Director")
 
     consulta = peticiones[0].read().decode("utf-8")
     assert "replace value of node" in consulta
-    assert "<rol>Director</rol>" in documento
+    assert "@casa" in consulta
+    assert "@rol" in consulta
+    assert "identidad" in consulta
+    # Nunca se reemplaza el bloque editorial al fusionar la identidad.
+    assert "editorial" not in consulta
+
+
+def test_guardar_editorial_reemplaza_el_nodo_con_parse_xml() -> None:
+    cliente, peticiones = _cliente(lambda peticion: httpx.Response(200, text=""))
+
+    cliente.guardar_editorial("dobby", "<editorial><citas><cita>Libre.</cita></citas></editorial>")
+
+    consulta = peticiones[0].read().decode("utf-8")
+    assert "parse-xml" in consulta
+    assert "replace node" in consulta
+    assert "Libre." in consulta
 
 
 def test_consulta_con_error_devuelve_503() -> None:
@@ -171,19 +212,26 @@ def test_el_doble_en_memoria_cubre_las_mismas_operaciones() -> None:
     from app.repos.basex import XmlMemoria
 
     almacen = XmlMemoria()
-    almacen.guardar(
-        "dobby",
-        '<personaje xmlns="https://anuario.hogwarts/schema/v1" slug="dobby">'
-        "<nombre>Dobby</nombre><casa>SinCasa</casa></personaje>",
-    )
 
+    assert almacen.crear_si_falta("dobby", DOC) is True
+    assert almacen.crear_si_falta("dobby", DOC) is False
     assert almacen.disponible() is True
     assert almacen.obtener("dobby") is not None
     assert "dobby" in almacen.listar(None, None)
     assert almacen.listar("Gryffindor", None) == "<fichas/>"
-    assert "Director" in almacen.modificar_rol("dobby", "Director")
+
+    almacen.fusionar_identidad("dobby", "Dobby Libre", "Gryffindor", "Duende")
+    fusionado = almacen.obtener("dobby") or ""
+    assert 'casa="Gryffindor"' in fusionado
+    assert "<nombre>Dobby Libre</nombre>" in fusionado
+    assert "Elfo libre." in fusionado
+
+    almacen.guardar_editorial(
+        "dobby", "<editorial><citas><cita>Libre.</cita></citas></editorial>"
+    )
+    assert "Libre." in (almacen.obtener("dobby") or "")
     with pytest.raises(ApiError):
-        almacen.modificar_rol("nadie", "Director")
+        almacen.fusionar_identidad("nadie", "Nadie", "SinCasa", "")
     with pytest.raises(ApiError):
         almacen.consulta("count(.)")
 
@@ -191,7 +239,9 @@ def test_el_doble_en_memoria_cubre_las_mismas_operaciones() -> None:
 def test_el_xsd_del_repositorio_valida(tmp_path: Path) -> None:
     from lxml import etree
 
-    esquema = etree.XMLSchema(etree.parse(str(Path(__file__).resolve().parents[1] / "xsd" / "anuario.xsd")))
+    esquema = etree.XMLSchema(
+        etree.parse(str(Path(__file__).resolve().parents[1] / "xsd" / "anuario.xsd"))
+    )
 
     assert esquema is not None
     assert tmp_path.exists()

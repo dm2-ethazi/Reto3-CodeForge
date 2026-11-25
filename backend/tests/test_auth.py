@@ -56,7 +56,7 @@ def test_token_manipulado_se_rechaza(cliente: TestClient) -> None:
 
 def test_el_visitante_solo_lee(cliente: TestClient, cabeceras_visitante: dict[str, str]) -> None:
     respuesta = cliente.post(
-        "/api/v1/personajes", json={"nombre": "Luna Lovegood"}, headers=cabeceras_visitante
+        "/api/v1/characters", json={"nombre": "Luna Lovegood"}, headers=cabeceras_visitante
     )
 
     assert respuesta.status_code == 403
@@ -67,12 +67,12 @@ def test_el_auror_puede_crear_pero_no_borrar(
     cliente: TestClient, cabeceras_auror: dict[str, str]
 ) -> None:
     creado = cliente.post(
-        "/api/v1/personajes", json={"nombre": "Nymphadora Tonks"}, headers=cabeceras_auror
+        "/api/v1/characters", json={"nombre": "Nymphadora Tonks"}, headers=cabeceras_auror
     )
     assert creado.status_code == 201
 
     borrado = cliente.delete(
-        f"/api/v1/personajes/{creado.json()['id']}", headers=cabeceras_auror
+        f"/api/v1/characters/{creado.json()['id']}", headers=cabeceras_auror
     )
     assert borrado.status_code == 403
     assert borrado.json()["codigo"] == "SIN_PERMISO"

@@ -50,8 +50,12 @@ COLUMNAS = """
     (ubicacion_muggle).longitud AS ubic_longitud,
     (ubicacion_muggle).nombre_lugar AS ubic_nombre,
     retrato_sha, video_sha, autorretrato_sha,
-    descripcion, datos_origen, creado_en, actualizado_en
+    descripcion, datos_origen, campos_editados, origen_actualizado_en,
+    creado_en, actualizado_en
 """
+
+# Campos que la reimportación puede pisar; si están editados, se conservan.
+CAMPOS_EDITABLES = ("nombre", "casa", "rol", "alias", "varita", "descripcion", "ubicacion_muggle")
 
 ORDENES = {
     "nombre": "lower(nombre) ASC",
@@ -104,6 +108,8 @@ def fila_a_personaje(fila: dict[str, Any]) -> Personaje:
         creado_en=fila["creado_en"],
         actualizado_en=fila["actualizado_en"],
         datos_origen=fila.get("datos_origen") or {},
+        campos_editados=list(fila.get("campos_editados") or []),
+        origen_actualizado_en=fila.get("origen_actualizado_en"),
     )
 
 
@@ -230,6 +236,13 @@ class PersonajesPostgres:
             else:
                 asignaciones.append(f"{columna} = %s")
                 valores.append(valor)
+        marcados = sorted(set(cambios) & set(CAMPOS_EDITABLES))
+        if marcados:
+            # La marca por campo es lo que protege lo editado en la reimportación.
+            asignaciones.append(
+                "campos_editados = ARRAY(SELECT DISTINCT unnest(campos_editados || %s::text[]))"
+            )
+            valores.append(marcados)
         asignaciones.append("actualizado_en = now()")
         valores.append(personaje_id)
         with self._conexion() as conexion:
@@ -289,39 +302,72 @@ class PersonajesPostgres:
             ).fetchone()
         return fila_a_personaje(fila) if fila else None
 
-    def upsert_importado(self, personaje: Personaje) -> str:
-        """UPSERT por slug: el dato externo no pisa medios ni ubicación."""
+    def upsert_importado(self, personaje: Personaje, forzar_origen: bool = False) -> str:
+        """UPSERT por slug con precedencia por campo (contrato 4.2).
+
+        Lo marcado en ``campos_editados`` no se pisa salvo con
+        ``forzar_origen``; los medios y la ubicación nunca vienen de PotterDB.
+        """
+        campos = ("nombre", "casa", "rol", "alias", "varita", "descripcion")
         with self._conexion() as conexion:
+            previo = conexion.execute(
+                "SELECT campos_editados FROM personaje WHERE slug = %s", (personaje.slug,)
+            ).fetchone()
+            conservado = bool(
+                previo
+                and not forzar_origen
+                and set(previo["campos_editados"] or []) & set(campos)
+            )
+            actualizaciones = []
+            for campo in campos:
+                if campo in ("casa",):
+                    actualizaciones.append(
+                        "casa = CASE WHEN NOT %(forzar)s AND 'casa' = ANY(personaje.campos_editados) "
+                        "THEN personaje.casa ELSE EXCLUDED.casa END"
+                    )
+                elif campo == "varita":
+                    actualizaciones.append(
+                        "varita = CASE WHEN NOT %(forzar)s AND 'varita' = ANY(personaje.campos_editados) "
+                        "THEN personaje.varita ELSE EXCLUDED.varita END"
+                    )
+                else:
+                    actualizaciones.append(
+                        f"{campo} = CASE WHEN NOT %(forzar)s AND '{campo}' = ANY(personaje.campos_editados) "
+                        f"THEN personaje.{campo} ELSE EXCLUDED.{campo} END"
+                    )
             fila = conexion.execute(
-                """
+                f"""
                 INSERT INTO personaje
-                    (id, slug, nombre, casa, rol, alias, varita, descripcion, datos_origen)
-                VALUES (%s, %s, %s, %s, %s, %s, %s::tipo_varita, %s, %s)
+                    (id, slug, nombre, casa, rol, alias, varita, descripcion,
+                     datos_origen, origen_actualizado_en)
+                VALUES (%(id)s, %(slug)s, %(nombre)s, %(casa)s, %(rol)s, %(alias)s,
+                        %(varita)s::tipo_varita, %(descripcion)s, %(datos_origen)s, now())
                 ON CONFLICT (slug) DO UPDATE SET
-                    nombre = EXCLUDED.nombre,
-                    casa = EXCLUDED.casa,
-                    rol = EXCLUDED.rol,
-                    alias = EXCLUDED.alias,
-                    varita = EXCLUDED.varita,
-                    descripcion = EXCLUDED.descripcion,
+                    {', '.join(actualizaciones)},
                     datos_origen = EXCLUDED.datos_origen,
+                    origen_actualizado_en = now(),
+                    campos_editados = CASE WHEN %(forzar)s THEN '{{}}'::text[]
+                                           ELSE personaje.campos_editados END,
                     eliminado = false,
                     actualizado_en = now()
                 RETURNING (xmax = 0) AS creado
                 """,
-                (
-                    personaje.id,
-                    personaje.slug,
-                    personaje.nombre,
-                    personaje.casa.value,
-                    personaje.rol,
-                    personaje.alias,
-                    _varita_param(personaje.varita),
-                    personaje.descripcion,
-                    Jsonb(personaje.datos_origen),
-                ),
+                {
+                    "id": personaje.id,
+                    "slug": personaje.slug,
+                    "nombre": personaje.nombre,
+                    "casa": personaje.casa.value,
+                    "rol": personaje.rol,
+                    "alias": personaje.alias,
+                    "varita": _varita_param(personaje.varita),
+                    "descripcion": personaje.descripcion,
+                    "datos_origen": Jsonb(personaje.datos_origen),
+                    "forzar": forzar_origen,
+                },
             ).fetchone()
-        return "creado" if fila and fila["creado"] else "actualizado"
+        if fila and fila["creado"]:
+            return "creado"
+        return "conservado" if conservado else "actualizado"
 
 
 class UsuariosPostgres:

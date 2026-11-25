@@ -39,6 +39,9 @@ CREATE TABLE personaje (
     ubicacion_muggle tipo_ubicacion,
     descripcion      TEXT,
     datos_origen     JSONB NOT NULL DEFAULT '{}'::jsonb,
+    -- Procedencia por campo: lo que ha tocado el anuario no lo pisa PotterDB.
+    campos_editados  TEXT[] NOT NULL DEFAULT '{}',
+    origen_actualizado_en TIMESTAMPTZ,
     retrato_sha      CHAR(64) REFERENCES material (sha256),
     autorretrato_sha CHAR(64) REFERENCES material (sha256),
     video_sha        CHAR(64) REFERENCES material (sha256),

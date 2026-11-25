@@ -98,7 +98,7 @@ def crear_personaje(cliente: TestClient, cabeceras_admin: dict[str, str]) -> Cal
 
     def _crear(nombre: str = "Albus Dumbledore", **extra: object) -> dict:
         cuerpo = {"nombre": nombre, **extra}
-        respuesta = cliente.post("/api/v1/personajes", json=cuerpo, headers=cabeceras_admin)
+        respuesta = cliente.post("/api/v1/characters", json=cuerpo, headers=cabeceras_admin)
         assert respuesta.status_code == 201, respuesta.text
         return dict(respuesta.json())
 
