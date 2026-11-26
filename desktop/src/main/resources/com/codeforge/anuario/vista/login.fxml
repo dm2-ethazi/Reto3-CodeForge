@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  Acceso al anuario.
+
+  La portada repite la composición del contrato: noche, filete de oro y sello.
+  El formulario usa dos campos enlazados —uno oculto y otro visible— para que el
+  ojo revele la contraseña sin perder lo escrito.
+-->
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.codeforge.anuario.controlador.LoginControlador"
+           styleClass="raiz-acceso" prefWidth="1120" prefHeight="740">
+
+  <VBox styleClass="marco-acceso" prefWidth="940" prefHeight="600" maxWidth="940" maxHeight="600">
+    <HBox VBox.vgrow="ALWAYS">
+
+      <VBox styleClass="portada" prefWidth="360" minWidth="360" maxWidth="360">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+          <StackPane styleClass="sello" minWidth="44" minHeight="44" maxWidth="44" maxHeight="44">
+            <Label styleClass="sello__letra" text="A"/>
+          </StackPane>
+          <VBox spacing="3">
+            <Label styleClass="portada__eyebrow" text="RETO 3 · CODEFORGE"/>
+            <Label styleClass="portada__sello" text="Cliente de escritorio"/>
+          </VBox>
+        </HBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label styleClass="portada__titulo" text="Anuario Digital de Hogwarts" wrapText="true" maxWidth="272"/>
+        <Region styleClass="filete" minWidth="64" maxWidth="64" minHeight="2" maxHeight="2">
+          <VBox.margin>
+            <Insets top="24" bottom="20"/>
+          </VBox.margin>
+        </Region>
+        <Label styleClass="portada__lema" wrapText="true" maxWidth="272"
+               text="Un registro vivo del alumnado, el profesorado y los fantasmas que aún rondan los pasillos."/>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label styleClass="portada__colofon" text="API anuario 0.1.0&#10;Sesión de 30 minutos"/>
+      </VBox>
+
+      <VBox styleClass="formulario" HBox.hgrow="ALWAYS" spacing="0" alignment="CENTER_LEFT">
+        <Label styleClass="formulario__eyebrow" text="ACCESO RESTRINGIDO"/>
+        <Label styleClass="formulario__titulo" text="Entra al anuario">
+          <VBox.margin>
+            <Insets top="10"/>
+          </VBox.margin>
+        </Label>
+        <Label styleClass="formulario__intro" wrapText="true" maxWidth="420"
+               text="Usa las credenciales que te entregó el equipo del anuario. La sesión caduca a los 30 minutos.">
+          <VBox.margin>
+            <Insets top="8" bottom="28"/>
+          </VBox.margin>
+        </Label>
+
+        <VBox spacing="18">
+          <VBox spacing="6">
+            <Label styleClass="campo__etiqueta" text="_Correo" labelFor="$correo" mnemonicParsing="true"/>
+            <TextField fx:id="correo" styleClass="entrada" promptText="nombre@anuario.local"
+                       accessibleText="Correo"/>
+          </VBox>
+
+          <VBox spacing="6">
+            <Label styleClass="campo__etiqueta" text="_Contraseña" labelFor="$clave" mnemonicParsing="true"/>
+            <StackPane styleClass="con-ojo" minHeight="42" maxHeight="42">
+              <PasswordField fx:id="clave" styleClass="entrada" promptText="Tu contraseña"
+                             accessibleText="Contraseña"/>
+              <TextField fx:id="claveVisible" styleClass="entrada" promptText="Tu contraseña"
+                         visible="false" managed="false" accessibleText="Contraseña visible"/>
+              <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
+                      accessibleText="Mostrar la contraseña" focusTraversable="true"
+                      StackPane.alignment="CENTER_RIGHT">
+                <StackPane.margin>
+                  <Insets right="4"/>
+                </StackPane.margin>
+                <graphic>
+                  <StackPane minWidth="20" minHeight="20" maxWidth="20" maxHeight="20">
+                    <SVGPath fx:id="glifoOjo" styleClass="glifo" scaleX="0.8" scaleY="0.8"
+                             content="M1 12 C4.6 6.6 8.2 5 12 5 C15.8 5 19.4 6.6 23 12 C19.4 17.4 15.8 19 12 19 C8.2 19 4.6 17.4 1 12 Z M9 12 C9 10.3 10.3 9 12 9 C13.7 9 15 10.3 15 12 C15 13.7 13.7 15 12 15 C10.3 15 9 13.7 9 12 Z"/>
+                    <SVGPath fx:id="glifoOjoTachado" styleClass="glifo" scaleX="0.8" scaleY="0.8"
+                             visible="false" managed="false"
+                             content="M1 12 C4.6 6.6 8.2 5 12 5 C15.8 5 19.4 6.6 23 12 C19.4 17.4 15.8 19 12 19 C8.2 19 4.6 17.4 1 12 Z M9 12 C9 10.3 10.3 9 12 9 C13.7 9 15 10.3 15 12 C15 13.7 13.7 15 12 15 C10.3 15 9 13.7 9 12 Z M3 3 L21 21"/>
+                  </StackPane>
+                </graphic>
+              </Button>
+            </StackPane>
+          </VBox>
+        </VBox>
+
+        <HBox fx:id="cajaAviso" styleClass="aviso" spacing="9" visible="false" managed="false">
+          <VBox.margin>
+            <Insets top="18"/>
+          </VBox.margin>
+          <Label styleClass="aviso__marca" text="!"/>
+          <VBox spacing="4">
+            <Label fx:id="aviso" styleClass="aviso__titulo" wrapText="true" maxWidth="392"/>
+            <Label fx:id="avisoMeta" styleClass="aviso__meta" wrapText="true" maxWidth="392"/>
+          </VBox>
+        </HBox>
+
+        <Button fx:id="botonEntrar" styleClass="boton-primario" text="_Entrar" mnemonicParsing="true"
+                onAction="#entrar" maxWidth="Infinity" minHeight="44" defaultButton="true">
+          <VBox.margin>
+            <Insets top="20"/>
+          </VBox.margin>
+          <graphic>
+            <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                               visible="false"/>
+          </graphic>
+        </Button>
+
+        <Label styleClass="formulario__nota" wrapText="true" maxWidth="420"
+               text="¿No tienes acceso? Pídeselo a quien administre el anuario. Si el servidor no responde, revisa que la API esté en marcha.">
+          <VBox.margin>
+            <Insets top="22"/>
+          </VBox.margin>
+        </Label>
+      </VBox>
+    </HBox>
+  </VBox>
+</StackPane>

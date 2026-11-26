@@ -1,0 +1,7 @@
+# El wrapper tiene que conservar sus finales de línea: mvnw es un script de shell
+# y mvnw.cmd es de Windows. Sin esto, core.autocrlf los estropea al clonar.
+mvnw text eol=lf
+mvnw.cmd text eol=crlf
+
+# Tipografías empaquetadas: no se tocan.
+*.ttf binary

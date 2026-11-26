@@ -1,0 +1,391 @@
+/*
+  Anuario Digital de Hogwarts · hoja de estilo del cliente de escritorio.
+
+  Los seis colores del apartado 9.1 del contrato son los únicos colores propios:
+  noche, verde, bronce, oro, pergamino, granate y ceniza. Todo lo demás son esos
+  mismos colores con alfa, tal y como pide el documento.
+
+  Tipografías: Source Serif 4 Semibold para titulación, Inter (Regular, Medium y
+  SemiBold) para interfaz y JetBrains Mono para cifras, huellas y trazas.
+*/
+
+.root {
+    -noche: #16233A;
+    -verde: #2E5247;
+    -bronce: #B8874A;
+    -oro: #D9B25F;
+    -pergamino: #F2E8D5;
+    -granate: #7A2E33;
+    -ceniza: #3B4046;
+
+    -tenue: rgba(59, 64, 70, 0.78);
+    -debajo: rgba(59, 64, 70, 0.62);
+    -filete: rgba(59, 64, 70, 0.20);
+    -filete-suave: rgba(59, 64, 70, 0.12);
+    -claro: rgba(242, 232, 213, 0.72);
+    -claro-tenue: rgba(242, 232, 213, 0.46);
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+.label,
+.button,
+.text-input {
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+}
+
+.label {
+    -fx-text-fill: -noche;
+}
+
+.text-input {
+    -fx-highlight-fill: rgba(217, 178, 95, 0.55);
+    -fx-highlight-text-fill: -noche;
+}
+
+/* --- Acceso -------------------------------------------------------------- */
+
+.raiz-acceso {
+    -fx-background-color: -noche;
+    -fx-padding: 32;
+}
+
+.marco-acceso {
+    -fx-background-color: -pergamino;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(242, 232, 213, 0.10);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(8, 13, 22, 0.55), 34, 0.22, 0, 16);
+}
+
+.portada {
+    -fx-background-color: -noche;
+    -fx-background-radius: 10 0 0 10;
+    -fx-border-color: transparent rgba(184, 135, 74, 0.55) transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 36 36 30 36;
+}
+
+.portada__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -oro;
+}
+
+.portada__sello {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -claro-tenue;
+}
+
+.portada__titulo {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 33px;
+    -fx-line-spacing: 3;
+    -fx-text-fill: -pergamino;
+}
+
+.portada__lema {
+    -fx-font-size: 13.5px;
+    -fx-line-spacing: 3;
+    -fx-text-fill: -claro;
+}
+
+.portada__colofon {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10.5px;
+    -fx-line-spacing: 4;
+    -fx-text-fill: -claro-tenue;
+}
+
+.sello {
+    -fx-border-color: rgba(217, 178, 95, 0.55);
+    -fx-border-radius: 24;
+    -fx-border-width: 1;
+}
+
+.sello__letra {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 20px;
+    -fx-text-fill: -oro;
+}
+
+.filete {
+    -fx-background-color: -oro;
+}
+
+.formulario {
+    -fx-background-color: -pergamino;
+    -fx-background-radius: 0 10 10 0;
+    -fx-padding: 44 56 34 56;
+}
+
+.formulario__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -bronce;
+}
+
+.formulario__titulo {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 26px;
+    -fx-text-fill: -noche;
+}
+
+.formulario__intro {
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: -tenue;
+}
+
+.formulario__nota {
+    -fx-font-size: 11.5px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: -debajo;
+    -fx-border-color: -filete-suave transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 14 0 0 0;
+}
+
+/* --- Campos -------------------------------------------------------------- */
+
+.campo__etiqueta {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12px;
+    -fx-text-fill: -ceniza;
+}
+
+.entrada {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -filete;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-padding: 0 12 0 12;
+    -fx-pref-height: 42;
+    -fx-font-size: 14px;
+    -fx-text-fill: -noche;
+    -fx-prompt-text-fill: rgba(59, 64, 70, 0.55);
+}
+
+.entrada:hover {
+    -fx-border-color: rgba(59, 64, 70, 0.34);
+}
+
+.entrada:focused {
+    -fx-border-color: -noche;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 5, 0.35, 0, 0);
+}
+
+.con-ojo .entrada {
+    -fx-padding: 0 44 0 12;
+}
+
+.ojo {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-padding: 0;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-cursor: hand;
+}
+
+.ojo:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.08);
+}
+
+.ojo:revelada {
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+}
+
+.glifo {
+    -fx-fill: transparent;
+    -fx-stroke: -ceniza;
+    -fx-stroke-width: 1.7;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.ojo:hover .glifo {
+    -fx-stroke: -noche;
+}
+
+.ojo:revelada .glifo {
+    -fx-stroke: -verde;
+}
+
+/* --- Botones ------------------------------------------------------------- */
+
+.button:focused {
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 7, 0.35, 0, 0);
+}
+
+.boton-primario {
+    -fx-background-color: -bronce;
+    -fx-background-radius: 6;
+    -fx-text-fill: -noche;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13.5px;
+    -fx-graphic-text-gap: 9;
+    -fx-cursor: hand;
+}
+
+.boton-primario:hover {
+    -fx-background-color: #A8793F;
+}
+
+.boton-primario:pressed {
+    -fx-background-color: #966B36;
+}
+
+.boton-primario:disabled {
+    -fx-opacity: 0.6;
+}
+
+.cargando {
+    -fx-progress-color: -noche;
+}
+
+.boton-claro {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(242, 232, 213, 0.28);
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-text-fill: -pergamino;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.boton-claro:hover {
+    -fx-border-color: -oro;
+    -fx-text-fill: -oro;
+}
+
+/* --- Avisos -------------------------------------------------------------- */
+
+.aviso {
+    -fx-background-color: rgba(122, 46, 51, 0.07);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(122, 46, 51, 0.28);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 11 13 11 13;
+}
+
+.aviso__marca {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 15px;
+    -fx-text-fill: -granate;
+}
+
+.aviso__titulo {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 12.5px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: -granate;
+}
+
+.aviso__meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10.5px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: rgba(122, 46, 51, 0.85);
+}
+
+.aviso:grave {
+    -fx-background-color: rgba(184, 135, 74, 0.10);
+    -fx-border-color: rgba(184, 135, 74, 0.40);
+}
+
+.aviso:grave .aviso__marca,
+.aviso:grave .aviso__titulo {
+    -fx-text-fill: #7A5F21;
+}
+
+.aviso:grave .aviso__meta {
+    -fx-text-fill: rgba(122, 95, 33, 0.85);
+}
+
+/* --- Panel posterior al acceso ------------------------------------------- */
+
+.panel {
+    -fx-background-color: -pergamino;
+}
+
+.barra {
+    -fx-background-color: -noche;
+    -fx-padding: 16 24 16 24;
+    -fx-min-height: 70;
+}
+
+.barra__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -oro;
+}
+
+.barra__titulo {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 19px;
+    -fx-text-fill: -pergamino;
+}
+
+.barra__cuenta {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -claro;
+}
+
+.chip {
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-background-radius: 20;
+    -fx-text-fill: -verde;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 10 4 10;
+}
+
+.chip--claro {
+    -fx-background-color: rgba(217, 178, 95, 0.16);
+    -fx-text-fill: -oro;
+}
+
+.centro {
+    -fx-background-color: -pergamino;
+    -fx-padding: 48;
+}
+
+.tarjeta-sesion {
+    -fx-background-color: rgba(22, 35, 58, 0.04);
+    -fx-background-radius: 10;
+    -fx-border-color: -filete;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 30 34 30 34;
+}
+
+.saludo {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 30px;
+    -fx-text-fill: -noche;
+}
+
+.cuerpo {
+    -fx-font-size: 13.5px;
+    -fx-line-spacing: 3;
+    -fx-text-fill: -tenue;
+}
+
+.nota {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -debajo;
+}
+
+.nota-suelta {
+    -fx-font-size: 12px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: -debajo;
+}
