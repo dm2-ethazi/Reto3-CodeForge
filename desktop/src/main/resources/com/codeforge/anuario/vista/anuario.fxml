@@ -20,6 +20,7 @@
   los servicios de la aplicación pero no el estado del listado.
 -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="raiz"
             fx:controller="com.codeforge.anuario.controlador.AnuarioControlador"
             styleClass="anuario" prefWidth="1280" prefHeight="820">
 
@@ -31,47 +32,58 @@
           <Label styleClass="barra__titulo" text="Anuario Digital de Hogwarts"/>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="cuenta" styleClass="barra__cuenta"/>
-        <Label fx:id="chipRol" styleClass="chip-sesion"/>
-        <Button styleClass="boton-claro" text="Cerrar sesión" onAction="#cerrarSesion"/>
+        <Label fx:id="cuenta" styleClass="barra__cuenta" accessibleText="Cuenta de la sesión"/>
+        <Label fx:id="chipRol" styleClass="chip-sesion" accessibleText="Rol de la sesión"/>
+        <Button styleClass="boton-claro" text="Cerrar sesión" accessibleText="Cerrar la sesión y volver al acceso"
+                onAction="#cerrarSesion"/>
       </HBox>
 
       <VBox styleClass="filtros" spacing="10">
         <HBox spacing="10" alignment="CENTER_LEFT">
           <TextField fx:id="busqueda" styleClass="entrada busqueda" HBox.hgrow="ALWAYS"
                      promptText="Buscar por nombre, alias o descripción"
-                     accessibleText="Buscar en el anuario" onAction="#aplicarFiltros"/>
+                     accessibleText="Buscar en el anuario"
+                     accessibleHelp="Ctrl+B lleva el foco aquí. Escribe y pulsa Intro para buscar."
+                     onAction="#aplicarFiltros"/>
           <ComboBox fx:id="rol" styleClass="combo" prefWidth="180" editable="true"
-                    promptText="Cualquier rol" accessibleText="Filtrar por rol"/>
+                    promptText="Cualquier rol" accessibleText="Filtrar por rol"
+                    accessibleHelp="Escribe o elige un rol y pulsa Intro para filtrar."/>
           <ComboBox fx:id="orden" styleClass="combo" prefWidth="228"
-                    accessibleText="Orden del listado"/>
-          <Button styleClass="boton-secundario" text="Actualizar" onAction="#actualizar"/>
-          <Button styleClass="boton-texto" text="Limpiar" onAction="#limpiarFiltros"/>
+                    accessibleText="Orden del listado"
+                    accessibleHelp="Elige cómo se ordenan las fichas del listado."/>
+          <Button styleClass="boton-secundario" text="Actualizar" accessibleText="Actualizar el listado"
+                  accessibleHelp="F5 actualiza el listado y los recuentos." onAction="#actualizar"/>
+          <Button styleClass="boton-texto" text="Limpiar" accessibleText="Limpiar los filtros"
+                  onAction="#limpiarFiltros"/>
         </HBox>
-        <HBox fx:id="casas" styleClass="casas" spacing="8" alignment="CENTER_LEFT"/>
+        <HBox fx:id="casas" styleClass="casas" spacing="8" alignment="CENTER_LEFT"
+              accessibleText="Filtros por casa"
+              accessibleHelp="Un solo filtro de casa a la vez; el nombre de la casa va escrito en cada botón."/>
 
         <HBox styleClass="acciones" spacing="8" alignment="CENTER_LEFT">
           <Button fx:id="botonNueva" styleClass="boton-primario" text="Nueva ficha"
+                  accessibleText="Nueva ficha" accessibleHelp="Ctrl+N abre el alta de una ficha."
                   onAction="#nuevaFicha"/>
           <Button fx:id="botonEditar" styleClass="boton-secundario" text="Editar"
-                  onAction="#editarFicha"/>
+                  accessibleText="Editar la ficha seleccionada" onAction="#editarFicha"/>
           <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="Ubicación"
-                  onAction="#editarUbicacion"/>
+                  accessibleText="Editar la ubicación muggle" onAction="#editarUbicacion"/>
           <Button fx:id="botonMedios" styleClass="boton-secundario" text="Medios"
-                  onAction="#abrirMedios"/>
+                  accessibleText="Subir el autorretrato o el vídeo" onAction="#abrirMedios"/>
           <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Borrar"
-                  onAction="#borrarFicha"/>
+                  accessibleText="Borrar la ficha seleccionada" onAction="#borrarFicha"/>
           <Button fx:id="botonEditorial" styleClass="boton-secundario" text="Editorial"
-                  onAction="#abrirEditorial"/>
+                  accessibleText="Editar el bloque editorial XML" onAction="#abrirEditorial"/>
           <Region HBox.hgrow="ALWAYS"/>
           <Button fx:id="botonInforme" styleClass="boton-texto" text="Informe PDF"
-                  onAction="#generarInforme"/>
+                  accessibleText="Generar el informe PDF del anuario" onAction="#generarInforme"/>
           <Button fx:id="botonCache" styleClass="boton-texto" text="Caché .anu"
-                  onAction="#abrirCache"/>
+                  accessibleText="Abrir la caché .anu" onAction="#abrirCache"/>
           <Button fx:id="botonImportar" styleClass="boton-secundario"
-                  text="Importar de PotterDB" onAction="#importarDesdePotterdb"/>
+                  text="Importar de PotterDB" accessibleText="Importar una ficha de PotterDB"
+                  onAction="#importarDesdePotterdb"/>
           <Button fx:id="botonExportar" styleClass="boton-texto" text="Exportar CSV"
-                  onAction="#exportarCsv"/>
+                  accessibleText="Exportar el listado filtrado a CSV" onAction="#exportarCsv"/>
         </HBox>
       </VBox>
     </VBox>
@@ -80,7 +92,9 @@
   <center>
     <SplitPane fx:id="division" styleClass="division" dividerPositions="0.52">
       <VBox styleClass="lista">
-        <TableView fx:id="tabla" styleClass="tabla" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tabla" styleClass="tabla" VBox.vgrow="ALWAYS" focusTraversable="true"
+                   accessibleText="Listado de fichas del anuario"
+                   accessibleHelp="Usa las flechas para recorrer las fichas e Intro para editar la elegida.">
           <columns>
             <TableColumn fx:id="colPersonaje" text="Personaje" prefWidth="250"/>
             <TableColumn fx:id="colCasa" text="Casa" prefWidth="106"/>
@@ -92,10 +106,12 @@
           <Label fx:id="recuento" styleClass="paginacion__texto"/>
           <Region HBox.hgrow="ALWAYS"/>
           <Button fx:id="anterior" styleClass="boton-pagina" text="‹"
-                  accessibleText="Página anterior" onAction="#paginaAnterior"/>
-          <Label fx:id="pagina" styleClass="paginacion__pagina"/>
+                  accessibleText="Página anterior" accessibleHelp="Retrocede una página del listado."
+                  onAction="#paginaAnterior"/>
+          <Label fx:id="pagina" styleClass="paginacion__pagina" accessibleText="Página actual"/>
           <Button fx:id="siguiente" styleClass="boton-pagina" text="›"
-                  accessibleText="Página siguiente" onAction="#paginaSiguiente"/>
+                  accessibleText="Página siguiente" accessibleHelp="Avanza una página del listado."
+                  onAction="#paginaSiguiente"/>
         </HBox>
       </VBox>
       <fx:include fx:id="ficha" source="ficha.fxml"/>
@@ -105,11 +121,12 @@
   <bottom>
     <HBox styleClass="pie" alignment="CENTER_LEFT" spacing="12">
       <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="12" prefHeight="12"
-                         visible="false"/>
-      <Label fx:id="estado" styleClass="pie__estado" wrapText="true" maxWidth="640"/>
+                         visible="false" accessibleText="Trabajando"/>
+      <Label fx:id="estado" styleClass="pie__estado" wrapText="true" maxWidth="640"
+             accessibleText="Estado del anuario"/>
       <Region HBox.hgrow="ALWAYS"/>
-      <Label fx:id="origen" styleClass="pie__origen"/>
-      <Label fx:id="caducidad" styleClass="pie__origen"/>
+      <Label fx:id="origen" styleClass="pie__origen" accessibleText="Dirección de la API"/>
+      <Label fx:id="caducidad" styleClass="pie__origen" accessibleText="Caducidad de la sesión"/>
     </HBox>
   </bottom>
 </BorderPane>

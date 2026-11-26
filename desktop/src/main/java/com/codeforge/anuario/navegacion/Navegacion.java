@@ -6,6 +6,7 @@ import com.codeforge.anuario.controlador.LoginControlador;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
+import com.codeforge.anuario.utiles.Tipografia;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -127,6 +128,7 @@ public final class Navegacion {
         cargador.setControllerFactory(fabrica::apply);
         try {
             Parent raiz = cargador.load();
+            Tipografia.aplicar(raiz);
             if (escena == null) {
                 escena = new Scene(raiz, ancho, alto);
                 escena.getStylesheets().add(recurso(ESTILOS).toExternalForm());

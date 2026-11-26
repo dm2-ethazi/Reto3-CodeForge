@@ -7,8 +7,10 @@ import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.utiles.Avisos;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -94,7 +96,8 @@ public final class ImportarControlador {
         progreso.setVisible(false);
         progreso.setManaged(false);
         resumen.setText("");
-        estado.setText("Escribe un nombre o parte de él para buscar en PotterDB.");
+        anunciarEstado("Escribe un nombre o parte de él para buscar en PotterDB.");
+        Platform.runLater(busqueda::requestFocus);
     }
 
     /**
@@ -180,13 +183,13 @@ public final class ImportarControlador {
         if (conservarCandidatos) {
             candidatos.setAll(informe.candidatos());
             if (informe.hayCandidatos()) {
-                estado.setText(informe.candidatos().size() == 1
+                anunciarEstado(informe.candidatos().size() == 1
                         ? "Hay una coincidencia. Elígela para importarla."
                         : "Hay " + informe.candidatos().size() + " coincidencias. Elige una para importarla.");
                 return;
             }
         }
-        estado.setText(informe.importados() + informe.actualizados() > 0
+        anunciarEstado(informe.importados() + informe.actualizados() > 0
                 ? "Listo: la ficha ya está en el anuario."
                 : "PotterDB no devolvió ninguna ficha que importar.");
     }
@@ -218,6 +221,18 @@ public final class ImportarControlador {
         buscar.setDisable(ocupado);
         importarElegido.setDisable(ocupado || lista.getSelectionModel().getSelectedItem() == null);
         buscar.setText(ocupado ? "Consultando…" : "Buscar e importar");
+        buscar.setAccessibleText(ocupado ? "Consultando PotterDB" : "Buscar e importar");
+    }
+
+    /**
+     * Escribe el estado y lo anuncia como región en vivo.
+     *
+     * @param texto mensaje para el usuario
+     */
+    private void anunciarEstado(String texto) {
+        estado.setText(texto);
+        estado.setAccessibleText(texto == null || texto.isBlank() ? "Estado de la importación" : texto);
+        estado.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /**
@@ -227,13 +242,16 @@ public final class ImportarControlador {
      */
     private void mostrarError(String texto) {
         error.setText(texto);
+        error.setAccessibleText(texto);
         error.setVisible(true);
         error.setManaged(true);
+        error.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Esconde el aviso de error. */
     private void limpiarError() {
         error.setText("");
+        error.setAccessibleText("Error de la importación");
         error.setVisible(false);
         error.setManaged(false);
     }

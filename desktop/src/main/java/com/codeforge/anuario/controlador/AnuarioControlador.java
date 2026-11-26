@@ -29,6 +29,9 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.AccessibleAttribute;
+import javafx.scene.AccessibleRole;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -45,6 +48,10 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -56,6 +63,7 @@ import javafx.util.Duration;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -123,6 +131,13 @@ public final class AnuarioControlador implements AutoCloseable {
     /** Mensaje de éxito que sobrevive a la recarga del listado. */
     private String avisoPendiente;
 
+    /** Escena donde están registrados los atajos, para retirarlos al salir. */
+    private Scene escena;
+
+    /** Atajos de teclado activos de esta pantalla. */
+    private final List<KeyCombination> atajos = new ArrayList<>();
+
+    @FXML private BorderPane raiz;
     @FXML private Label cuenta;
     @FXML private Label chipRol;
     @FXML private TextField busqueda;
@@ -189,6 +204,8 @@ public final class AnuarioControlador implements AutoCloseable {
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tabla.setPlaceholder(new Label("No hay fichas con estos filtros."));
+        estado.setAccessibleRole(AccessibleRole.TEXT);
+        prepararTeclado();
         colPersonaje.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
         colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios));
         colCasa.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().casa()));
@@ -224,6 +241,66 @@ public final class AnuarioControlador implements AutoCloseable {
 
         cargarCasas();
         cargarPagina(1);
+    }
+
+    // --- Accesibilidad ------------------------------------------------------
+
+    /**
+     * Instala los atajos del contrato y la navegación por teclado.
+     *
+     * <p>Ctrl+B lleva el foco a la búsqueda, Ctrl+N abre el alta y F5 recarga
+     * el listado. Los atajos viven en la escena, que se reutiliza entre
+     * pantallas: al cerrar esta vista se retiran para no duplicarlos.</p>
+     */
+    private void prepararTeclado() {
+        raiz.sceneProperty().addListener((observable, vieja, nueva) -> {
+            if (nueva != null) {
+                instalarAtajos(nueva);
+            }
+        });
+        if (raiz.getScene() != null) {
+            instalarAtajos(raiz.getScene());
+        }
+        tabla.setOnKeyPressed(evento -> {
+            if (evento.getCode() == KeyCode.ENTER && !sinSeleccion()) {
+                if (puedeEscribir()) {
+                    editarFicha();
+                } else {
+                    abrirFicha(tabla.getSelectionModel().getSelectedItem());
+                }
+            }
+        });
+    }
+
+    /**
+     * Registra los atajos en la escena de la pantalla.
+     *
+     * @param nueva escena que acaba de montar la vista
+     */
+    private void instalarAtajos(Scene nueva) {
+        if (escena == nueva) {
+            return;
+        }
+        retirarAtajos();
+        escena = nueva;
+        atajos.add(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN));
+        atajos.add(new KeyCodeCombination(KeyCode.N, KeyCombination.CONTROL_DOWN));
+        atajos.add(new KeyCodeCombination(KeyCode.F5));
+        nueva.getAccelerators().put(atajos.get(0), () -> {
+            busqueda.requestFocus();
+            busqueda.selectAll();
+        });
+        nueva.getAccelerators().put(atajos.get(1), this::nuevaFicha);
+        nueva.getAccelerators().put(atajos.get(2), this::actualizar);
+    }
+
+    /** Quita los atajos de la escena antes de cambiar de pantalla. */
+    private void retirarAtajos() {
+        if (escena != null) {
+            atajos.forEach(atajo -> escena.getAccelerators().remove(atajo));
+        }
+        atajos.clear();
+        escena = null;
     }
 
     // --- Acciones -----------------------------------------------------------
@@ -539,8 +616,20 @@ public final class AnuarioControlador implements AutoCloseable {
      */
     private void avisar(String texto) {
         avisoPendiente = texto;
-        estado.setText(texto);
+        anunciar(texto);
         estado.getStyleClass().remove("pie__estado--mal");
+    }
+
+    /**
+     * Escribe el pie y lo anuncia como región en vivo.
+     *
+     * @param texto mensaje para el usuario
+     */
+    private void anunciar(String texto) {
+        String limpio = texto == null || texto.isBlank() ? "Estado del anuario" : texto;
+        estado.setText(texto == null ? "" : texto);
+        estado.setAccessibleText(limpio);
+        estado.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Activa los botones según el rol y la selección. */
@@ -679,7 +768,7 @@ public final class AnuarioControlador implements AutoCloseable {
         pagina.setText(datos.pagina() + " / " + Math.max(1, datos.paginas()));
         anterior.setDisable(!datos.hayAnterior());
         siguiente.setDisable(!datos.haySiguiente());
-        estado.setText(avisoPendiente == null ? "" : avisoPendiente);
+        anunciar(avisoPendiente == null ? "" : avisoPendiente);
         avisoPendiente = null;
         estado.getStyleClass().remove("pie__estado--mal");
         sugerirRoles(datos.elementos());
@@ -787,6 +876,9 @@ public final class AnuarioControlador implements AutoCloseable {
         }
         boton.setUserData(casa);
         boton.setToggleGroup(grupoCasas);
+        boton.setAccessibleRole(AccessibleRole.TOGGLE_BUTTON);
+        boton.setAccessibleText(texto + ", " + total + " fichas");
+        boton.setAccessibleHelp("Filtra el listado por esta casa; el nombre va escrito en el botón.");
         boton.setSelected(casa == filtro.casa());
         boton.setOnAction(evento -> {
             if (!boton.isSelected()) {
@@ -826,7 +918,7 @@ public final class AnuarioControlador implements AutoCloseable {
      */
     private void marcarCargando(boolean cargando) {
         progreso.setVisible(cargando);
-        estado.setText(cargando ? "Cargando el anuario…" : "");
+        anunciar(cargando ? "Cargando el anuario…" : "");
         if (cargando) {
             estado.getStyleClass().remove("pie__estado--mal");
         }
@@ -841,7 +933,7 @@ public final class AnuarioControlador implements AutoCloseable {
         if (!estado.getStyleClass().contains("pie__estado--mal")) {
             estado.getStyleClass().add("pie__estado--mal");
         }
-        estado.setText(mensaje(causa));
+        anunciar(mensaje(causa));
         ficha.limpiar();
     }
 
@@ -876,9 +968,10 @@ public final class AnuarioControlador implements AutoCloseable {
         hilo.start();
     }
 
-    /** Para el vídeo al salir de la pantalla. */
+    /** Para el vídeo y retira los atajos al salir de la pantalla. */
     @Override
     public void close() {
+        retirarAtajos();
         ficha.close();
     }
 
@@ -931,6 +1024,8 @@ public final class AnuarioControlador implements AutoCloseable {
             }
             actual = fila;
             nombre.setText(fila.nombre());
+            setAccessibleText(fila.nombre());
+            imagen.setAccessibleText("Retrato de " + fila.nombre());
             String textoAlias = fila.aliasComoTexto();
             alias.setText(textoAlias.isBlank() ? "—" : textoAlias);
             iniciales.setText(Formato.iniciales(fila.nombre()));
@@ -998,6 +1093,7 @@ public final class AnuarioControlador implements AutoCloseable {
                 return;
             }
             chip.setText(casa.etiqueta());
+            chip.setAccessibleText("Casa " + casa.etiqueta());
             chip.getStyleClass().removeIf(estilo -> estilo.startsWith("chip") || estilo.startsWith("casa--"));
             chip.getStyleClass().addAll("chip", "chip--fila", "casa--" + casa.clave());
             setGraphic(chip);

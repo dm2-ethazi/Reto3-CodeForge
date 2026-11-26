@@ -13,6 +13,7 @@ import org.msgpack.jackson.dataformat.MessagePackFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -142,6 +143,80 @@ class CacheServicioTest {
     void laHuellaEsSha256Hexadecimal() {
         assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                 CacheServicio.sha256(new byte[0]));
+    }
+
+    /**
+     * Un sobre sin la clave de huella se rechaza con un aviso claro.
+     *
+     * @throws Exception si falla la serialización
+     */
+    @Test
+    void rechazaUnSobreSinHuella() throws Exception {
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("version", 1);
+        cuerpo.put("generadoEn", "2026-11-26T10:00:00Z");
+        cuerpo.put("total", 0);
+        cuerpo.put("personajes", List.of());
+
+        ErrorApi error = assertThrows(ErrorApi.class,
+                () -> new CacheServicio(null).interpretar(MENSAJES.writeValueAsBytes(cuerpo)));
+
+        assertTrue(error.getMessage().contains("huella"), error.getMessage());
+    }
+
+    /**
+     * Un archivo que ya no está se explica sin lanzar la excepción de disco.
+     */
+    @Test
+    void avisaSiElArchivoNoSePuedeLeer() {
+        Path perdido = Path.of("target", "no-existe-" + UUID.randomUUID() + ".anu");
+
+        ErrorApi error = assertThrows(ErrorApi.class, () -> new CacheServicio(null).leer(perdido));
+
+        assertEquals("RESPUESTA_INVALIDA", error.codigo());
+        assertTrue(error.getMessage().contains("No se pudo leer"), error.getMessage());
+    }
+
+    /**
+     * Sin ETag también se descarga; la etiqueta es una comprobación extra.
+     *
+     * @param carpeta carpeta temporal de la prueba
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void descargaAunqueNoVengaEtiqueta(@TempDir Path carpeta) throws Exception {
+        byte[] datos = sobre("Luna Lovegood");
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.binario("/api/v1/cache/anu", "application/octet-stream", datos);
+            CacheServicio cache = new CacheServicio(new ApiCliente(servidor.ajustes()));
+            Path destino = carpeta.resolve("anuario.anu");
+
+            assertEquals(1, cache.descargar(destino).total());
+            assertTrue(Files.exists(destino));
+        }
+    }
+
+    /**
+     * Si el destino no se puede escribir, se avisa y no se deja el archivo.
+     *
+     * @param carpeta carpeta temporal de la prueba
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void avisaSiNoPuedeEscribirElSobre(@TempDir Path carpeta) throws Exception {
+        Path bloqueado = carpeta.resolve("bloqueado");
+        Files.writeString(bloqueado, "no soy una carpeta");
+        Path destino = bloqueado.resolve("anuario.anu");
+        byte[] datos = sobre("Dobby");
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.binario("/api/v1/cache/anu", "application/octet-stream", datos);
+            servidor.cabecera("ETag", "\"" + CacheServicio.sha256(datos) + "\"");
+            CacheServicio cache = new CacheServicio(new ApiCliente(servidor.ajustes()));
+
+            ErrorApi error = assertThrows(ErrorApi.class, () -> cache.descargar(destino));
+
+            assertTrue(error.getMessage().contains("No se pudo escribir"), error.getMessage());
+        }
     }
 
     /**

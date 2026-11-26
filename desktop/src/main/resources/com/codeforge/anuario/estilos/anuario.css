@@ -32,7 +32,7 @@
 .button,
 .text-input {
     -fx-font-family: "Inter";
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
 }
 
 .label {
@@ -70,31 +70,31 @@
 
 .portada__eyebrow {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -oro;
 }
 
 .portada__sello {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-text-fill: -claro-tenue;
 }
 
 .portada__titulo {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 33px;
+    -fx-font-size: 2.5385em;
     -fx-line-spacing: 3;
     -fx-text-fill: -pergamino;
 }
 
 .portada__lema {
-    -fx-font-size: 13.5px;
+    -fx-font-size: 1.0385em;
     -fx-line-spacing: 3;
     -fx-text-fill: -claro;
 }
 
 .portada__colofon {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 10.5px;
+    -fx-font-size: 0.8077em;
     -fx-line-spacing: 4;
     -fx-text-fill: -claro-tenue;
 }
@@ -107,7 +107,7 @@
 
 .sello__letra {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 20px;
+    -fx-font-size: 1.5385em;
     -fx-text-fill: -oro;
 }
 
@@ -123,24 +123,24 @@
 
 .formulario__eyebrow {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -bronce;
 }
 
 .formulario__titulo {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 26px;
+    -fx-font-size: 2em;
     -fx-text-fill: -noche;
 }
 
 .formulario__intro {
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-line-spacing: 2;
     -fx-text-fill: -tenue;
 }
 
 .formulario__nota {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-line-spacing: 2;
     -fx-text-fill: -debajo;
     -fx-border-color: -filete-suave transparent transparent transparent;
@@ -152,7 +152,7 @@
 
 .campo__etiqueta {
     -fx-font-family: "Inter Medium";
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-text-fill: -ceniza;
 }
 
@@ -165,7 +165,7 @@
     -fx-border-width: 1;
     -fx-padding: 0 12 0 12;
     -fx-pref-height: 42;
-    -fx-font-size: 14px;
+    -fx-font-size: 1.0769em;
     -fx-text-fill: -noche;
     -fx-prompt-text-fill: rgba(59, 64, 70, 0.55);
 }
@@ -220,6 +220,9 @@
 
 .button:focused {
     -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 7, 0.35, 0, 0);
+    -fx-border-color: -oro;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
 }
 
 .boton-primario {
@@ -227,7 +230,7 @@
     -fx-background-radius: 6;
     -fx-text-fill: -noche;
     -fx-font-family: "Inter Medium";
-    -fx-font-size: 13.5px;
+    -fx-font-size: 1.0385em;
     -fx-graphic-text-gap: 9;
     -fx-cursor: hand;
 }
@@ -278,20 +281,20 @@
 
 .aviso__marca {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 15px;
+    -fx-font-size: 1.1538em;
     -fx-text-fill: -granate;
 }
 
 .aviso__titulo {
     -fx-font-family: "Inter Medium";
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-line-spacing: 2;
     -fx-text-fill: -granate;
 }
 
 .aviso__meta {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 10.5px;
+    -fx-font-size: 0.8077em;
     -fx-line-spacing: 2;
     -fx-text-fill: rgba(122, 46, 51, 0.85);
 }
@@ -324,18 +327,18 @@
 
 .barra__eyebrow {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -oro;
 }
 
 .barra__titulo {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 19px;
+    -fx-font-size: 1.4615em;
     -fx-text-fill: -pergamino;
 }
 
 .barra__cuenta {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-text-fill: -claro;
 }
 
@@ -344,7 +347,7 @@
     -fx-background-radius: 20;
     -fx-text-fill: -verde;
     -fx-font-family: "Inter SemiBold";
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-padding: 4 10 4 10;
 }
 
@@ -356,7 +359,7 @@
     -fx-border-width: 1;
     -fx-text-fill: -oro;
     -fx-font-family: "Inter SemiBold";
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-padding: 4 11 4 11;
 }
 
@@ -376,24 +379,24 @@
 
 .saludo {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 30px;
+    -fx-font-size: 2.3077em;
     -fx-text-fill: -noche;
 }
 
 .cuerpo {
-    -fx-font-size: 13.5px;
+    -fx-font-size: 1.0385em;
     -fx-line-spacing: 3;
     -fx-text-fill: -tenue;
 }
 
 .nota {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 11px;
+    -fx-font-size: 0.8462em;
     -fx-text-fill: -debajo;
 }
 
 .nota-suelta {
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-line-spacing: 2;
     -fx-text-fill: -debajo;
 }
@@ -427,7 +430,7 @@
 .combo .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -noche;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-padding: 0 8 0 10;
 }
 
@@ -483,7 +486,7 @@
     -fx-border-radius: 20;
     -fx-border-width: 1;
     -fx-text-fill: -ceniza;
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-padding: 5 12 5 12;
     -fx-cursor: hand;
 }
@@ -565,7 +568,7 @@
 
 .tabla .column-header .label {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -debajo;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 0 0 0 10;
@@ -595,13 +598,13 @@
     -fx-border-color: transparent;
     -fx-padding: 0 10 0 10;
     -fx-text-fill: -noche;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-alignment: CENTER_LEFT;
 }
 
 .tabla .placeholder .label {
     -fx-text-fill: -debajo;
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
 }
 
 .avatar {
@@ -611,23 +614,23 @@
 
 .avatar__iniciales {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-text-fill: -ceniza;
 }
 
 .celda__nombre {
     -fx-font-family: "Inter Medium";
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-text-fill: -noche;
 }
 
 .celda__alias {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-text-fill: -debajo;
 }
 
 .chip--fila {
-    -fx-font-size: 11px;
+    -fx-font-size: 0.8462em;
     -fx-padding: 3 9 3 9;
 }
 
@@ -668,13 +671,13 @@
 }
 
 .paginacion__texto {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-text-fill: -debajo;
 }
 
 .paginacion__pagina {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 11px;
+    -fx-font-size: 0.8462em;
     -fx-text-fill: -ceniza;
 }
 
@@ -684,7 +687,7 @@
     -fx-border-color: -filete;
     -fx-border-radius: 4;
     -fx-text-fill: -ceniza;
-    -fx-font-size: 14px;
+    -fx-font-size: 1.0769em;
     -fx-min-width: 28;
     -fx-min-height: 26;
     -fx-padding: 0 6 2 6;
@@ -706,7 +709,7 @@
 }
 
 .pie__estado {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-text-fill: -claro;
 }
 
@@ -716,7 +719,7 @@
 
 .pie__origen {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 10px;
+    -fx-font-size: 0.7692em;
     -fx-text-fill: -claro-tenue;
 }
 
@@ -751,13 +754,13 @@
 }
 
 .ficha__vacio {
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-text-fill: -debajo;
     -fx-padding: 24 0 0 0;
 }
 
 .ficha__vacio-corto {
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-text-fill: -debajo;
 }
 
@@ -768,28 +771,28 @@
 
 .ficha__iniciales {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 24px;
+    -fx-font-size: 1.8462em;
     -fx-text-fill: -ceniza;
 }
 
 .ficha__nombre {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 26px;
+    -fx-font-size: 2em;
     -fx-text-fill: -noche;
 }
 
 .ficha__rol {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-text-fill: -tenue;
 }
 
 .ficha__alias {
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-text-fill: -debajo;
 }
 
 .ficha__descripcion {
-    -fx-font-size: 13.5px;
+    -fx-font-size: 1.0385em;
     -fx-line-spacing: 3;
     -fx-text-fill: -noche;
 }
@@ -800,18 +803,18 @@
 
 .dato__etiqueta {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -debajo;
 }
 
 .dato__valor {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-text-fill: -noche;
 }
 
 .dato__valor--mono {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 11px;
+    -fx-font-size: 0.8462em;
 }
 
 .seccion {
@@ -822,7 +825,7 @@
 
 .seccion__titulo {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -bronce;
 }
 
@@ -837,7 +840,7 @@
 
 .media__titulo {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9px;
+    -fx-font-size: 0.6923em;
     -fx-text-fill: -debajo;
 }
 
@@ -852,7 +855,7 @@
     -fx-border-color: -filete;
     -fx-border-radius: 4;
     -fx-text-fill: -ceniza;
-    -fx-font-size: 11.5px;
+    -fx-font-size: 0.8846em;
     -fx-padding: 5 10 5 10;
     -fx-cursor: hand;
 }
@@ -868,19 +871,19 @@
 
 .editorial__titulo {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9px;
+    -fx-font-size: 0.6923em;
     -fx-text-fill: -debajo;
 }
 
 .editorial__parrafo {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-line-spacing: 2;
     -fx-text-fill: -noche;
 }
 
 .editorial__cita {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-text-fill: -verde;
     -fx-border-color: transparent transparent transparent -bronce;
     -fx-border-width: 0 0 0 2;
@@ -888,13 +891,13 @@
 }
 
 .editorial__dato {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-text-fill: -tenue;
 }
 
 .editorial__revision {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 9.5px;
+    -fx-font-size: 0.7308em;
     -fx-text-fill: -debajo;
 }
 
@@ -902,7 +905,7 @@
     -fx-background-color: rgba(46, 82, 71, 0.10);
     -fx-background-radius: 20;
     -fx-text-fill: -verde;
-    -fx-font-size: 10.5px;
+    -fx-font-size: 0.8077em;
     -fx-padding: 3 9 3 9;
 }
 
@@ -913,7 +916,7 @@
 }
 
 .acciones .button {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-padding: 7 13 7 13;
 }
 
@@ -950,36 +953,36 @@
 
 .dialogo__eyebrow {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 10px;
+    -fx-font-size: 0.7692em;
     -fx-text-fill: -bronce;
 }
 
 .dialogo__titulo {
     -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 23px;
+    -fx-font-size: 1.7692em;
     -fx-text-fill: -noche;
 }
 
 .dialogo__seccion {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 10px;
+    -fx-font-size: 0.7692em;
     -fx-text-fill: -bronce;
     -fx-padding: 6 0 0 0;
 }
 
 .dialogo__nota {
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-text-fill: -debajo;
 }
 
 .dialogo__resumen {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-text-fill: -verde;
 }
 
 .aviso--mal {
-    -fx-font-size: 12px;
+    -fx-font-size: 0.9231em;
     -fx-text-fill: -granate;
 }
 
@@ -1009,7 +1012,7 @@
 }
 
 .casilla {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 0.9615em;
     -fx-text-fill: -ceniza;
 }
 
@@ -1051,7 +1054,7 @@
 .lista-candidatos .list-cell {
     -fx-background-color: transparent;
     -fx-padding: 7 10 7 10;
-    -fx-font-size: 13px;
+    -fx-font-size: 1em;
     -fx-text-fill: -noche;
 }
 
@@ -1062,4 +1065,26 @@
 .lista-candidatos .list-cell:filled:selected {
     -fx-background-color: rgba(184, 135, 74, 0.22);
     -fx-text-fill: -noche;
+}
+
+/* --- Foco visible y tamaño de objetivo (apartado 9.4) -------------------- */
+
+.chip-filtro:focused,
+.lista-candidatos:focused,
+.tabla:focused,
+.ficha-scroll:focused,
+.casilla:focused .box,
+.ojo:focused {
+    -fx-border-color: -oro;
+    -fx-border-width: 2;
+}
+
+.ojo {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+}
+
+.boton-pagina {
+    -fx-min-width: 32;
+    -fx-min-height: 30;
 }

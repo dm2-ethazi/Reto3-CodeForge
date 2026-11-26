@@ -132,6 +132,85 @@ class FichaServicioTest {
     }
 
     /**
+     * El alta mínima no envía los campos que no se rellenaron.
+     */
+    @Test
+    void elAltaMinimaOmiteLosCamposVacios() {
+        DatosFicha datos = new DatosFicha("Dobby", null, Casa.SIN_CASA, null, List.of(),
+                null, null, null, null, null);
+
+        JsonNode cuerpo = servicio.alta(datos);
+
+        assertEquals(2, cuerpo.size(), cuerpo.toString());
+        assertEquals("SinCasa", cuerpo.get("casa").asText());
+        assertFalse(cuerpo.has("slug"));
+        assertFalse(cuerpo.has("varita"));
+        assertFalse(cuerpo.has("ubicacionMuggle"));
+    }
+
+    /**
+     * El parche cubre casa, alias, descripción, varita y ubicación vacías.
+     */
+    @Test
+    void elParcheCubreTodosLosCampos() {
+        DatosFicha original = datos();
+        DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), Casa.SLYTHERIN,
+                original.rol(), List.of("Albus"), null, null, null, null, null);
+
+        JsonNode parche = servicio.parche(original, nuevos);
+
+        assertEquals(5, parche.size(), parche.toString());
+        assertEquals("Slytherin", parche.get("casa").asText());
+        assertEquals(1, parche.get("alias").size());
+        assertTrue(parche.get("descripcion").isNull());
+        assertTrue(parche.get("varita").isNull());
+        assertTrue(parche.get("ubicacionMuggle").isNull());
+    }
+
+    /**
+     * Una varita con otra medida viaja completa en el parche.
+     */
+    @Test
+    void elParcheIncluyeLaVaritaCambiada() {
+        DatosFicha original = datos();
+        DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(), original.rol(),
+                original.alias(), original.descripcion(), original.madera(), original.nucleo(), 39.0,
+                original.ubicacion());
+
+        JsonNode parche = servicio.parche(original, nuevos);
+
+        assertEquals(1, parche.size(), parche.toString());
+        assertEquals(39.0, parche.get("varita").get("longitudCm").asDouble());
+        assertEquals("Sauco", parche.get("varita").get("madera").asText());
+    }
+
+    /**
+     * El parche real viaja al servidor y devuelve la ficha guardada.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void actualizarEnviaElParche() throws Exception {
+        DatosFicha original = datos();
+        DatosFicha nuevos = new DatosFicha("Albus Percival Wulfric Brian Dumbledore", original.slug(),
+                original.casa(), original.rol(), original.alias(), original.descripcion(),
+                original.madera(), original.nucleo(), original.longitudCm(), original.ubicacion());
+        UUID id = UUID.fromString("84d9e815-947c-45be-9670-0bd4aad9748e");
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.json("/api/v1/characters/" + id, """
+                    {"id":"84d9e815-947c-45be-9670-0bd4aad9748e","slug":"albus-dumbledore",
+                     "nombre":"Albus Percival Wulfric Brian Dumbledore","casa":"Gryffindor"}""");
+            FichaServicio conRed = new FichaServicio(new ApiCliente(servidor.ajustes()));
+
+            Personaje guardado = conRed.actualizar(id, original, nuevos);
+
+            assertEquals("Albus Percival Wulfric Brian Dumbledore", guardado.nombre());
+            assertEquals("PATCH", servidor.ultimoMetodo());
+            assertTrue(servidor.ultimoCuerpo().contains("Percival"), servidor.ultimoCuerpo());
+        }
+    }
+
+    /**
      * La ficha de partida de las pruebas.
      *
      * @return datos equivalentes a la ficha sembrada de Dumbledore

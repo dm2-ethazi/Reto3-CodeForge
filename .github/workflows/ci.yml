@@ -69,14 +69,16 @@ jobs:
       - name: Compilar, probar y medir cobertura (JUnit 5 + JaCoCo)
         run: mvn -B -ntp verify
 
-      - name: Exigir cobertura de líneas ≥ 80 %
+      - name: Exigir cobertura de la lógica ≥ 80 % (sin la capa JavaFX)
         run: |
           CSV=target/site/jacoco/jacoco.csv
           if [ ! -f "$CSV" ]; then
             echo "No existe $CSV: falta el informe de JaCoCo (jacoco-maven-plugin:report)"
             exit 1
           fi
-          # Columnas del CSV: 8 = LINE_MISSED, 9 = LINE_COVERED
+          # El informe de JaCoCo ya excluye la capa JavaFX; el umbral se mide
+          # sobre modelo, servicios y utilidades. Columnas: 8 = LINE_MISSED,
+          # 9 = LINE_COVERED.
           awk -F, 'NR > 1 { perdidas += $8; cubiertas += $9 }
                    END {
                      total = cubiertas + perdidas

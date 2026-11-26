@@ -29,40 +29,50 @@
 
   <HBox spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Búsqueda"/>
+      <Label styleClass="campo__etiqueta" text="Búsqueda" labelFor="$busqueda"/>
       <TextField fx:id="busqueda" styleClass="entrada" promptText="Dumbledore"
+                 accessibleText="Búsqueda en PotterDB"
+                 accessibleHelp="Escribe un nombre o parte de él; Intro busca."
                  onAction="#buscarEnPotterdb"/>
     </VBox>
     <VBox spacing="4" prefWidth="200">
-      <Label styleClass="campo__etiqueta" text="Casa de destino"/>
-      <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity"/>
+      <Label styleClass="campo__etiqueta" text="Casa de destino" labelFor="$casa"/>
+      <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity"
+                accessibleText="Casa de destino" accessibleHelp="Casa con la que se importa la ficha."/>
     </VBox>
   </HBox>
 
   <HBox spacing="12" alignment="BOTTOM_LEFT">
     <VBox spacing="4" prefWidth="110">
-      <Label styleClass="campo__etiqueta" text="Máximo"/>
-      <Spinner fx:id="maximo" styleClass="combo" editable="true"/>
+      <Label styleClass="campo__etiqueta" text="Máximo" labelFor="$maximo"/>
+      <Spinner fx:id="maximo" styleClass="combo" editable="true" accessibleText="Máximo de coincidencias"
+               accessibleHelp="Entre 1 y 25 coincidencias por búsqueda."/>
     </VBox>
-    <CheckBox fx:id="forzar" text="Sobrescribir lo editado" styleClass="casilla"/>
+    <CheckBox fx:id="forzar" text="Sobrescribir lo editado" styleClass="casilla"
+              accessibleText="Sobrescribir lo editado"
+              accessibleHelp="Si se marca, PotterDB pisa los campos tocados a mano."/>
     <Region HBox.hgrow="ALWAYS"/>
     <Button fx:id="buscar" styleClass="boton-primario" text="Buscar e importar"
-            onAction="#buscarEnPotterdb"/>
+            accessibleText="Buscar e importar" onAction="#buscarEnPotterdb"/>
   </HBox>
 
-  <Label fx:id="resumen" styleClass="dialogo__resumen" wrapText="true"/>
-  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true"/>
+  <Label fx:id="resumen" styleClass="dialogo__resumen" wrapText="true" accessibleRole="TEXT"/>
+  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true" accessibleRole="TEXT"/>
 
-  <ListView fx:id="lista" styleClass="lista-candidatos" prefHeight="150" VBox.vgrow="ALWAYS"/>
+  <ListView fx:id="lista" styleClass="lista-candidatos" prefHeight="150" VBox.vgrow="ALWAYS"
+            accessibleText="Coincidencias de PotterDB"
+            accessibleHelp="Elige una coincidencia y pulsa Intro o «Importar la elegida»."/>
 
-  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+         accessibleRole="TEXT" accessibleText="Error de la importación"/>
 
   <HBox spacing="10" alignment="CENTER_RIGHT">
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
     <Button fx:id="importarElegido" styleClass="boton-secundario" text="Importar la elegida"
-            onAction="#importarCandidato"/>
-    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"/>
+            accessibleText="Importar la coincidencia elegida" onAction="#importarCandidato"/>
+    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
+            accessibleText="Cerrar"/>
   </HBox>
 </VBox>

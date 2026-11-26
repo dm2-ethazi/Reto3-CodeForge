@@ -28,9 +28,9 @@
     <VBox fx:id="contenido" spacing="18" visible="false" managed="false">
       <HBox spacing="16" alignment="TOP_LEFT">
         <StackPane fx:id="avatar" styleClass="ficha__avatar" minWidth="72" minHeight="72"
-                   maxWidth="72" maxHeight="72">
+                   maxWidth="72" maxHeight="72" accessibleText="Retrato del personaje">
           <ImageView fx:id="avatarImagen" fitWidth="72" fitHeight="72" preserveRatio="true"
-                     visible="false"/>
+                     visible="false" accessibleText="Retrato del personaje"/>
           <Label fx:id="avatarIniciales" styleClass="ficha__iniciales"/>
         </StackPane>
         <VBox spacing="6" HBox.hgrow="ALWAYS">
@@ -74,15 +74,15 @@
       </GridPane>
 
       <VBox spacing="10" styleClass="seccion">
-        <Label styleClass="seccion__titulo" text="MEDIOS"/>
-        <FlowPane fx:id="mediosPane" hgap="12" vgap="12"/>
+        <Label styleClass="seccion__titulo" text="MEDIOS" accessibleRole="TEXT"/>
+        <FlowPane fx:id="mediosPane" hgap="12" vgap="12" accessibleText="Medios del personaje"/>
         <Label fx:id="mediosVacio" styleClass="ficha__vacio-corto"
                text="Sin retrato, autorretrato ni vídeo en el catálogo."/>
       </VBox>
 
       <VBox spacing="10" styleClass="seccion">
-        <Label styleClass="seccion__titulo" text="EDITORIAL"/>
-        <VBox fx:id="editorialContenido" spacing="12"/>
+        <Label styleClass="seccion__titulo" text="EDITORIAL" accessibleRole="TEXT"/>
+        <VBox fx:id="editorialContenido" spacing="12" accessibleText="Texto editorial del personaje"/>
         <Label fx:id="editorialVacio" styleClass="ficha__vacio-corto"
                text="Todavía no hay texto editorial para esta ficha."/>
       </VBox>

@@ -51,18 +51,27 @@
     <Label fx:id="ruta" styleClass="dialogo__nota" wrapText="true"/>
   </VBox>
 
-  <ListView fx:id="lista" styleClass="lista-candidatos" VBox.vgrow="ALWAYS"/>
+  <ListView fx:id="lista" styleClass="lista-candidatos" VBox.vgrow="ALWAYS"
+            accessibleText="Fichas leídas de la caché"
+            accessibleHelp="Catálogo verificado de la copia local."/>
 
-  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true"/>
-  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true" accessibleRole="TEXT"/>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+         accessibleRole="TEXT" accessibleText="Error de la caché"/>
 
   <HBox spacing="10" alignment="CENTER_RIGHT">
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-texto" text="Comprobar copia" onAction="#comprobarCopia"/>
-    <Button styleClass="boton-secundario" text="Guardar como…" onAction="#guardarComo"/>
-    <Button fx:id="descargar" styleClass="boton-primario" text="Descargar" onAction="#descargarSobre"/>
-    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"/>
+    <Button styleClass="boton-texto" text="Comprobar copia" onAction="#comprobarCopia"
+            accessibleText="Comprobar la copia local"
+            accessibleHelp="Vuelve a leer el archivo y verifica su huella."/>
+    <Button styleClass="boton-secundario" text="Guardar como…" onAction="#guardarComo"
+            accessibleText="Guardar la caché como…"/>
+    <Button fx:id="descargar" styleClass="boton-primario" text="Descargar" onAction="#descargarSobre"
+            accessibleText="Descargar la caché"
+            accessibleHelp="Descarga el sobre y lo guarda en la copia local."/>
+    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
+            accessibleText="Cerrar"/>
   </HBox>
 </VBox>

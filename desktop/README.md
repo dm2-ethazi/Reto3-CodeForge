@@ -1,0 +1,139 @@
+# Anuario Digital de Hogwarts · cliente de escritorio
+
+Cliente JavaFX del Reto 3 de CodeForge. Consulta y edita el catálogo del
+Anuario contra la API del reto, genera el informe PDF con JasperReports, guarda
+la caché `.anu` y edita el bloque editorial que vive en BaseX.
+
+## Requisitos
+
+- JDK 21 (el wrapper de Maven ya está incluido).
+- La API del anuario en marcha. Por defecto se busca en
+  `http://localhost:8000/api/v1`.
+- Para el JAR de Linux, GTK 3 y fontconfig (`libgtk-3-0` en Debian/Ubuntu).
+
+## Cómo se ejecuta
+
+```bash
+cd desktop
+./mvnw javafx:run
+```
+
+La dirección de la API se cambia con una propiedad de sistema o con una
+variable de entorno:
+
+```bash
+./mvnw javafx:run -Danuario.api=http://192.168.1.20:8000/api/v1
+ANUARIO_API=http://127.0.0.1:8000/api/v1 ./mvnw javafx:run
+```
+
+En Windows el wrapper es `mvnw.cmd`. La sesión vive solo en memoria y caduca a
+los 30 minutos que anuncia el servidor; al cerrar la ventana se descarta.
+
+## Qué se puede hacer
+
+- **Acceso:** correo y contraseña, con ojo para revelar la clave.
+- **Catálogo:** búsqueda por nombre, alias o descripción; filtro por casa y rol;
+  orden y paginación; ficha con medios, ubicación y editorial.
+- **Escrituras:** alta, edición por diferencias, ubicación muggle, autorretrato,
+  vídeo, borrado e importación acotada desde PotterDB.
+- **Informe PDF:** recuentos de `/informes/anuario` compuestos con la plantilla
+  JasperReports del proyecto y guardados donde elija el usuario.
+- **Caché `.anu`:** sobre MessagePack guardado byte a byte, con la huella
+  SHA-256 comprobada contra el `ETag` y contra la que declara el propio sobre.
+- **Editorial XML:** párrafos y etiquetas del documento de BaseX, con
+  `If-Match`; si otra persona lo cambió, el guardado se bloquea en vez de pisar
+  su trabajo.
+
+Los permisos los decide siempre el servidor: la interfaz desactiva lo que el rol
+no permite, pero la última palabra es de la API.
+
+## Teclado y accesibilidad
+
+El apartado 9.4 del contrato se aplica en toda la interfaz:
+
+| Requisito | Cómo se cumple |
+| --- | --- |
+| Rol y nombre accesible | `accessibleRole`, `accessibleText` y `accessibleHelp` en cada control; etiquetas asociadas con `labelFor`. |
+| Navegación por teclado | Tabulación lógica, botones por defecto y de cancelación, `Esc` cierra los diálogos. |
+| Atajos | `Ctrl+B` lleva el foco a la búsqueda, `Ctrl+N` abre el alta y `F5` recarga el listado. |
+| Foco visible | Anillo de 2 px en Oro Snitch (`#D9B25F`) en botones, campos, tablas, listas y chips. |
+| Región en vivo | El pie del anuario y los avisos de los diálogos anuncian los cambios de estado. |
+| Contraste | La paleta del 9.1 está comprobada entre 4,5:1 y 12,6:1; nunca se usa el color como único mensaje. |
+| Textos alternativos | Retratos, autorretratos y pósteres llevan descripción; el vídeo incluye una línea textual y se avisa de que no tiene subtítulos. |
+| Tamaño de fuente | La raíz de cada vista toma el tamaño del sistema (`Font.getDefault()`) y la hoja de estilo mide en `em`. Se puede forzar más con `-Danuario.texto=1.25` (máximo 1,6). |
+
+## Pruebas y cobertura
+
+```bash
+./mvnw verify
+```
+
+El umbral es bloqueante: **80 % de líneas** sobre la lógica (modelo, servicios y
+utilidades). La capa JavaFX (`AnuarioApp`, controladores y navegación) queda
+fuera de la medida porque sus pruebas necesitan un servidor gráfico; se valida
+con las capturas y con la revisión manual de teclado y lector de pantalla.
+
+Comprobaciones opcionales:
+
+```bash
+# Capturas reales de las pantallas y diálogos en target/capturas
+./mvnw test -Dtest=CapturaAnuarioTest -Danuario.captura=true
+
+# Ciclo completo contra la API viva de 127.0.0.1:8000
+./mvnw test -Dtest=ComprobacionHito4Test -Danuario.real=true
+```
+
+## Exportación para Windows y Linux
+
+JavaFX lleva sus nativos dentro de artefactos con clasificador (`win`, `linux`),
+así que cada JAR se compila en su sistema. El nombre del archivo dice para qué
+plataforma es:
+
+```bash
+# En Windows: anuario-desktop-win.jar
+./mvnw -DskipTests package
+
+# En Linux: anuario-desktop-linux.jar (el perfil linux se activa solo)
+./mvnw -DskipTests package
+
+# También se puede forzar desde cualquier sistema
+./mvnw -DskipTests -Djavafx.platform=linux package
+```
+
+El resultado es un único JAR con todas las dependencias y las tipografías
+dentro:
+
+```bash
+java -jar target/anuario-desktop-win.jar
+java -jar target/anuario-desktop-linux.jar
+```
+
+Al arrancar por `classpath`, JavaFX avisa de que las clases vienen de un módulo
+sin nombre; es esperado y no afecta al uso. En Linux hacen falta GTK 3 y
+fontconfig.
+
+## Estructura
+
+```
+src/main/java/com/codeforge/anuario/
+  controlador/   pantallas y diálogos JavaFX
+  modelo/        registros del contrato y sus invariantes
+  navegacion/    cambio de pantalla y apertura de modales
+  servicio/      API, sesión, fichas, medios, informe, caché y editorial
+  utiles/        formato, avisos, fuentes y escala tipográfica
+src/main/resources/com/codeforge/anuario/
+  vista/         FXML de cada pantalla y diálogo
+  estilos/       hoja de estilo del contrato
+  informes/      plantilla JRXML
+  fuentes/       Inter, Source Serif 4 y JetBrains Mono con sus licencias OFL
+```
+
+## Limitaciones conocidas
+
+- El JAR de Linux se ha comprobado por contenido (21 `.so` y ningún `.dll`),
+  pero no se ha ejecutado en un Debian/Ubuntu con entorno gráfico desde este
+  equipo Windows.
+- La navegación con lector de pantalla y el recorrido completo con teclado se
+  revisan a mano; las capturas cubren la composición, no la voz del lector.
+- El conflicto `409 CONFLICTO_EDICION` está cubierto con el servidor de prueba;
+  reproducirlo contra la API viva exige dos sesiones de administración a la vez.

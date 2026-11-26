@@ -7,8 +7,10 @@ import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.servicio.EditorialServicio;
 import com.codeforge.anuario.utiles.Avisos;
 import com.codeforge.anuario.utiles.Formato;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -94,7 +96,8 @@ public final class EditorialControlador {
         progreso.setVisible(false);
         progreso.setManaged(false);
         guardar.setDisable(true);
-        estado.setText("Leyendo el documento de BaseX…");
+        anunciarEstado("Leyendo el documento de BaseX…");
+        Platform.runLater(biografia::requestFocus);
         leerDocumento();
     }
 
@@ -164,7 +167,7 @@ public final class EditorialControlador {
             etag = tarea.getValue().etag();
             if (tarea.getValue().conEtiqueta()) {
                 documento.setText("Documento XML · etiqueta " + abreviatura(etag));
-                estado.setText("Puedes editar: se guardará sobre esta versión del documento.");
+                anunciarEstado("Puedes editar: se guardará sobre esta versión del documento.");
                 guardar.setDisable(false);
             } else {
                 guardar.setDisable(true);
@@ -173,7 +176,7 @@ public final class EditorialControlador {
         });
         tarea.setOnFailed(evento -> {
             guardar.setDisable(true);
-            estado.setText("");
+            anunciarEstado("");
             mostrarError(Avisos.mensaje(tarea.getException()));
         });
         lanzar(tarea);
@@ -187,7 +190,7 @@ public final class EditorialControlador {
     private void bloquear() {
         bloqueado = true;
         guardar.setDisable(true);
-        estado.setText("Cierra la ventana y vuelve a abrir la ficha para no pisar los cambios ajenos.");
+        anunciarEstado("Cierra la ventana y vuelve a abrir la ficha para no pisar los cambios ajenos.");
     }
 
     /**
@@ -204,8 +207,19 @@ public final class EditorialControlador {
         curiosidades.setDisable(ocupado);
         etiquetas.setDisable(ocupado);
         if (ocupado) {
-            estado.setText("Guardando el editorial…");
+            anunciarEstado("Guardando el editorial…");
         }
+    }
+
+    /**
+     * Escribe el estado y lo anuncia como región en vivo.
+     *
+     * @param texto mensaje para el usuario
+     */
+    private void anunciarEstado(String texto) {
+        estado.setText(texto);
+        estado.setAccessibleText(texto == null || texto.isBlank() ? "Estado del editorial" : texto);
+        estado.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /**
@@ -229,8 +243,10 @@ public final class EditorialControlador {
      */
     private void mostrarError(String texto) {
         error.setText(texto);
+        error.setAccessibleText(texto);
         error.setVisible(true);
         error.setManaged(true);
+        error.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /**
