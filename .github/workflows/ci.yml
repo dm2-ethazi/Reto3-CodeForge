@@ -10,6 +10,7 @@ on:
       - develop   # se mantiene por compatibilidad con el nombre en minúscula
       - feature/backend
       - feature/desktop
+      - feature/unity
   pull_request:
     branches:
       - main
@@ -17,6 +18,7 @@ on:
       - develop
       - feature/backend
       - feature/desktop
+      - feature/unity
   workflow_dispatch:
 
 concurrency:
