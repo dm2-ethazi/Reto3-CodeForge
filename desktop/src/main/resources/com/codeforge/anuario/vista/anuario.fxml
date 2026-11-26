@@ -49,6 +49,24 @@
           <Button styleClass="boton-texto" text="Limpiar" onAction="#limpiarFiltros"/>
         </HBox>
         <HBox fx:id="casas" styleClass="casas" spacing="8" alignment="CENTER_LEFT"/>
+
+        <HBox styleClass="acciones" spacing="8" alignment="CENTER_LEFT">
+          <Button fx:id="botonNueva" styleClass="boton-primario" text="Nueva ficha"
+                  onAction="#nuevaFicha"/>
+          <Button fx:id="botonEditar" styleClass="boton-secundario" text="Editar"
+                  onAction="#editarFicha"/>
+          <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="Ubicación"
+                  onAction="#editarUbicacion"/>
+          <Button fx:id="botonMedios" styleClass="boton-secundario" text="Medios"
+                  onAction="#abrirMedios"/>
+          <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Borrar"
+                  onAction="#borrarFicha"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Button fx:id="botonImportar" styleClass="boton-secundario"
+                  text="Importar de PotterDB" onAction="#importarDesdePotterdb"/>
+          <Button fx:id="botonExportar" styleClass="boton-texto" text="Exportar CSV"
+                  onAction="#exportarCsv"/>
+        </HBox>
       </VBox>
     </VBox>
   </top>

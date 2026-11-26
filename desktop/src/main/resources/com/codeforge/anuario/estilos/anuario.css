@@ -905,3 +905,157 @@
     -fx-font-size: 10.5px;
     -fx-padding: 3 9 3 9;
 }
+
+/* --- Acciones del catálogo ------------------------------------------------ */
+
+.acciones {
+    -fx-padding: 0 0 1 0;
+}
+
+.acciones .button {
+    -fx-font-size: 12.5px;
+    -fx-padding: 7 13 7 13;
+}
+
+.acciones .boton-texto {
+    -fx-padding: 7 4 7 4;
+}
+
+.boton-peligro {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(122, 46, 51, 0.42);
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-text-fill: -granate;
+    -fx-padding: 7 13 7 13;
+    -fx-cursor: hand;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: rgba(122, 46, 51, 0.10);
+    -fx-border-color: -granate;
+}
+
+.boton-peligro:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* --- Diálogos ------------------------------------------------------------- */
+
+.dialogo {
+    -fx-background-color: -pergamino;
+    -fx-padding: 22 24 18 24;
+}
+
+.dialogo__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10px;
+    -fx-text-fill: -bronce;
+}
+
+.dialogo__titulo {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 23px;
+    -fx-text-fill: -noche;
+}
+
+.dialogo__seccion {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10px;
+    -fx-text-fill: -bronce;
+    -fx-padding: 6 0 0 0;
+}
+
+.dialogo__nota {
+    -fx-font-size: 12px;
+    -fx-text-fill: -debajo;
+}
+
+.dialogo__resumen {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12px;
+    -fx-text-fill: -verde;
+}
+
+.aviso--mal {
+    -fx-font-size: 12px;
+    -fx-text-fill: -granate;
+}
+
+.entrada--mal {
+    -fx-border-color: -granate;
+}
+
+.entrada--mal:focused {
+    -fx-border-color: -granate;
+    -fx-effect: dropshadow(gaussian, rgba(122, 46, 51, 0.55), 5, 0.30, 0, 0);
+}
+
+.text-area.entrada {
+    -fx-pref-height: 74;
+    -fx-padding: 8 8 8 10;
+    -fx-control-inner-background: -pergamino;
+}
+
+.entrada .content,
+.entrada .scroll-pane,
+.entrada .scroll-pane .viewport {
+    -fx-background-color: -pergamino;
+}
+
+.casilla {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -ceniza;
+}
+
+.casilla .box {
+    -fx-background-color: transparent;
+    -fx-border-color: -filete;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.casilla:selected .box {
+    -fx-background-color: -bronce;
+    -fx-border-color: -bronce;
+}
+
+.casilla .mark {
+    -fx-background-color: -noche;
+}
+
+.tarjeta-medio {
+    -fx-border-color: -filete-suave;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+
+.marco-medio {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+    -fx-background-radius: 6;
+}
+
+.lista-candidatos {
+    -fx-background-color: transparent;
+    -fx-border-color: -filete;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 4;
+}
+
+.lista-candidatos .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 7 10 7 10;
+    -fx-font-size: 13px;
+    -fx-text-fill: -noche;
+}
+
+.lista-candidatos .list-cell:filled:hover {
+    -fx-background-color: rgba(184, 135, 74, 0.10);
+}
+
+.lista-candidatos .list-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.22);
+    -fx-text-fill: -noche;
+}

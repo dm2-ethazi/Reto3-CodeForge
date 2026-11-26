@@ -10,8 +10,10 @@ import com.codeforge.anuario.modelo.PaginaPersonajes;
 import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.modelo.PersonajeResumen;
 import com.codeforge.anuario.modelo.Sesion;
+import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
@@ -23,7 +25,10 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -40,9 +45,16 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -65,6 +77,14 @@ public final class AnuarioControlador implements AutoCloseable {
     private final ApiCliente api;
     private final MediosServicio medios;
     private final FichaControlador ficha;
+
+    /** Escrituras: alta, parche, ubicación, medios, importación y CSV. */
+    private final FichaServicio escrituras;
+
+    /** Pistas de los botones cuando el rol no alcanza; se crean con la vista. */
+    private Tooltip pistaEscribir;
+    private Tooltip pistaAdmin;
+    private Tooltip pistaFila;
 
     /** Filas visibles del listado. */
     private final ObservableList<PersonajeResumen> filas = FXCollections.observableArrayList();
@@ -90,6 +110,15 @@ public final class AnuarioControlador implements AutoCloseable {
     /** Evita que los cambios programáticos del desplegable disparen búsquedas. */
     private boolean ajustando;
 
+    /** Sesión abierta, para decidir qué acciones se ofrecen. */
+    private Sesion sesionActual;
+
+    /** Ficha que hay que dejar seleccionada al repintar el listado. */
+    private UUID seleccionarTrasCargar;
+
+    /** Mensaje de éxito que sobrevive a la recarga del listado. */
+    private String avisoPendiente;
+
     @FXML private Label cuenta;
     @FXML private Label chipRol;
     @FXML private TextField busqueda;
@@ -109,6 +138,13 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private ProgressIndicator progreso;
     @FXML private Label origen;
     @FXML private Label caducidad;
+    @FXML private Button botonNueva;
+    @FXML private Button botonEditar;
+    @FXML private Button botonUbicacion;
+    @FXML private Button botonMedios;
+    @FXML private Button botonBorrar;
+    @FXML private Button botonImportar;
+    @FXML private Button botonExportar;
 
     /**
      * Crea el controlador.
@@ -126,6 +162,7 @@ public final class AnuarioControlador implements AutoCloseable {
         this.api = api;
         this.medios = medios;
         this.ficha = ficha;
+        this.escrituras = new FichaServicio(api);
     }
 
     /** Prepara la tabla, los filtros y la primera carga. */
@@ -135,6 +172,10 @@ public final class AnuarioControlador implements AutoCloseable {
                 .orElseThrow(() -> new IllegalStateException("El anuario se abrió sin sesión."));
         cuenta.setText(abierta.correo());
         chipRol.setText(abierta.rol().etiqueta());
+        sesionActual = abierta;
+        pistaEscribir = new Tooltip("Necesitas rol de auror o administración.");
+        pistaAdmin = new Tooltip("Solo administración puede hacer esto.");
+        pistaFila = new Tooltip("Elige una ficha del listado.");
         caducidad.setText("Sesión hasta las " + Formato.hora(abierta.expiraEn()));
         origen.setText(api.origen());
 
@@ -168,8 +209,11 @@ public final class AnuarioControlador implements AutoCloseable {
         espera.setOnFinished(evento -> aplicarFiltros());
         busqueda.textProperty().addListener((observable, viejo, nuevo) -> espera.playFromStart());
 
-        tabla.getSelectionModel().selectedItemProperty().addListener(
-                (observable, viejo, nuevo) -> abrirFicha(nuevo));
+        tabla.getSelectionModel().selectedItemProperty().addListener((observable, viejo, nuevo) -> {
+            abrirFicha(nuevo);
+            actualizarAcciones();
+        });
+        actualizarAcciones();
 
         cargarCasas();
         cargarPagina(1);
@@ -229,6 +273,284 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML
     private void cerrarSesion() {
         navegacion.salir();
+    }
+
+    // --- Escrituras ---------------------------------------------------------
+
+    /** Abre el formulario de alta. */
+    @FXML
+    private void nuevaFicha() {
+        if (!puedeEscribir()) {
+            return;
+        }
+        EditorFichaControlador editor = new EditorFichaControlador(escrituras, null);
+        Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 740, 700, ventana());
+        if (editor.resultado() != null) {
+            Personaje creada = editor.resultado();
+            avisar("Ficha creada: " + creada.nombre() + ".");
+            seleccionarTrasCargar = creada.id();
+            refrescar();
+        }
+    }
+
+    /** Edita la ficha elegida con el mismo formulario del alta. */
+    @FXML
+    private void editarFicha() {
+        if (!puedeEscribir() || sinSeleccion()) {
+            return;
+        }
+        cargarParaEditar(personaje -> {
+            EditorFichaControlador editor = new EditorFichaControlador(escrituras, personaje);
+            Dialogos.abrir("editor_ficha.fxml", editor, "Editar ficha", 740, 700, ventana());
+            Personaje guardada = editor.resultado();
+            if (guardada != null) {
+                ficha.mostrar(guardada);
+                avisar("Ficha guardada: " + guardada.nombre() + ".");
+                seleccionarTrasCargar = guardada.id();
+                refrescar();
+            }
+        });
+    }
+
+    /** Cambia el lugar muggle de la ficha elegida. */
+    @FXML
+    private void editarUbicacion() {
+        if (!puedeEscribir() || sinSeleccion()) {
+            return;
+        }
+        cargarParaEditar(personaje -> {
+            UbicacionControlador dialogo = new UbicacionControlador(escrituras, personaje);
+            Dialogos.abrir("ubicacion.fxml", dialogo, "Ubicación de " + personaje.nombre(), 480, 330, ventana());
+            if (dialogo.resultado() != null) {
+                ficha.mostrar(dialogo.resultado());
+                avisar("Ubicación guardada.");
+                seleccionarTrasCargar = personaje.id();
+                refrescar();
+            }
+        });
+    }
+
+    /** Sube el autorretrato o el vídeo de la ficha elegida. */
+    @FXML
+    private void abrirMedios() {
+        if (!puedeEscribir() || sinSeleccion()) {
+            return;
+        }
+        cargarParaEditar(personaje -> {
+            MediosControlador dialogo = new MediosControlador(escrituras, medios, personaje);
+            Dialogos.abrir("medios.fxml", dialogo, "Medios de " + personaje.nombre(), 650, 440, ventana());
+            if (dialogo.huboCambios()) {
+                ficha.mostrar(dialogo.resultado());
+                avisar("Medios actualizados.");
+                seleccionarTrasCargar = personaje.id();
+                refrescar();
+            }
+        });
+    }
+
+    /** Borra la ficha elegida, después de confirmarlo. */
+    @FXML
+    private void borrarFicha() {
+        PersonajeResumen fila = tabla.getSelectionModel().getSelectedItem();
+        if (!esAdmin() || fila == null) {
+            return;
+        }
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Borrar ficha");
+        alerta.setHeaderText("¿Borrar «" + fila.nombre() + "»?");
+        alerta.setContentText("Se elimina la ficha, su ubicación y sus referencias de medios. No se puede deshacer.");
+        ButtonType borrar = new ButtonType("Borrar", ButtonBar.ButtonData.OK_DONE);
+        alerta.getButtonTypes().setAll(ButtonType.CANCEL, borrar);
+        estilizar(alerta);
+        Button cancelar = (Button) alerta.getDialogPane().lookupButton(ButtonType.CANCEL);
+        if (cancelar != null) {
+            cancelar.setText("Cancelar");
+        }
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) != borrar) {
+            return;
+        }
+        Task<Void> tarea = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                escrituras.eliminar(fila.id());
+                return null;
+            }
+        };
+        tarea.setOnSucceeded(evento -> {
+            ficha.limpiar();
+            avisar("Ficha borrada: " + fila.nombre() + ".");
+            refrescar();
+        });
+        tarea.setOnFailed(evento -> mostrarFallo(tarea.getException()));
+        lanzar(tarea, "borrar-ficha");
+    }
+
+    /** Abre la importación de PotterDB con sus candidatos. */
+    @FXML
+    private void importarDesdePotterdb() {
+        if (!esAdmin()) {
+            return;
+        }
+        ImportarControlador dialogo = new ImportarControlador(escrituras);
+        Dialogos.abrir("importar.fxml", dialogo, "Importar de PotterDB", 640, 560, ventana());
+        if (dialogo.huboCambios()) {
+            avisar("Importación terminada.");
+            refrescar();
+        }
+    }
+
+    /** Guarda el listado filtrado en un CSV. */
+    @FXML
+    private void exportarCsv() {
+        if (!puedeEscribir()) {
+            return;
+        }
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Guardar el catálogo en CSV");
+        selector.setInitialFileName("anuario.csv");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivo CSV", "*.csv"));
+        File destino = selector.showSaveDialog(ventana());
+        if (destino == null) {
+            return;
+        }
+        Task<Void> tarea = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                byte[] datos = escrituras.exportar(filtro);
+                try {
+                    Files.write(destino.toPath(), datos);
+                } catch (IOException fallo) {
+                    throw ErrorApi.respuestaInvalida("No se pudo escribir " + destino.getName() + ".", fallo);
+                }
+                return null;
+            }
+        };
+        tarea.setOnFailed(evento -> {
+            progreso.setVisible(false);
+            mostrarFallo(tarea.getException());
+        });
+        progreso.setVisible(true);
+        tarea.setOnSucceeded(evento -> {
+            progreso.setVisible(false);
+            avisar("Catálogo exportado en " + destino.getName() + ".");
+        });
+        lanzar(tarea, "exportar-csv");
+    }
+
+    // --- Apoyo de las escrituras ---------------------------------------------
+
+    /**
+     * Ejecuta una acción con la ficha completa de la fila elegida.
+     *
+     * <p>El listado solo trae el resumen; el formulario necesita la ficha
+     * entera —varita, ubicación y medios—, así que se pide al servidor.</p>
+     *
+     * @param accion qué hacer con la ficha descargada
+     */
+    private void cargarParaEditar(Consumer<Personaje> accion) {
+        PersonajeResumen fila = tabla.getSelectionModel().getSelectedItem();
+        if (fila == null) {
+            return;
+        }
+        Task<Personaje> tarea = new Task<>() {
+            @Override
+            protected Personaje call() throws Exception {
+                return api.personaje(fila.id());
+            }
+        };
+        tarea.setOnSucceeded(evento -> accion.accept(tarea.getValue()));
+        tarea.setOnFailed(evento -> mostrarFallo(tarea.getException()));
+        lanzar(tarea, "ficha-edicion");
+    }
+
+    /** Recarga los recuentos y la página actual. */
+    private void refrescar() {
+        cargarCasas();
+        cargarPagina(filtro.pagina());
+    }
+
+    /**
+     * Deja un mensaje de éxito en el pie, que sobrevive a la recarga.
+     *
+     * @param texto mensaje para el usuario
+     */
+    private void avisar(String texto) {
+        avisoPendiente = texto;
+        estado.setText(texto);
+        estado.getStyleClass().remove("pie__estado--mal");
+    }
+
+    /** Activa los botones según el rol y la selección. */
+    private void actualizarAcciones() {
+        if (sesionActual == null) {
+            return;
+        }
+        boolean escribir = sesionActual.puedeEscribir();
+        boolean admin = sesionActual.esAdmin();
+        boolean hayFila = tabla.getSelectionModel().getSelectedItem() != null;
+        botonNueva.setDisable(!escribir);
+        botonEditar.setDisable(!escribir || !hayFila);
+        botonUbicacion.setDisable(!escribir || !hayFila);
+        botonMedios.setDisable(!escribir || !hayFila);
+        botonBorrar.setDisable(!admin || !hayFila);
+        botonImportar.setDisable(!admin);
+        botonExportar.setDisable(!escribir);
+        botonNueva.setTooltip(escribir ? null : pistaEscribir);
+        botonEditar.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
+        botonUbicacion.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
+        botonMedios.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
+        botonBorrar.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
+        botonImportar.setTooltip(admin ? null : pistaAdmin);
+        botonExportar.setTooltip(escribir ? null : pistaEscribir);
+    }
+
+    /**
+     * Indica si el rol puede crear y editar.
+     *
+     * @return {@code true} para auror y administración
+     */
+    private boolean puedeEscribir() {
+        return sesionActual != null && sesionActual.puedeEscribir();
+    }
+
+    /**
+     * Indica si el rol puede borrar e importar.
+     *
+     * @return {@code true} solo para administración
+     */
+    private boolean esAdmin() {
+        return sesionActual != null && sesionActual.esAdmin();
+    }
+
+    /**
+     * Indica si no hay fila elegida.
+     *
+     * @return {@code true} si la tabla está sin selección
+     */
+    private boolean sinSeleccion() {
+        return tabla.getSelectionModel().getSelectedItem() == null;
+    }
+
+    /**
+     * Ventana de la vista, para abrir diálogos modales.
+     *
+     * @return ventana principal, o {@code null} si aún no está montada
+     */
+    private Window ventana() {
+        return tabla.getScene() == null ? null : tabla.getScene().getWindow();
+    }
+
+    /**
+     * Aplica la hoja de estilo a un diálogo del sistema.
+     *
+     * @param alerta diálogo que se va a mostrar
+     */
+    private void estilizar(Alert alerta) {
+        var hoja = AnuarioControlador.class.getResource("/com/codeforge/anuario/estilos/anuario.css");
+        if (hoja != null) {
+            alerta.getDialogPane().getStylesheets().add(hoja.toExternalForm());
+        }
+        alerta.getDialogPane().getStyleClass().add("dialogo");
     }
 
     // --- Carga --------------------------------------------------------------
@@ -292,13 +614,28 @@ public final class AnuarioControlador implements AutoCloseable {
         pagina.setText(datos.pagina() + " / " + Math.max(1, datos.paginas()));
         anterior.setDisable(!datos.hayAnterior());
         siguiente.setDisable(!datos.haySiguiente());
-        estado.setText("");
+        estado.setText(avisoPendiente == null ? "" : avisoPendiente);
+        avisoPendiente = null;
         estado.getStyleClass().remove("pie__estado--mal");
         sugerirRoles(datos.elementos());
         if (filas.isEmpty()) {
             ficha.limpiar();
-        } else if (tabla.getSelectionModel().getSelectedIndex() < 0) {
-            tabla.getSelectionModel().selectFirst();
+        } else {
+            int indice = -1;
+            if (seleccionarTrasCargar != null) {
+                for (int posicion = 0; posicion < filas.size(); posicion++) {
+                    if (filas.get(posicion).id().equals(seleccionarTrasCargar)) {
+                        indice = posicion;
+                        break;
+                    }
+                }
+            }
+            seleccionarTrasCargar = null;
+            if (indice >= 0) {
+                tabla.getSelectionModel().select(indice);
+            } else if (tabla.getSelectionModel().getSelectedIndex() < 0) {
+                tabla.getSelectionModel().selectFirst();
+            }
         }
     }
 
@@ -450,6 +787,7 @@ public final class AnuarioControlador implements AutoCloseable {
      * @return mensaje legible
      */
     private String mensaje(Throwable causa) {
+        avisoPendiente = null;
         if (causa instanceof ErrorApi error) {
             String traza = error.trazaId() == null ? "" : " · traza " + error.trazaId();
             return error.getMessage() + " (" + error.codigo() + ")" + traza;
