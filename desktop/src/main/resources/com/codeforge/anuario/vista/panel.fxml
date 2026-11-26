@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Pantalla provisional del hito 1.
+
+  Solo confirma que la sesión es real: cuenta, rol concedido y caducidad. El
+  anuario, la ficha y las herramientas la sustituyen en el hito siguiente.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.codeforge.anuario.controlador.PanelControlador"
+            styleClass="panel" prefWidth="1120" prefHeight="740">
+
+  <top>
+    <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="16">
+      <VBox spacing="2">
+        <Label styleClass="barra__eyebrow" text="ANUARIO · SESIÓN ABIERTA"/>
+        <Label styleClass="barra__titulo" text="Anuario Digital de Hogwarts"/>
+      </VBox>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="correo" styleClass="barra__cuenta"/>
+      <Label fx:id="chipRol" styleClass="chip chip--claro"/>
+      <Button styleClass="boton-claro" text="Cerrar sesión" onAction="#cerrarSesion"/>
+    </HBox>
+  </top>
+
+  <center>
+    <VBox alignment="CENTER" spacing="16" styleClass="centro">
+      <VBox styleClass="tarjeta-sesion" maxWidth="580" spacing="12">
+        <Label styleClass="formulario__eyebrow" text="ACCESO CONCEDIDO"/>
+        <Label fx:id="saludo" styleClass="saludo" wrapText="true"/>
+        <Label fx:id="alcance" styleClass="cuerpo" wrapText="true" maxWidth="500"/>
+        <Label fx:id="caduca" styleClass="nota"/>
+      </VBox>
+      <Label styleClass="nota-suelta" wrapText="true" maxWidth="580" textAlignment="CENTER"
+             text="El listado del anuario, la ficha y las herramientas llegan en el siguiente hito."/>
+    </VBox>
+  </center>
+</BorderPane>
