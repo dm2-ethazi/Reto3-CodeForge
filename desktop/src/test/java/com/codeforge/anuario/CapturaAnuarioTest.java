@@ -1,0 +1,226 @@
+package com.codeforge.anuario;
+
+import com.codeforge.anuario.controlador.AnuarioControlador;
+import com.codeforge.anuario.controlador.FichaControlador;
+import com.codeforge.anuario.navegacion.Navegacion;
+import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.MediosServicio;
+import com.codeforge.anuario.servicio.SesionServicio;
+import com.codeforge.anuario.servicio.SoporteHttp;
+import com.codeforge.anuario.utiles.Fuentes;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.GradientPaint;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Dibuja el anuario con datos de prueba y lo guarda como PNG.
+ *
+ * <p>No se ejecuta en la integración continua: necesita un servidor gráfico y
+ * solo sirve para revisar el resultado visual. Usa un servidor HTTP local con
+ * respuestas del contrato, de modo que también recorre el camino real de
+ * descarga, lectura de JSON y pintado.</p>
+ */
+class CapturaAnuarioTest {
+
+    /** Listado de seis fichas del catálogo sembrado. */
+    private static final String LISTADO = """
+            {"total":6,"pagina":1,"tamano":20,"paginas":1,"elementos":[
+             {"id":"84d9e815-947c-45be-9670-0bd4aad9748e","slug":"albus-dumbledore",
+              "nombre":"Albus Dumbledore","casa":"Gryffindor","rol":"Director",
+              "alias":["Dumbledore","El director"],"retrato":"/media/retrato-demo",
+              "actualizadoEn":"2026-11-26T11:03:36Z"},
+             {"id":"11111111-1111-1111-1111-111111111111","slug":"minerva-mcgonagall",
+              "nombre":"Minerva McGonagall","casa":"Gryffindor","rol":"Profesora de Transformaciones",
+              "alias":["McGonagall"],"retrato":null,"actualizadoEn":"2026-11-24T10:00:00Z"},
+             {"id":"22222222-2222-2222-2222-222222222222","slug":"severus-snape",
+              "nombre":"Severus Snape","casa":"Slytherin","rol":"Profesor de Pociones",
+              "alias":["Snape"],"retrato":null,"actualizadoEn":"2026-11-23T10:00:00Z"},
+             {"id":"33333333-3333-3333-3333-333333333333","slug":"luna-lovegood",
+              "nombre":"Luna Lovegood","casa":"Ravenclaw","rol":"Estudiante",
+              "alias":["Luna"],"retrato":null,"actualizadoEn":"2026-11-22T10:00:00Z"},
+             {"id":"44444444-4444-4444-4444-444444444444","slug":"newt-scamander",
+              "nombre":"Newt Scamander","casa":"Hufflepuff","rol":"Magizoólogo",
+              "alias":["Newt"],"retrato":null,"actualizadoEn":"2026-11-21T10:00:00Z"},
+             {"id":"55555555-5555-5555-5555-555555555555","slug":"dobby",
+              "nombre":"Dobby","casa":"SinCasa","rol":"Elfo doméstico",
+              "alias":[],"retrato":null,"actualizadoEn":"2026-11-20T10:00:00Z"}]}""";
+
+    /** Ficha completa del primer personaje. */
+    private static final String FICHA = """
+            {"id":"84d9e815-947c-45be-9670-0bd4aad9748e","slug":"albus-dumbledore",
+             "nombre":"Albus Dumbledore","casa":"Gryffindor","rol":"Director",
+             "alias":["Dumbledore","El director"],
+             "varita":{"madera":"sauco","nucleo":"pluma de fénix","longitudCm":38.0},
+             "ubicacionMuggle":{"latitud":51.752022,"longitud":-1.257677,"nombreLugar":"The Eagle and Child"},
+             "descripcion":"Director de Hogwarts y uno de los magos más influyentes de su época.",
+             "medios":{"retrato":"/media/retrato-demo","video":null,"autorretrato":null},
+             "creadoEn":"2026-11-26T11:03:36Z","actualizadoEn":"2026-11-26T11:03:36Z",
+             "editorial":{"biografia":["Nació en Mould-on-the-Wold en 1881 y estudió en Hogwarts.",
+                 "Dirigió el colegio durante décadas y tuteló a varias generaciones de magos."],
+               "citas":["La felicidad se puede hallar hasta en los más oscuros momentos."],
+               "curiosidades":["Colecciona patrones de calcetines.","Hablaba pársel."],
+               "etiquetas":["director","orden del fénix","sauco"],
+               "revisionUsuario":"admin@anuario.local","revisionFecha":"2026-11-26T12:00:00Z"}}""";
+
+    /**
+     * Dibuja el anuario en {@code target/capturas/anuario.png}.
+     *
+     * @throws Exception si el motor gráfico no está disponible
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "anuario.captura", matches = "true")
+    void dibujaElAnuario() throws Exception {
+        Path destino = Path.of("target", "capturas", "anuario.png");
+        Files.createDirectories(destino.getParent());
+        List<Throwable> fallos = new CopyOnWriteArrayList<>();
+        CountDownLatch fin = new CountDownLatch(1);
+
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.json("/api/v1/auth/token", """
+                    {"access_token":"jwt.captura","token_type":"bearer","expires_in":1800,
+                     "rol":"ADMIN","correo":"admin@anuario.local"}""");
+            servidor.json("/api/v1/characters", LISTADO);
+            servidor.json("/api/v1/characters/84d9e815-947c-45be-9670-0bd4aad9748e", FICHA);
+            servidor.json("/api/v1/casas", """
+                    {"casas":[{"casa":"Gryffindor","total":2},{"casa":"Slytherin","total":1},
+                     {"casa":"Ravenclaw","total":1},{"casa":"Hufflepuff","total":1},
+                     {"casa":"SinCasa","total":1}]}""");
+            servidor.binario("/api/v1/media/retrato-demo", "image/jpeg", retratoDePrueba());
+            servidor.binario("/api/v1/media/retrato-demo/miniatura", "image/jpeg", retratoDePrueba());
+
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+            SesionServicio sesion = new SesionServicio(api);
+            sesion.entrar("admin@anuario.local", "secreta");
+            MediosServicio medios = new MediosServicio(api);
+            Navegacion navegacion = new Navegacion(api, sesion);
+            FichaControlador ficha = new FichaControlador(medios);
+            AnuarioControlador anuario = new AnuarioControlador(navegacion, sesion, api, medios, ficha);
+
+            arrancarMotor();
+            Platform.runLater(() -> {
+                try {
+                    Fuentes.cargar();
+                    FXMLLoader cargador = new FXMLLoader(
+                            Objects.requireNonNull(getClass().getResource("/com/codeforge/anuario/vista/anuario.fxml")));
+                    cargador.setControllerFactory(tipo -> tipo == FichaControlador.class ? ficha : anuario);
+                    Parent raiz = cargador.load();
+                    Scene escena = new Scene(raiz, 1280, 820);
+                    escena.getStylesheets().add(Objects.requireNonNull(
+                            getClass().getResource("/com/codeforge/anuario/estilos/anuario.css")).toExternalForm());
+                    raiz.applyCss();
+                    raiz.layout();
+                    Thread espera = new Thread(() -> {
+                        try {
+                            Thread.sleep(2500);
+                        } catch (InterruptedException interrumpido) {
+                            Thread.currentThread().interrupt();
+                        }
+                        Platform.runLater(() -> {
+                            try {
+                                raiz.applyCss();
+                                raiz.layout();
+                                WritableImage imagen = escena.snapshot(null);
+                                ImageIO.write(aImagen(imagen), "png", destino.toFile());
+                                if (raiz.lookup(".ficha-scroll") instanceof javafx.scene.control.ScrollPane scroll) {
+                                    scroll.setVvalue(1);
+                                    raiz.applyCss();
+                                    raiz.layout();
+                                    ImageIO.write(aImagen(escena.snapshot(null)), "png",
+                                            destino.resolveSibling("anuario-editorial.png").toFile());
+                                }
+                            } catch (Throwable fallo) {
+                                fallos.add(fallo);
+                            } finally {
+                                fin.countDown();
+                            }
+                        });
+                    }, "captura-anuario");
+                    espera.setDaemon(true);
+                    espera.start();
+                } catch (Throwable fallo) {
+                    fallos.add(fallo);
+                    fin.countDown();
+                }
+            });
+
+            assertTrue(fin.await(40, TimeUnit.SECONDS), "La captura no terminó a tiempo.");
+            anuario.close();
+        }
+
+        if (!fallos.isEmpty()) {
+            throw new AssertionError("No se pudo dibujar el anuario", fallos.get(0));
+        }
+        assertTrue(Files.size(destino) > 20_000, "La imagen guardada está vacía.");
+    }
+
+    /** Arranca el motor de JavaFX una sola vez por JVM. */
+    private static void arrancarMotor() {
+        try {
+            Platform.startup(() -> { });
+        } catch (IllegalStateException yaArrancado) {
+            // El motor ya estaba listo: no hay nada que hacer.
+        }
+    }
+
+    /**
+     * Genera un retrato abstracto para la ficha.
+     *
+     * @return JPEG en memoria
+     * @throws Exception si falla la codificación
+     */
+    private static byte[] retratoDePrueba() throws Exception {
+        BufferedImage imagen = new BufferedImage(320, 320, BufferedImage.TYPE_INT_RGB);
+        Graphics2D pincel = imagen.createGraphics();
+        pincel.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        pincel.setPaint(new GradientPaint(0, 0, new Color(0x2E, 0x52, 0x47), 320, 320, new Color(0x16, 0x23, 0x3A)));
+        pincel.fillRect(0, 0, 320, 320);
+        pincel.setColor(new Color(0xD9, 0xB2, 0x5F));
+        pincel.fillOval(110, 70, 100, 100);
+        pincel.fillOval(70, 190, 180, 160);
+        pincel.dispose();
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        ImageIO.write(imagen, "jpg", salida);
+        return salida.toByteArray();
+    }
+
+    /**
+     * Copia la imagen de JavaFX a una imagen de AWT para escribir el PNG.
+     *
+     * @param imagen imagen renderizada
+     * @return imagen equivalente en AWT
+     */
+    private static BufferedImage aImagen(WritableImage imagen) {
+        int ancho = (int) imagen.getWidth();
+        int alto = (int) imagen.getHeight();
+        BufferedImage buffer = new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_ARGB);
+        PixelReader lector = imagen.getPixelReader();
+        for (int y = 0; y < alto; y++) {
+            for (int x = 0; x < ancho; x++) {
+                buffer.setRGB(x, y, lector.getArgb(x, y));
+            }
+        }
+        return buffer;
+    }
+}

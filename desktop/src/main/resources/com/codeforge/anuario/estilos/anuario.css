@@ -233,11 +233,12 @@
 }
 
 .boton-primario:hover {
-    -fx-background-color: #A8793F;
+    -fx-background-color: -bronce;
+    -fx-effect: dropshadow(gaussian, rgba(22, 35, 58, 0.20), 6, 0.10, 0, 2);
 }
 
 .boton-primario:pressed {
-    -fx-background-color: #966B36;
+    -fx-background-color: rgba(184, 135, 74, 0.88);
 }
 
 .boton-primario:disabled {
@@ -302,11 +303,11 @@
 
 .aviso:grave .aviso__marca,
 .aviso:grave .aviso__titulo {
-    -fx-text-fill: #7A5F21;
+    -fx-text-fill: -bronce;
 }
 
 .aviso:grave .aviso__meta {
-    -fx-text-fill: rgba(122, 95, 33, 0.85);
+    -fx-text-fill: rgba(184, 135, 74, 0.90);
 }
 
 /* --- Panel posterior al acceso ------------------------------------------- */
@@ -347,9 +348,16 @@
     -fx-padding: 4 10 4 10;
 }
 
-.chip--claro {
-    -fx-background-color: rgba(217, 178, 95, 0.16);
+.chip-sesion {
+    -fx-background-color: rgba(217, 178, 95, 0.20);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(217, 178, 95, 0.48);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
     -fx-text-fill: -oro;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11.5px;
+    -fx-padding: 4 11 4 11;
 }
 
 .centro {
@@ -388,4 +396,512 @@
     -fx-font-size: 12px;
     -fx-line-spacing: 2;
     -fx-text-fill: -debajo;
+}
+/* --- Anuario: filtros, listado y pie ------------------------------------- */
+
+.anuario {
+    -fx-background-color: -pergamino;
+}
+
+.filtros {
+    -fx-background-color: -pergamino;
+    -fx-padding: 14 24 12 24;
+    -fx-border-color: transparent transparent -filete transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.busqueda {
+    -fx-pref-height: 38;
+}
+
+.combo {
+    -fx-pref-height: 38;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: -filete;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+}
+
+.combo .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -noche;
+    -fx-font-size: 12.5px;
+    -fx-padding: 0 8 0 10;
+}
+
+.combo .arrow {
+    -fx-background-color: -ceniza;
+}
+
+.combo:focused {
+    -fx-border-color: -noche;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 5, 0.35, 0, 0);
+}
+
+.combo .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: -noche;
+    -fx-padding: 0 4 0 10;
+}
+
+.boton-secundario {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: -filete;
+    -fx-border-radius: 6;
+    -fx-border-width: 1;
+    -fx-text-fill: -noche;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.boton-secundario:hover {
+    -fx-border-color: rgba(59, 64, 70, 0.36);
+    -fx-background-color: rgba(59, 64, 70, 0.05);
+}
+
+.boton-texto {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ceniza;
+    -fx-underline: true;
+    -fx-padding: 8 4 8 4;
+    -fx-cursor: hand;
+}
+
+.boton-texto:hover {
+    -fx-text-fill: -noche;
+}
+
+/* --- Filtros de casa ----------------------------------------------------- */
+
+.chip-filtro {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-border-color: -filete;
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+    -fx-text-fill: -ceniza;
+    -fx-font-size: 12px;
+    -fx-padding: 5 12 5 12;
+    -fx-cursor: hand;
+}
+
+.chip-filtro:hover {
+    -fx-border-color: rgba(59, 64, 70, 0.36);
+}
+
+.chip-filtro:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.18);
+    -fx-border-color: -bronce;
+    -fx-text-fill: -noche;
+    -fx-font-family: "Inter Medium";
+}
+
+.chip-filtro.casa--gryffindor:selected {
+    -fx-background-color: rgba(122, 46, 51, 0.14);
+    -fx-border-color: -granate;
+}
+
+.chip-filtro.casa--slytherin:selected {
+    -fx-background-color: rgba(46, 82, 71, 0.14);
+    -fx-border-color: -verde;
+}
+
+.chip-filtro.casa--ravenclaw:selected {
+    -fx-background-color: rgba(44, 62, 99, 0.14);
+    -fx-border-color: #2C3E63;
+}
+
+.chip-filtro.casa--hufflepuff:selected {
+    -fx-background-color: rgba(201, 162, 39, 0.18);
+    -fx-border-color: #C9A227;
+}
+
+.chip-filtro.casa--sincasa:selected {
+    -fx-background-color: rgba(59, 64, 70, 0.12);
+    -fx-border-color: -ceniza;
+}
+
+/* --- Cuerpo -------------------------------------------------------------- */
+
+.division {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.division > .split-pane-divider {
+    -fx-background-color: -filete;
+    -fx-padding: 0 0.5 0 0.5;
+}
+
+.lista {
+    -fx-background-color: -pergamino;
+}
+
+/* --- Tabla --------------------------------------------------------------- */
+
+.tabla {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.tabla .column-header-background {
+    -fx-background-color: rgba(22, 35, 58, 0.05);
+    -fx-border-color: transparent transparent -filete transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tabla .column-header,
+.tabla .filler {
+    -fx-background-color: transparent;
+    -fx-size: 36;
+    -fx-border-color: transparent;
+}
+
+.tabla .column-header .label {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -debajo;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 10;
+}
+
+.tabla .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent -filete-suave transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 58;
+}
+
+.tabla .table-row-cell:odd {
+    -fx-background-color: rgba(22, 35, 58, 0.025);
+}
+
+.tabla .table-row-cell:filled:hover {
+    -fx-background-color: rgba(184, 135, 74, 0.10);
+}
+
+.tabla .table-row-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.22);
+}
+
+.tabla .table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 10 0 10;
+    -fx-text-fill: -noche;
+    -fx-font-size: 12.5px;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.tabla .placeholder .label {
+    -fx-text-fill: -debajo;
+    -fx-font-size: 13px;
+}
+
+.avatar {
+    -fx-background-color: rgba(22, 35, 58, 0.06);
+    -fx-background-radius: 18;
+}
+
+.avatar__iniciales {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -ceniza;
+}
+
+.celda__nombre {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-text-fill: -noche;
+}
+
+.celda__alias {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -debajo;
+}
+
+.chip--fila {
+    -fx-font-size: 11px;
+    -fx-padding: 3 9 3 9;
+}
+
+/* --- Casas --------------------------------------------------------------- */
+
+.chip.casa--gryffindor {
+    -fx-background-color: rgba(122, 46, 51, 0.12);
+    -fx-text-fill: -granate;
+}
+
+.chip.casa--slytherin {
+    -fx-background-color: rgba(46, 82, 71, 0.12);
+    -fx-text-fill: -verde;
+}
+
+.chip.casa--ravenclaw {
+    -fx-background-color: rgba(44, 62, 99, 0.12);
+    -fx-text-fill: #2C3E63;
+}
+
+.chip.casa--hufflepuff {
+    -fx-background-color: rgba(201, 162, 39, 0.18);
+    -fx-text-fill: -bronce;
+}
+
+.chip.casa--sincasa {
+    -fx-background-color: rgba(59, 64, 70, 0.10);
+    -fx-text-fill: -ceniza;
+}
+
+/* --- Paginación y pie ---------------------------------------------------- */
+
+.paginacion {
+    -fx-padding: 10 16 10 16;
+    -fx-background-color: rgba(22, 35, 58, 0.03);
+    -fx-border-color: -filete transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.paginacion__texto {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -debajo;
+}
+
+.paginacion__pagina {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+    -fx-text-fill: -ceniza;
+}
+
+.boton-pagina {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: -filete;
+    -fx-border-radius: 4;
+    -fx-text-fill: -ceniza;
+    -fx-font-size: 14px;
+    -fx-min-width: 28;
+    -fx-min-height: 26;
+    -fx-padding: 0 6 2 6;
+    -fx-cursor: hand;
+}
+
+.boton-pagina:hover {
+    -fx-border-color: -bronce;
+    -fx-text-fill: -noche;
+}
+
+.boton-pagina:disabled {
+    -fx-opacity: 0.35;
+}
+
+.pie {
+    -fx-background-color: -noche;
+    -fx-padding: 7 24 7 24;
+}
+
+.pie__estado {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -claro;
+}
+
+.pie__estado--mal {
+    -fx-text-fill: -oro;
+}
+
+.pie__origen {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 10px;
+    -fx-text-fill: -claro-tenue;
+}
+
+.progress-indicator.pie-carga {
+    -fx-progress-color: -oro;
+}
+
+/* --- Ficha --------------------------------------------------------------- */
+
+.ficha-scroll {
+    -fx-background-color: -pergamino;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.ficha-scroll > .viewport {
+    -fx-background-color: -pergamino;
+}
+
+.ficha-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.ficha-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(59, 64, 70, 0.28);
+    -fx-background-radius: 4;
+}
+
+.ficha {
+    -fx-background-color: -pergamino;
+    -fx-padding: 22 26 28 26;
+}
+
+.ficha__vacio {
+    -fx-font-size: 13px;
+    -fx-text-fill: -debajo;
+    -fx-padding: 24 0 0 0;
+}
+
+.ficha__vacio-corto {
+    -fx-font-size: 12px;
+    -fx-text-fill: -debajo;
+}
+
+.ficha__avatar {
+    -fx-background-color: rgba(22, 35, 58, 0.06);
+    -fx-background-radius: 36;
+}
+
+.ficha__iniciales {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 24px;
+    -fx-text-fill: -ceniza;
+}
+
+.ficha__nombre {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 26px;
+    -fx-text-fill: -noche;
+}
+
+.ficha__rol {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -tenue;
+}
+
+.ficha__alias {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -debajo;
+}
+
+.ficha__descripcion {
+    -fx-font-size: 13.5px;
+    -fx-line-spacing: 3;
+    -fx-text-fill: -noche;
+}
+
+.datos {
+    -fx-padding: 4 0 0 0;
+}
+
+.dato__etiqueta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -debajo;
+}
+
+.dato__valor {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -noche;
+}
+
+.dato__valor--mono {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 11px;
+}
+
+.seccion {
+    -fx-border-color: -filete transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 14 0 0 0;
+}
+
+.seccion__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -bronce;
+}
+
+.media {
+    -fx-background-color: rgba(22, 35, 58, 0.035);
+    -fx-background-radius: 8;
+    -fx-border-color: -filete-suave;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 8;
+}
+
+.media__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9px;
+    -fx-text-fill: -debajo;
+}
+
+.media__marco {
+    -fx-background-color: rgba(22, 35, 58, 0.06);
+    -fx-background-radius: 4;
+}
+
+.boton-video {
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: -filete;
+    -fx-border-radius: 4;
+    -fx-text-fill: -ceniza;
+    -fx-font-size: 11.5px;
+    -fx-padding: 5 10 5 10;
+    -fx-cursor: hand;
+}
+
+.boton-video:hover {
+    -fx-border-color: -bronce;
+    -fx-text-fill: -noche;
+}
+
+.editorial__bloque {
+    -fx-padding: 0 0 6 0;
+}
+
+.editorial__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9px;
+    -fx-text-fill: -debajo;
+}
+
+.editorial__parrafo {
+    -fx-font-size: 12.5px;
+    -fx-line-spacing: 2;
+    -fx-text-fill: -noche;
+}
+
+.editorial__cita {
+    -fx-font-family: "Source Serif 4 Semibold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -verde;
+    -fx-border-color: transparent transparent transparent -bronce;
+    -fx-border-width: 0 0 0 2;
+    -fx-padding: 2 0 2 10;
+}
+
+.editorial__dato {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -tenue;
+}
+
+.editorial__revision {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 9.5px;
+    -fx-text-fill: -debajo;
+}
+
+.etiqueta {
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-background-radius: 20;
+    -fx-text-fill: -verde;
+    -fx-font-size: 10.5px;
+    -fx-padding: 3 9 3 9;
 }

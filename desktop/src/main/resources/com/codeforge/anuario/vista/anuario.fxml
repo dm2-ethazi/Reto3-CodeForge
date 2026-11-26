@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Anuario: cabecera de sesión, filtros, listado paginado y ficha.
+
+  La ficha es un FXML incluido para que tenga su propio controlador: comparte
+  los servicios de la aplicación pero no el estado del listado.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.codeforge.anuario.controlador.AnuarioControlador"
+            styleClass="anuario" prefWidth="1280" prefHeight="820">
+
+  <top>
+    <VBox>
+      <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="16">
+        <VBox spacing="2">
+          <Label styleClass="barra__eyebrow" text="ANUARIO · CATÁLOGO"/>
+          <Label styleClass="barra__titulo" text="Anuario Digital de Hogwarts"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="cuenta" styleClass="barra__cuenta"/>
+        <Label fx:id="chipRol" styleClass="chip-sesion"/>
+        <Button styleClass="boton-claro" text="Cerrar sesión" onAction="#cerrarSesion"/>
+      </HBox>
+
+      <VBox styleClass="filtros" spacing="10">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+          <TextField fx:id="busqueda" styleClass="entrada busqueda" HBox.hgrow="ALWAYS"
+                     promptText="Buscar por nombre, alias o descripción"
+                     accessibleText="Buscar en el anuario" onAction="#aplicarFiltros"/>
+          <ComboBox fx:id="rol" styleClass="combo" prefWidth="180" editable="true"
+                    promptText="Cualquier rol" accessibleText="Filtrar por rol"/>
+          <ComboBox fx:id="orden" styleClass="combo" prefWidth="228"
+                    accessibleText="Orden del listado"/>
+          <Button styleClass="boton-secundario" text="Actualizar" onAction="#actualizar"/>
+          <Button styleClass="boton-texto" text="Limpiar" onAction="#limpiarFiltros"/>
+        </HBox>
+        <HBox fx:id="casas" styleClass="casas" spacing="8" alignment="CENTER_LEFT"/>
+      </VBox>
+    </VBox>
+  </top>
+
+  <center>
+    <SplitPane fx:id="division" styleClass="division" dividerPositions="0.52">
+      <VBox styleClass="lista">
+        <TableView fx:id="tabla" styleClass="tabla" VBox.vgrow="ALWAYS">
+          <columns>
+            <TableColumn fx:id="colPersonaje" text="Personaje" prefWidth="250"/>
+            <TableColumn fx:id="colCasa" text="Casa" prefWidth="106"/>
+            <TableColumn fx:id="colRol" text="Rol" prefWidth="196"/>
+            <TableColumn fx:id="colActualizado" text="Actualizado" prefWidth="96"/>
+          </columns>
+        </TableView>
+        <HBox styleClass="paginacion" alignment="CENTER_LEFT" spacing="10">
+          <Label fx:id="recuento" styleClass="paginacion__texto"/>
+          <Region HBox.hgrow="ALWAYS"/>
+          <Button fx:id="anterior" styleClass="boton-pagina" text="‹"
+                  accessibleText="Página anterior" onAction="#paginaAnterior"/>
+          <Label fx:id="pagina" styleClass="paginacion__pagina"/>
+          <Button fx:id="siguiente" styleClass="boton-pagina" text="›"
+                  accessibleText="Página siguiente" onAction="#paginaSiguiente"/>
+        </HBox>
+      </VBox>
+      <fx:include fx:id="ficha" source="ficha.fxml"/>
+    </SplitPane>
+  </center>
+
+  <bottom>
+    <HBox styleClass="pie" alignment="CENTER_LEFT" spacing="12">
+      <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="12" prefHeight="12"
+                         visible="false"/>
+      <Label fx:id="estado" styleClass="pie__estado" wrapText="true" maxWidth="640"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="origen" styleClass="pie__origen"/>
+      <Label fx:id="caducidad" styleClass="pie__origen"/>
+    </HBox>
+  </bottom>
+</BorderPane>

@@ -41,6 +41,11 @@
       <artifactId>javafx-fxml</artifactId>
       <version>${javafx.version}</version>
     </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-media</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
 
     <!-- JSON del contrato: camelCase en las respuestas, snake_case en el token. -->
     <dependency>

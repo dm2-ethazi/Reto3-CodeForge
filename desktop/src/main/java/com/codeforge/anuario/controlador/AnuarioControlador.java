@@ -1,0 +1,603 @@
+package com.codeforge.anuario.controlador;
+
+import com.codeforge.anuario.modelo.Casa;
+import com.codeforge.anuario.modelo.CasasRespuesta;
+import com.codeforge.anuario.modelo.ErrorApi;
+import com.codeforge.anuario.modelo.ExcepcionConexion;
+import com.codeforge.anuario.modelo.FiltroPersonajes;
+import com.codeforge.anuario.modelo.Orden;
+import com.codeforge.anuario.modelo.PaginaPersonajes;
+import com.codeforge.anuario.modelo.Personaje;
+import com.codeforge.anuario.modelo.PersonajeResumen;
+import com.codeforge.anuario.modelo.Sesion;
+import com.codeforge.anuario.navegacion.Navegacion;
+import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.MediosServicio;
+import com.codeforge.anuario.servicio.SesionServicio;
+import com.codeforge.anuario.utiles.Formato;
+import javafx.animation.PauseTransition;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
+import javafx.util.Duration;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Controlador del anuario: filtros, listado paginado y ficha.
+ *
+ * <p>Todo lo que habla con la red se lanza en un {@link Task} para no congelar
+ * la interfaz. Cada carga lleva un número de marca: si llega la respuesta de
+ * una búsqueda que ya se ha sustituido por otra, se descarta. Así se evita que
+ * una respuesta lenta pise el resultado de una búsqueda más reciente.</p>
+ */
+public final class AnuarioControlador implements AutoCloseable {
+
+    private static final System.Logger REGISTRO = System.getLogger(AnuarioControlador.class.getName());
+
+    /** Espera tras la última tecla antes de buscar. */
+    private static final Duration ESPERA_BUSQUEDA = Duration.millis(320);
+
+    private final Navegacion navegacion;
+    private final SesionServicio sesion;
+    private final ApiCliente api;
+    private final MediosServicio medios;
+    private final FichaControlador ficha;
+
+    /** Filas visibles del listado. */
+    private final ObservableList<PersonajeResumen> filas = FXCollections.observableArrayList();
+
+    /** Roles vistos, para sugerirlos en el desplegable. */
+    private final ObservableList<String> roles = FXCollections.observableArrayList();
+
+    /** Un solo filtro de casa activo a la vez. */
+    private final ToggleGroup grupoCasas = new ToggleGroup();
+
+    /** Temporizador de la búsqueda. */
+    private final PauseTransition espera = new PauseTransition(ESPERA_BUSQUEDA);
+
+    /** Último filtro aplicado. */
+    private FiltroPersonajes filtro = FiltroPersonajes.inicial();
+
+    /** Marca de la última petición de listado. */
+    private int marcaListado;
+
+    /** Marca de la última petición de ficha. */
+    private int marcaFicha;
+
+    /** Evita que los cambios programáticos del desplegable disparen búsquedas. */
+    private boolean ajustando;
+
+    @FXML private Label cuenta;
+    @FXML private Label chipRol;
+    @FXML private TextField busqueda;
+    @FXML private ComboBox<String> rol;
+    @FXML private ComboBox<Orden> orden;
+    @FXML private HBox casas;
+    @FXML private TableView<PersonajeResumen> tabla;
+    @FXML private TableColumn<PersonajeResumen, PersonajeResumen> colPersonaje;
+    @FXML private TableColumn<PersonajeResumen, Casa> colCasa;
+    @FXML private TableColumn<PersonajeResumen, String> colRol;
+    @FXML private TableColumn<PersonajeResumen, String> colActualizado;
+    @FXML private Label recuento;
+    @FXML private Label pagina;
+    @FXML private Button anterior;
+    @FXML private Button siguiente;
+    @FXML private Label estado;
+    @FXML private ProgressIndicator progreso;
+    @FXML private Label origen;
+    @FXML private Label caducidad;
+
+    /**
+     * Crea el controlador.
+     *
+     * @param navegacion cambio de pantallas
+     * @param sesion     sesión abierta
+     * @param api        cliente de la API
+     * @param medios     descarga de retratos
+     * @param ficha      controlador de la ficha incluida en el FXML
+     */
+    public AnuarioControlador(Navegacion navegacion, SesionServicio sesion, ApiCliente api,
+                              MediosServicio medios, FichaControlador ficha) {
+        this.navegacion = navegacion;
+        this.sesion = sesion;
+        this.api = api;
+        this.medios = medios;
+        this.ficha = ficha;
+    }
+
+    /** Prepara la tabla, los filtros y la primera carga. */
+    @FXML
+    private void initialize() {
+        Sesion abierta = sesion.sesion()
+                .orElseThrow(() -> new IllegalStateException("El anuario se abrió sin sesión."));
+        cuenta.setText(abierta.correo());
+        chipRol.setText(abierta.rol().etiqueta());
+        caducidad.setText("Sesión hasta las " + Formato.hora(abierta.expiraEn()));
+        origen.setText(api.origen());
+
+        tabla.setItems(filas);
+        tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        tabla.setPlaceholder(new Label("No hay fichas con estos filtros."));
+        colPersonaje.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
+        colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios));
+        colCasa.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().casa()));
+        colCasa.setCellFactory(columna -> new CeldaCasa());
+        colRol.setCellValueFactory(fila -> new ReadOnlyStringWrapper(Formato.oGuion(fila.getValue().rol())));
+        colRol.setCellFactory(columna -> new CeldaRol());
+        colActualizado.setCellValueFactory(
+                fila -> new ReadOnlyStringWrapper(Formato.fecha(fila.getValue().actualizadoEn())));
+        for (TableColumn<PersonajeResumen, ?> columna : List.of(colPersonaje, colCasa, colRol, colActualizado)) {
+            columna.setSortable(false);
+        }
+
+        orden.getItems().setAll(Orden.values());
+        orden.setValue(Orden.NOMBRE);
+        orden.valueProperty().addListener((observable, viejo, nuevo) -> {
+            if (!ajustando && nuevo != null) {
+                aplicarFiltros();
+            }
+        });
+
+        rol.setItems(roles);
+        rol.setEditable(true);
+        rol.getEditor().setOnAction(evento -> aplicarFiltros());
+
+        espera.setOnFinished(evento -> aplicarFiltros());
+        busqueda.textProperty().addListener((observable, viejo, nuevo) -> espera.playFromStart());
+
+        tabla.getSelectionModel().selectedItemProperty().addListener(
+                (observable, viejo, nuevo) -> abrirFicha(nuevo));
+
+        cargarCasas();
+        cargarPagina(1);
+    }
+
+    // --- Acciones -----------------------------------------------------------
+
+    /** Busca con los filtros actuales y vuelve a la primera página. */
+    @FXML
+    private void aplicarFiltros() {
+        espera.stop();
+        filtro = new FiltroPersonajes(busqueda.getText(), casaSeleccionada(), textoRol(),
+                orden.getValue(), 1, filtro.tamano());
+        cargarPagina(1);
+    }
+
+    /** Vuelve a la página anterior. */
+    @FXML
+    private void paginaAnterior() {
+        if (filtro.pagina() > 1) {
+            cargarPagina(filtro.pagina() - 1);
+        }
+    }
+
+    /** Avanza a la página siguiente. */
+    @FXML
+    private void paginaSiguiente() {
+        cargarPagina(filtro.pagina() + 1);
+    }
+
+    /** Recarga la página actual y los recuentos. */
+    @FXML
+    private void actualizar() {
+        cargarCasas();
+        cargarPagina(filtro.pagina());
+    }
+
+    /** Deja los filtros como al entrar. */
+    @FXML
+    private void limpiarFiltros() {
+        ajustando = true;
+        busqueda.clear();
+        rol.setValue(null);
+        rol.getEditor().clear();
+        orden.setValue(Orden.NOMBRE);
+        ajustando = false;
+        grupoCasas.getToggles().stream()
+                .filter(ToggleButton.class::isInstance)
+                .map(ToggleButton.class::cast)
+                .filter(boton -> boton.getUserData() == null)
+                .findFirst()
+                .ifPresent(boton -> boton.setSelected(true));
+        aplicarFiltros();
+    }
+
+    /** Cierra la sesión y vuelve al acceso. */
+    @FXML
+    private void cerrarSesion() {
+        navegacion.salir();
+    }
+
+    // --- Carga --------------------------------------------------------------
+
+    /** Pide los recuentos por casa y pinta los filtros. */
+    private void cargarCasas() {
+        Task<CasasRespuesta> tarea = new Task<>() {
+            @Override
+            protected CasasRespuesta call() throws Exception {
+                return api.casas();
+            }
+        };
+        tarea.setOnSucceeded(evento -> pintarCasas(tarea.getValue()));
+        tarea.setOnFailed(evento -> REGISTRO.log(System.Logger.Level.WARNING,
+                "No se pudieron leer los recuentos por casa", tarea.getException()));
+        lanzar(tarea, "casas");
+    }
+
+    /**
+     * Pide una página del listado.
+     *
+     * @param numero página solicitada
+     */
+    private void cargarPagina(int numero) {
+        FiltroPersonajes pedido = filtro.enPagina(Math.max(1, numero));
+        int marca = ++marcaListado;
+        marcarCargando(true);
+        Task<PaginaPersonajes> tarea = new Task<>() {
+            @Override
+            protected PaginaPersonajes call() throws Exception {
+                return api.listar(pedido);
+            }
+        };
+        tarea.setOnSucceeded(evento -> {
+            if (marca != marcaListado) {
+                return;
+            }
+            marcarCargando(false);
+            aplicarPagina(pedido, tarea.getValue());
+        });
+        tarea.setOnFailed(evento -> {
+            if (marca != marcaListado) {
+                return;
+            }
+            marcarCargando(false);
+            mostrarFallo(tarea.getException());
+        });
+        lanzar(tarea, "listado");
+    }
+
+    /**
+     * Pinta la página recibida.
+     *
+     * @param pedido filtro que se pidió
+     * @param datos  página devuelta
+     */
+    private void aplicarPagina(FiltroPersonajes pedido, PaginaPersonajes datos) {
+        filtro = pedido;
+        filas.setAll(datos.elementos());
+        recuento.setText(Formato.fichas(datos.total()));
+        pagina.setText(datos.pagina() + " / " + Math.max(1, datos.paginas()));
+        anterior.setDisable(!datos.hayAnterior());
+        siguiente.setDisable(!datos.haySiguiente());
+        estado.setText("");
+        estado.getStyleClass().remove("pie__estado--mal");
+        sugerirRoles(datos.elementos());
+        if (filas.isEmpty()) {
+            ficha.limpiar();
+        } else if (tabla.getSelectionModel().getSelectedIndex() < 0) {
+            tabla.getSelectionModel().selectFirst();
+        }
+    }
+
+    /**
+     * Abre la ficha de la fila elegida.
+     *
+     * @param resumen fila seleccionada, puede ser nula
+     */
+    private void abrirFicha(PersonajeResumen resumen) {
+        if (resumen == null) {
+            ficha.limpiar();
+            return;
+        }
+        int marca = ++marcaFicha;
+        ficha.mostrarCargando(resumen.nombre());
+        Task<Personaje> tarea = new Task<>() {
+            @Override
+            protected Personaje call() throws Exception {
+                return api.personaje(resumen.id());
+            }
+        };
+        tarea.setOnSucceeded(evento -> {
+            if (marca == marcaFicha) {
+                ficha.mostrar(tarea.getValue());
+            }
+        });
+        tarea.setOnFailed(evento -> {
+            if (marca == marcaFicha) {
+                ficha.mostrarError(mensaje(tarea.getException()));
+            }
+        });
+        lanzar(tarea, "ficha");
+    }
+
+    // --- Pintura auxiliar ----------------------------------------------------
+
+    /**
+     * Añade a las sugerencias los roles de la página.
+     *
+     * @param elementos filas recibidas
+     */
+    private void sugerirRoles(List<PersonajeResumen> elementos) {
+        List<String> vistos = elementos.stream()
+                .map(PersonajeResumen::rol)
+                .filter(rol -> rol != null && !rol.isBlank())
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+        List<String> nuevos = vistos.stream().filter(visto -> !roles.contains(visto)).toList();
+        if (!nuevos.isEmpty()) {
+            roles.addAll(nuevos);
+            FXCollections.sort(roles);
+        }
+    }
+
+    /**
+     * Pinta los botones de casa con sus recuentos.
+     *
+     * @param respuesta recuentos del servidor
+     */
+    private void pintarCasas(CasasRespuesta respuesta) {
+        casas.getChildren().clear();
+        grupoCasas.getToggles().clear();
+        int total = respuesta.casas().stream().mapToInt(CasasRespuesta.TotalCasa::total).sum();
+        casas.getChildren().add(botonCasa(null, "Todas", total));
+        for (Casa casa : Casa.values()) {
+            casas.getChildren().add(botonCasa(casa, casa.etiqueta(), respuesta.totalDe(casa)));
+        }
+    }
+
+    /**
+     * Crea un filtro de casa.
+     *
+     * @param casa  casa, o {@code null} para todas
+     * @param texto etiqueta
+     * @param total fichas de esa casa
+     * @return botón listo para el filtro
+     */
+    private ToggleButton botonCasa(Casa casa, String texto, int total) {
+        ToggleButton boton = new ToggleButton(texto + " · " + total);
+        boton.getStyleClass().add("chip-filtro");
+        if (casa != null) {
+            boton.getStyleClass().add("casa--" + casa.clave());
+        }
+        boton.setUserData(casa);
+        boton.setToggleGroup(grupoCasas);
+        boton.setSelected(casa == filtro.casa());
+        boton.setOnAction(evento -> {
+            if (!boton.isSelected()) {
+                boton.setSelected(true);
+                return;
+            }
+            aplicarFiltros();
+        });
+        return boton;
+    }
+
+    /**
+     * Casa del filtro activo.
+     *
+     * @return casa seleccionada, o {@code null} para todas
+     */
+    private Casa casaSeleccionada() {
+        return grupoCasas.getSelectedToggle() == null
+                ? null
+                : (Casa) grupoCasas.getSelectedToggle().getUserData();
+    }
+
+    /**
+     * Texto del rol escrito o elegido.
+     *
+     * @return rol sin espacios sobrantes, o {@code null}
+     */
+    private String textoRol() {
+        String texto = rol.getEditor().getText();
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
+
+    /**
+     * Activa o desactiva el estado de carga.
+     *
+     * @param cargando estado deseado
+     */
+    private void marcarCargando(boolean cargando) {
+        progreso.setVisible(cargando);
+        estado.setText(cargando ? "Cargando el anuario…" : "");
+        if (cargando) {
+            estado.getStyleClass().remove("pie__estado--mal");
+        }
+    }
+
+    /**
+     * Muestra el motivo de un fallo en el pie.
+     *
+     * @param causa excepción recibida
+     */
+    private void mostrarFallo(Throwable causa) {
+        if (!estado.getStyleClass().contains("pie__estado--mal")) {
+            estado.getStyleClass().add("pie__estado--mal");
+        }
+        estado.setText(mensaje(causa));
+        ficha.limpiar();
+    }
+
+    /**
+     * Traduce un fallo a texto para el pie.
+     *
+     * @param causa excepción recibida
+     * @return mensaje legible
+     */
+    private String mensaje(Throwable causa) {
+        if (causa instanceof ErrorApi error) {
+            String traza = error.trazaId() == null ? "" : " · traza " + error.trazaId();
+            return error.getMessage() + " (" + error.codigo() + ")" + traza;
+        }
+        if (causa instanceof ExcepcionConexion) {
+            return "Sin conexión con " + api.origen() + ". Comprueba que la API esté en marcha.";
+        }
+        REGISTRO.log(System.Logger.Level.ERROR, "Fallo inesperado en el anuario", causa);
+        return "Algo falló al cargar el anuario. Vuelve a intentarlo.";
+    }
+
+    /**
+     * Arranca una tarea en un hilo daemon.
+     *
+     * @param tarea tarea a ejecutar
+     * @param nombre nombre del hilo
+     */
+    private static void lanzar(Task<?> tarea, String nombre) {
+        Thread hilo = new Thread(tarea, "anuario-" + nombre);
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    /** Para el vídeo al salir de la pantalla. */
+    @Override
+    public void close() {
+        ficha.close();
+    }
+
+    /**
+     * Celda del personaje: retrato o iniciales, nombre y alias.
+     */
+    private static final class CeldaPersonaje extends TableCell<PersonajeResumen, PersonajeResumen> {
+
+        private final HBox caja = new HBox(10);
+        private final StackPane avatar = new StackPane();
+        private final ImageView imagen = new ImageView();
+        private final Label iniciales = new Label();
+        private final Label nombre = new Label();
+        private final Label alias = new Label();
+        private final MediosServicio medios;
+        private PersonajeResumen actual;
+
+        /**
+         * Monta la celda.
+         *
+         * @param medios servicio con el que se piden las miniaturas
+         */
+        private CeldaPersonaje(MediosServicio medios) {
+            this.medios = medios;
+            avatar.getStyleClass().add("avatar");
+            avatar.setMinSize(36, 36);
+            avatar.setMaxSize(36, 36);
+            avatar.setClip(new Circle(18, 18, 18));
+            imagen.setFitWidth(36);
+            imagen.setFitHeight(36);
+            imagen.setPreserveRatio(true);
+            imagen.setVisible(false);
+            iniciales.getStyleClass().add("avatar__iniciales");
+            avatar.getChildren().addAll(imagen, iniciales);
+            nombre.getStyleClass().add("celda__nombre");
+            alias.getStyleClass().add("celda__alias");
+            VBox textos = new VBox(1, nombre, alias);
+            textos.setAlignment(Pos.CENTER_LEFT);
+            caja.setAlignment(Pos.CENTER_LEFT);
+            caja.getChildren().addAll(avatar, textos);
+        }
+
+        @Override
+        protected void updateItem(PersonajeResumen fila, boolean vacia) {
+            super.updateItem(fila, vacia);
+            if (vacia || fila == null) {
+                actual = null;
+                setGraphic(null);
+                return;
+            }
+            actual = fila;
+            nombre.setText(fila.nombre());
+            String textoAlias = fila.aliasComoTexto();
+            alias.setText(textoAlias.isBlank() ? "—" : textoAlias);
+            iniciales.setText(Formato.iniciales(fila.nombre()));
+            imagen.setImage(null);
+            imagen.setVisible(false);
+            iniciales.setVisible(true);
+            if (fila.retrato() != null) {
+                Image cache = medios.cacheada(fila.retrato(), true);
+                if (cache != null) {
+                    pintar(cache);
+                } else {
+                    medios.pedir(fila.retrato(), true,
+                            imagenCargada -> {
+                                if (fila.equals(actual)) {
+                                    pintar(imagenCargada);
+                                }
+                            }, null);
+                }
+            }
+            setGraphic(caja);
+        }
+
+        /**
+         * Muestra el retrato y esconde las iniciales.
+         *
+         * @param retrato imagen descargada
+         */
+        private void pintar(Image retrato) {
+            imagen.setImage(retrato);
+            imagen.setVisible(true);
+            iniciales.setVisible(false);
+        }
+    }
+
+    /**
+     * Celda del rol, con el texto completo en un globo si no cabe.
+     */
+    private static final class CeldaRol extends TableCell<PersonajeResumen, String> {
+
+        @Override
+        protected void updateItem(String texto, boolean vacia) {
+            super.updateItem(texto, vacia);
+            if (vacia || texto == null || "—".equals(texto)) {
+                setText(null);
+                setTooltip(null);
+                return;
+            }
+            setText(texto);
+            setTooltip(new Tooltip(texto));
+        }
+    }
+
+    /**
+     * Celda de la casa, con el acento de color de cada una.
+     */
+    private static final class CeldaCasa extends TableCell<PersonajeResumen, Casa> {
+
+        private final Label chip = new Label();
+
+        @Override
+        protected void updateItem(Casa casa, boolean vacia) {
+            super.updateItem(casa, vacia);
+            if (vacia || casa == null) {
+                setGraphic(null);
+                return;
+            }
+            chip.setText(casa.etiqueta());
+            chip.getStyleClass().removeIf(estilo -> estilo.startsWith("chip") || estilo.startsWith("casa--"));
+            chip.getStyleClass().addAll("chip", "chip--fila", "casa--" + casa.clave());
+            setGraphic(chip);
+        }
+    }
+}

@@ -13,27 +13,33 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Servidor local mínimo que imita el extremo de acceso de la API.
+ * Servidor local que imita los extremos de la API.
  *
  * <p>Permite probar el cliente sin depender de la API real ni de Docker: se le
- * indica qué estado y qué cuerpo devolver, y guarda el último cuerpo recibido
- * para comprobar que el contrato de la petición es el correcto.</p>
+ * dice qué devolver en cada ruta y guarda la cadena de consulta recibida para
+ * comprobar que la petición respeta el contrato.</p>
  */
-final class SoporteHttp implements AutoCloseable {
+public final class SoporteHttp implements AutoCloseable {
 
     /** Lector de JSON para inspeccionar la petición recibida. */
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    /** Cuerpo de una respuesta preparada. */
+    private record Respuesta(int estado, byte[] cuerpo, String tipo) {
+    }
+
     /** Servidor efímero en el puerto que asigne el sistema. */
     private final HttpServer servidor;
 
-    /** Estado HTTP que se devolverá en la próxima petición. */
-    private volatile int estado = 200;
+    /** Respuestas preparadas por ruta. */
+    private final Map<String, Respuesta> respuestas = new ConcurrentHashMap<>();
 
-    /** Cuerpo que se devolverá en la próxima petición. */
-    private volatile String cuerpo = "{}";
+    /** Última cadena de consulta recibida por ruta. */
+    private final Map<String, String> consultas = new ConcurrentHashMap<>();
 
     /** Último cuerpo recibido, en texto. */
     private volatile String ultimoCuerpo;
@@ -43,21 +49,53 @@ final class SoporteHttp implements AutoCloseable {
      *
      * @throws IOException si el puerto no se puede abrir
      */
-    SoporteHttp() throws IOException {
+    public SoporteHttp() throws IOException {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext("/api/v1/auth/token", this::atender);
+        servidor.createContext("/", this::atender);
         servidor.start();
     }
 
     /**
-     * Fija la respuesta de la próxima petición.
+     * Fija la respuesta del acceso, que es lo que usan las pruebas antiguas.
      *
      * @param estado código HTTP
      * @param cuerpo cuerpo literal, normalmente JSON
      */
-    void responder(int estado, String cuerpo) {
-        this.estado = estado;
-        this.cuerpo = cuerpo;
+    public void responder(int estado, String cuerpo) {
+        json("/api/v1/auth/token", estado, cuerpo);
+    }
+
+    /**
+     * Fija una respuesta JSON correcta.
+     *
+     * @param ruta   ruta exacta, con el prefijo {@code /api/v1}
+     * @param cuerpo cuerpo JSON
+     */
+    public void json(String ruta, String cuerpo) {
+        json(ruta, 200, cuerpo);
+    }
+
+    /**
+     * Fija una respuesta JSON con su estado.
+     *
+     * @param ruta   ruta exacta
+     * @param estado código HTTP
+     * @param cuerpo cuerpo JSON
+     */
+    public void json(String ruta, int estado, String cuerpo) {
+        respuestas.put(ruta, new Respuesta(estado, cuerpo.getBytes(StandardCharsets.UTF_8),
+                "application/json; charset=utf-8"));
+    }
+
+    /**
+     * Fija una respuesta binaria.
+     *
+     * @param ruta  ruta exacta
+     * @param tipo  tipo MIME
+     * @param datos bytes del cuerpo
+     */
+    public void binario(String ruta, String tipo, byte[] datos) {
+        respuestas.put(ruta, new Respuesta(200, datos, tipo));
     }
 
     /**
@@ -65,7 +103,7 @@ final class SoporteHttp implements AutoCloseable {
      *
      * @return origen con el prefijo {@code /api/v1}
      */
-    String base() {
+    public String base() {
         return "http://127.0.0.1:" + servidor.getAddress().getPort() + "/api/v1";
     }
 
@@ -74,8 +112,18 @@ final class SoporteHttp implements AutoCloseable {
      *
      * @return configuración para el cliente
      */
-    AjustesCliente ajustes() {
+    public AjustesCliente ajustes() {
         return new AjustesCliente(URI.create(base()), Duration.ofSeconds(2), Duration.ofSeconds(5));
+    }
+
+    /**
+     * Cadena de consulta de la última petición a una ruta.
+     *
+     * @param ruta ruta exacta
+     * @return consulta sin el signo de interrogación, o {@code null}
+     */
+    public String consulta(String ruta) {
+        return consultas.get(ruta);
     }
 
     /**
@@ -84,23 +132,38 @@ final class SoporteHttp implements AutoCloseable {
      * @return árbol JSON, o {@code null} si aún no hubo petición
      * @throws IOException si el cuerpo no era JSON
      */
-    JsonNode ultimaPeticion() throws IOException {
+    public JsonNode ultimaPeticion() throws IOException {
         return ultimoCuerpo == null ? null : JSON.readTree(ultimoCuerpo);
     }
 
     /**
-     * Atiende la petición con la respuesta fijada.
+     * Atiende la petición con la respuesta preparada para su ruta.
      *
      * @param intercambio petición HTTP
      * @throws IOException si falla la escritura
      */
     private void atender(HttpExchange intercambio) throws IOException {
+        String ruta = intercambio.getRequestURI().getPath();
         ultimoCuerpo = new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        byte[] datos = cuerpo.getBytes(StandardCharsets.UTF_8);
-        intercambio.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
-        intercambio.sendResponseHeaders(estado, datos.length);
+        String consulta = intercambio.getRequestURI().getQuery();
+        if (consulta != null) {
+            consultas.put(ruta, consulta);
+        }
+        Respuesta respuesta = respuestas.get(ruta);
+        if (respuesta == null) {
+            byte[] aviso = ("{\"codigo\":\"NO_ENCONTRADO\",\"mensaje\":\"Sin respuesta preparada para "
+                    + ruta + ".\"}").getBytes(StandardCharsets.UTF_8);
+            intercambio.getResponseHeaders().add("Content-Type", "application/json; charset=utf-8");
+            intercambio.sendResponseHeaders(404, aviso.length);
+            try (OutputStream salida = intercambio.getResponseBody()) {
+                salida.write(aviso);
+            }
+            return;
+        }
+        intercambio.getResponseHeaders().add("Content-Type", respuesta.tipo());
+        intercambio.sendResponseHeaders(respuesta.estado(), respuesta.cuerpo().length);
         try (OutputStream salida = intercambio.getResponseBody()) {
-            salida.write(datos);
+            salida.write(respuesta.cuerpo());
         }
     }
 
