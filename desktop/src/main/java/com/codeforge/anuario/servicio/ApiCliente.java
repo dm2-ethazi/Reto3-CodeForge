@@ -1,12 +1,17 @@
 package com.codeforge.anuario.servicio;
 
 import com.codeforge.anuario.config.AjustesCliente;
+import com.codeforge.anuario.modelo.CacheDescargada;
 import com.codeforge.anuario.modelo.CasasRespuesta;
+import com.codeforge.anuario.modelo.DocumentoXml;
+import com.codeforge.anuario.modelo.Editorial;
+import com.codeforge.anuario.modelo.EstadoCache;
 import com.codeforge.anuario.modelo.ErrorApi;
 import com.codeforge.anuario.modelo.ExcepcionConexion;
 import com.codeforge.anuario.modelo.FiltroPersonajes;
 import com.codeforge.anuario.modelo.ImportacionResultado;
 import com.codeforge.anuario.modelo.ImportacionSolicitud;
+import com.codeforge.anuario.modelo.InformeAnuario;
 import com.codeforge.anuario.modelo.PaginaPersonajes;
 import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.modelo.TokenRespuesta;
@@ -15,6 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
@@ -169,6 +175,112 @@ public final class ApiCliente {
     public CasasRespuesta casas() throws ExcepcionConexion, ErrorApi {
         return leer(obtenerTexto("casas"), CasasRespuesta.class,
                 "El recuento de casas no tiene el formato del contrato.");
+    }
+
+    // --- Informe y caché ----------------------------------------------------
+
+    /**
+     * Pide los recuentos agregados del informe.
+     *
+     * @return total, casas, roles y material disponible
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si falta permiso o la respuesta no encaja
+     */
+    public InformeAnuario informe() throws ExcepcionConexion, ErrorApi {
+        return leer(obtenerTexto("informes/anuario"), InformeAnuario.class,
+                "El informe del anuario no tiene el formato del contrato.");
+    }
+
+    /**
+     * Pide el estado del sobre {@code .anu}.
+     *
+     * @return versión, fecha, total y huella del sobre publicado
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si la respuesta no encaja con el contrato
+     */
+    public EstadoCache estadoCache() throws ExcepcionConexion, ErrorApi {
+        return leer(obtenerTexto("cache/anu/estado"), EstadoCache.class,
+                "El estado de la caché no tiene el formato del contrato.");
+    }
+
+    /**
+     * Descarga el sobre {@code .anu} tal y como lo publica el servidor.
+     *
+     * <p>El cuerpo es un mapa MessagePack. Se devuelven los bytes sin tocar,
+     * junto al {@code ETag}, para que el cliente compruebe la integridad y los
+     * guarde exactamente igual que los recibió.</p>
+     *
+     * @return bytes del sobre y su etiqueta
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si falta permiso o la descarga falla
+     */
+    public CacheDescargada descargarCache() throws ExcepcionConexion, ErrorApi {
+        HttpRequest peticion = peticion("cache/anu")
+                .header("Accept", "application/octet-stream")
+                .GET()
+                .build();
+        HttpResponse<byte[]> respuesta = enviar(peticion);
+        if (respuesta.statusCode() / 100 != 2) {
+            throw ErrorApi.desde(respuesta.statusCode(),
+                    new String(respuesta.body(), StandardCharsets.UTF_8), json);
+        }
+        return new CacheDescargada(respuesta.body(),
+                respuesta.headers().firstValue("ETag").orElse(null));
+    }
+
+    /**
+     * Pide el documento XML de una ficha con su etiqueta de versión.
+     *
+     * @param slug clave de la ficha
+     * @return documento y {@code ETag}, que condiciona la escritura
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si el documento no existe o falta permiso
+     */
+    public DocumentoXml documentoXml(String slug) throws ExcepcionConexion, ErrorApi {
+        HttpRequest peticion = peticion("xml/characters/" + codificar(slug))
+                .header("Accept", "application/xml")
+                .GET()
+                .build();
+        HttpResponse<byte[]> respuesta = enviar(peticion);
+        String cuerpo = comprobar(respuesta);
+        String etag = respuesta.headers().firstValue("ETag").orElse(null);
+        return new DocumentoXml(cuerpo, etag);
+    }
+
+    /**
+     * Guarda el bloque editorial de una ficha.
+     *
+     * <p>Si se conoce la etiqueta del documento, se manda en {@code If-Match}:
+     * el servidor responde {@code 409 CONFLICTO_EDICION} cuando alguien lo ha
+     * cambiado por el camino.</p>
+     *
+     * @param slug      clave de la ficha
+     * @param editorial listas del editorial
+     * @param etag      etiqueta leída del documento, puede ser nula
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si falta permiso, hay conflicto o el texto no es válido
+     */
+    public void guardarEditorial(String slug, Editorial editorial, String etag)
+            throws ExcepcionConexion, ErrorApi {
+        ObjectNode cuerpo = json.createObjectNode();
+        ArrayNode biografia = cuerpo.putArray("biografia");
+        editorial.biografia().forEach(biografia::add);
+        ArrayNode citas = cuerpo.putArray("citas");
+        editorial.citas().forEach(citas::add);
+        ArrayNode curiosidades = cuerpo.putArray("curiosidades");
+        editorial.curiosidades().forEach(curiosidades::add);
+        ArrayNode etiquetas = cuerpo.putArray("etiquetas");
+        editorial.etiquetas().forEach(etiquetas::add);
+        HttpRequest.Builder constructor = peticion("xml/characters/" + codificar(slug))
+                .header("Accept", "application/xml")
+                .header("Content-Type", "application/json; charset=utf-8");
+        if (etag != null && !etag.isBlank()) {
+            constructor.header("If-Match", etag);
+        }
+        HttpRequest peticion = constructor
+                .PUT(HttpRequest.BodyPublishers.ofString(cuerpo.toString(), StandardCharsets.UTF_8))
+                .build();
+        comprobar(enviar(peticion));
     }
 
     // --- Escrituras ---------------------------------------------------------

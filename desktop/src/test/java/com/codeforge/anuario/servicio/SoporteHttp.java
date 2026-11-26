@@ -13,6 +13,7 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -52,6 +53,12 @@ public final class SoporteHttp implements AutoCloseable {
 
     /** Tipo de contenido de la última petición. */
     private volatile String ultimoTipo;
+
+    /** Cabeceras que se añaden a todas las respuestas. */
+    private final Map<String, String> cabecerasRespuesta = new ConcurrentHashMap<>();
+
+    /** Cabeceras de la última petición, en minúscula. */
+    private final Map<String, String> cabecerasPeticion = new ConcurrentHashMap<>();
 
     /**
      * Arranca el servidor en un puerto libre del bucle local.
@@ -105,6 +112,28 @@ public final class SoporteHttp implements AutoCloseable {
      */
     public void binario(String ruta, String tipo, byte[] datos) {
         respuestas.put(ruta, new Respuesta(200, datos, tipo));
+    }
+
+    /**
+     * Añade una cabecera a las respuestas preparadas.
+     *
+     * <p>Se usa para el {@code ETag}, que el cliente compara con la huella.</p>
+     *
+     * @param nombre nombre de la cabecera
+     * @param valor  valor que se envía
+     */
+    public void cabecera(String nombre, String valor) {
+        cabecerasRespuesta.put(nombre, valor);
+    }
+
+    /**
+     * Cabecera recibida en la última petición.
+     *
+     * @param nombre nombre de la cabecera, sin distinguir mayúsculas
+     * @return valor recibido, o {@code null} si no venía
+     */
+    public String ultimaCabecera(String nombre) {
+        return cabecerasPeticion.get(nombre.toLowerCase(Locale.ROOT));
     }
 
     /**
@@ -189,6 +218,9 @@ public final class SoporteHttp implements AutoCloseable {
      */
     private void atender(HttpExchange intercambio) throws IOException {
         String ruta = intercambio.getRequestURI().getPath();
+        cabecerasPeticion.clear();
+        intercambio.getRequestHeaders().forEach((nombre, valores) ->
+                cabecerasPeticion.put(nombre.toLowerCase(Locale.ROOT), valores.get(0)));
         ultimoMetodo = intercambio.getRequestMethod();
         ultimaAutorizacion = intercambio.getRequestHeaders().getFirst("Authorization");
         ultimoTipo = intercambio.getRequestHeaders().getFirst("Content-Type");
@@ -209,6 +241,8 @@ public final class SoporteHttp implements AutoCloseable {
             return;
         }
         intercambio.getResponseHeaders().add("Content-Type", respuesta.tipo());
+        cabecerasRespuesta.forEach((nombre, valor) ->
+                intercambio.getResponseHeaders().add(nombre, valor));
         intercambio.sendResponseHeaders(respuesta.estado(), respuesta.cuerpo().length);
         try (OutputStream salida = intercambio.getResponseBody()) {
             salida.write(respuesta.cuerpo());

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Editorial XML de una ficha: párrafos por línea y etiquetas por comas.
+
+  Se edita sobre la etiqueta del documento leída al abrir; si el documento
+  cambia mientras tanto, el guardado se bloquea en vez de pisar lo ajeno.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.EditorialControlador"
+      styleClass="dialogo" spacing="10" prefWidth="720" prefHeight="640">
+
+  <VBox spacing="1">
+    <Label styleClass="dialogo__eyebrow" text="ANUARIO · XML EDITORIAL"/>
+    <Label fx:id="titulo" styleClass="dialogo__titulo" text="Editorial"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+      <Label fx:id="documento" styleClass="dialogo__nota" text="Documento XML"/>
+      <Region HBox.hgrow="ALWAYS"/>
+      <Label fx:id="revision" styleClass="dialogo__nota"/>
+    </HBox>
+  </VBox>
+
+  <Label styleClass="dialogo__nota" wrapText="true"
+         text="Este texto vive en BaseX, no en la base de datos. Escribe un párrafo por línea; las etiquetas van separadas por comas."/>
+
+  <VBox spacing="3" VBox.vgrow="ALWAYS">
+    <Label styleClass="campo__etiqueta" text="Biografía"/>
+    <TextArea fx:id="biografia" styleClass="entrada" prefRowCount="4" wrapText="true"
+              promptText="Un párrafo por línea" VBox.vgrow="ALWAYS"/>
+  </VBox>
+
+  <HBox spacing="12">
+    <VBox spacing="3" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="Citas"/>
+      <TextArea fx:id="citas" styleClass="entrada" prefRowCount="3" wrapText="true"
+                promptText="Una cita por línea"/>
+    </VBox>
+    <VBox spacing="3" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="Curiosidades"/>
+      <TextArea fx:id="curiosidades" styleClass="entrada" prefRowCount="3" wrapText="true"
+                promptText="Un dato por línea"/>
+    </VBox>
+  </HBox>
+
+  <VBox spacing="3">
+    <Label styleClass="campo__etiqueta" text="Etiquetas"/>
+    <TextField fx:id="etiquetas" styleClass="entrada" promptText="gryffindor, profesor, varita de saúco"/>
+  </VBox>
+
+  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true"/>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+
+  <HBox spacing="10" alignment="CENTER_RIGHT">
+    <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                       visible="false" managed="false"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button fx:id="guardar" styleClass="boton-primario" text="Guardar editorial"
+            onAction="#guardarEditorial"/>
+    <Button styleClass="boton-texto" text="Cancelar" onAction="#cerrarVentana" cancelButton="true"/>
+  </HBox>
+</VBox>

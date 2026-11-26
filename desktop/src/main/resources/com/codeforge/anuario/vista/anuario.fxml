@@ -61,7 +61,13 @@
                   onAction="#abrirMedios"/>
           <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Borrar"
                   onAction="#borrarFicha"/>
+          <Button fx:id="botonEditorial" styleClass="boton-secundario" text="Editorial"
+                  onAction="#abrirEditorial"/>
           <Region HBox.hgrow="ALWAYS"/>
+          <Button fx:id="botonInforme" styleClass="boton-texto" text="Informe PDF"
+                  onAction="#generarInforme"/>
+          <Button fx:id="botonCache" styleClass="boton-texto" text="Caché .anu"
+                  onAction="#abrirCache"/>
           <Button fx:id="botonImportar" styleClass="boton-secundario"
                   text="Importar de PotterDB" onAction="#importarDesdePotterdb"/>
           <Button fx:id="botonExportar" styleClass="boton-texto" text="Exportar CSV"

@@ -1,10 +1,14 @@
 package com.codeforge.anuario.servicio;
 
+import com.codeforge.anuario.modelo.CacheDescargada;
 import com.codeforge.anuario.modelo.Casa;
+import com.codeforge.anuario.modelo.DocumentoXml;
+import com.codeforge.anuario.modelo.Editorial;
 import com.codeforge.anuario.modelo.ErrorApi;
 import com.codeforge.anuario.modelo.ExcepcionConexion;
 import com.codeforge.anuario.modelo.FiltroPersonajes;
 import com.codeforge.anuario.modelo.ImportacionResultado;
+import com.codeforge.anuario.modelo.InformeAnuario;
 import com.codeforge.anuario.modelo.ImportacionSolicitud;
 import com.codeforge.anuario.modelo.Orden;
 import com.codeforge.anuario.modelo.Personaje;
@@ -16,8 +20,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -278,6 +284,99 @@ class ApiClienteTest {
             assertEquals("Gryffindor", peticion.get("casa").asText());
             assertEquals(5, peticion.get("maximo").asInt());
             assertFalse(peticion.get("forzarOrigen").asBoolean());
+        }
+    }
+
+    // --- Informe, caché y editorial -----------------------------------------
+
+    /**
+     * Comprueba que el informe se pide con el token y se lee por secciones.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void elInformeLeeLosRecuentos() throws Exception {
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.json("/api/v1/informes/anuario", """
+                    {"generadoEn":"2026-11-26T10:00:00Z","total":6,
+                     "porCasa":[{"casa":"Gryffindor","total":3}],
+                     "porRol":[{"rol":"Profesor","total":2}],
+                     "conRetrato":4,"conAutorretrato":2,"conVideo":3,
+                     "conUbicacionMuggle":1,"conVarita":3}""");
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+            api.usarToken("jwt.prueba");
+
+            InformeAnuario informe = api.informe();
+
+            assertEquals(6, informe.total());
+            assertEquals(Casa.GRYFFINDOR, informe.porCasa().get(0).casa());
+            assertEquals(2, informe.filas().size());
+            assertEquals(9, informe.materiales());
+            assertEquals("Bearer jwt.prueba", servidor.ultimaAutorizacion());
+        }
+    }
+
+    /**
+     * Comprueba que la descarga del sobre conserva los bytes y la etiqueta.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void elSobreLlegaConSuEtiqueta() throws Exception {
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            byte[] datos = new byte[] {(byte) 0x84, 0x00, 0x01};
+            servidor.binario("/api/v1/cache/anu", "application/octet-stream", datos);
+            servidor.cabecera("ETag", "\"huella-42\"");
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+
+            CacheDescargada descarga = api.descargarCache();
+
+            assertArrayEquals(datos, descarga.datos());
+            assertEquals("huella-42", descarga.etiquetaLimpia());
+            assertEquals("application/octet-stream", servidor.ultimaCabecera("accept"));
+        }
+    }
+
+    /**
+     * Comprueba que el documento XML llega con su etiqueta de versión.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void elDocumentoXmlLlegaConSuEtiqueta() throws Exception {
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            String ruta = "/api/v1/xml/characters/albus-dumbledore";
+            servidor.json(ruta, "<personaje><slug>albus-dumbledore</slug></personaje>");
+            servidor.cabecera("ETag", "\"v1\"");
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+
+            DocumentoXml documento = api.documentoXml("albus-dumbledore");
+
+            assertTrue(documento.xml().contains("albus-dumbledore"));
+            assertEquals("\"v1\"", documento.etag());
+            assertTrue(documento.conEtiqueta());
+        }
+    }
+
+    /**
+     * Comprueba que el editorial se guarda con {@code PUT} e {@code If-Match}.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void elEditorialSeGuardaConIfMatch() throws Exception {
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.json("/api/v1/xml/characters/albus-dumbledore", "<personaje/>");
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+
+            api.guardarEditorial("albus-dumbledore", new Editorial(
+                    List.of("Primer párrafo."), List.of("Una cita."),
+                    List.of("Un dato."), List.of("hogwarts", "prueba"), null, null), "\"v7\"");
+
+            assertEquals("PUT", servidor.ultimoMetodo());
+            assertEquals("\"v7\"", servidor.ultimaCabecera("If-Match"));
+            assertEquals("Primer párrafo.", servidor.ultimaPeticion().get("biografia").get(0).asText());
+            assertEquals("hogwarts", servidor.ultimaPeticion().get("etiquetas").get(0).asText());
         }
     }
 

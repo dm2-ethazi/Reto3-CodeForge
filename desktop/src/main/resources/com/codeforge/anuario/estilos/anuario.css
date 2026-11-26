@@ -998,6 +998,10 @@
     -fx-control-inner-background: -pergamino;
 }
 
+.dialogo .text-area.entrada {
+    -fx-pref-height: 84;
+}
+
 .entrada .content,
 .entrada .scroll-pane,
 .entrada .scroll-pane .viewport {

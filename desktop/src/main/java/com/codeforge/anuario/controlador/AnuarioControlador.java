@@ -5,6 +5,7 @@ import com.codeforge.anuario.modelo.CasasRespuesta;
 import com.codeforge.anuario.modelo.ErrorApi;
 import com.codeforge.anuario.modelo.ExcepcionConexion;
 import com.codeforge.anuario.modelo.FiltroPersonajes;
+import com.codeforge.anuario.modelo.InformeAnuario;
 import com.codeforge.anuario.modelo.Orden;
 import com.codeforge.anuario.modelo.PaginaPersonajes;
 import com.codeforge.anuario.modelo.Personaje;
@@ -13,7 +14,10 @@ import com.codeforge.anuario.modelo.Sesion;
 import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.CacheServicio;
+import com.codeforge.anuario.servicio.EditorialServicio;
 import com.codeforge.anuario.servicio.FichaServicio;
+import com.codeforge.anuario.servicio.InformeServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
@@ -143,6 +147,9 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private Button botonUbicacion;
     @FXML private Button botonMedios;
     @FXML private Button botonBorrar;
+    @FXML private Button botonEditorial;
+    @FXML private Button botonInforme;
+    @FXML private Button botonCache;
     @FXML private Button botonImportar;
     @FXML private Button botonExportar;
 
@@ -385,6 +392,62 @@ public final class AnuarioControlador implements AutoCloseable {
         lanzar(tarea, "borrar-ficha");
     }
 
+    /** Abre el editor del bloque editorial que vive en BaseX. */
+    @FXML
+    private void abrirEditorial() {
+        if (!esAdmin() || sinSeleccion()) {
+            return;
+        }
+        cargarParaEditar(personaje -> {
+            EditorialControlador dialogo = new EditorialControlador(new EditorialServicio(api), personaje);
+            Dialogos.abrir("editorial.fxml", dialogo, "Editorial de " + personaje.nombre(), 720, 640, ventana());
+            if (dialogo.resultado() != null) {
+                ficha.mostrar(dialogo.resultado());
+                avisar("Editorial guardado en el documento XML.");
+                seleccionarTrasCargar = personaje.id();
+                refrescar();
+            }
+        });
+    }
+
+    /** Genera el informe PDF con los recuentos del servidor. */
+    @FXML
+    private void generarInforme() {
+        FileChooser selector = new FileChooser();
+        selector.setTitle("Guardar el informe del anuario");
+        selector.setInitialFileName("informe-anuario.pdf");
+        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documento PDF", "*.pdf"));
+        File destino = selector.showSaveDialog(ventana());
+        if (destino == null) {
+            return;
+        }
+        Task<Void> tarea = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                InformeAnuario datos = api.informe();
+                new InformeServicio().guardar(datos, api.origen(), destino.toPath());
+                return null;
+            }
+        };
+        tarea.setOnSucceeded(evento -> {
+            progreso.setVisible(false);
+            avisar("Informe guardado en " + destino.getName() + ".");
+        });
+        tarea.setOnFailed(evento -> {
+            progreso.setVisible(false);
+            mostrarFallo(tarea.getException());
+        });
+        progreso.setVisible(true);
+        lanzar(tarea, "informe");
+    }
+
+    /** Abre la caché {@code .anu} con su estado y la copia local. */
+    @FXML
+    private void abrirCache() {
+        CacheControlador dialogo = new CacheControlador(new CacheServicio(api), api.origen());
+        Dialogos.abrir("cache.fxml", dialogo, "Caché del anuario", 680, 600, ventana());
+    }
+
     /** Abre la importación de PotterDB con sus candidatos. */
     @FXML
     private void importarDesdePotterdb() {
@@ -493,6 +556,7 @@ public final class AnuarioControlador implements AutoCloseable {
         botonUbicacion.setDisable(!escribir || !hayFila);
         botonMedios.setDisable(!escribir || !hayFila);
         botonBorrar.setDisable(!admin || !hayFila);
+        botonEditorial.setDisable(!admin || !hayFila);
         botonImportar.setDisable(!admin);
         botonExportar.setDisable(!escribir);
         botonNueva.setTooltip(escribir ? null : pistaEscribir);
@@ -500,6 +564,7 @@ public final class AnuarioControlador implements AutoCloseable {
         botonUbicacion.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
         botonMedios.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
         botonBorrar.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
+        botonEditorial.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
         botonImportar.setTooltip(admin ? null : pistaAdmin);
         botonExportar.setTooltip(escribir ? null : pistaEscribir);
     }
