@@ -6,8 +6,10 @@ import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.modelo.UbicacionMuggle;
 import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.utiles.Avisos;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -112,6 +114,7 @@ public final class EditorFichaControlador {
             lugarLatitud.setText(numero(lugar.latitud()));
             lugarLongitud.setText(numero(lugar.longitud()));
         }
+        Platform.runLater(nombre::requestFocus);
     }
 
     /**
@@ -267,13 +270,16 @@ public final class EditorFichaControlador {
      */
     private void mostrarError(String texto) {
         error.setText(texto);
+        error.setAccessibleText(texto);
         error.setVisible(true);
         error.setManaged(true);
+        error.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Esconde el aviso de error. */
     private void limpiarError() {
         error.setText("");
+        error.setAccessibleText("Error del formulario");
         error.setVisible(false);
         error.setManaged(false);
     }
@@ -288,6 +294,7 @@ public final class EditorFichaControlador {
         progreso.setManaged(cargando);
         guardar.setDisable(cargando);
         guardar.setText(cargando ? "Guardando…" : "Guardar");
+        guardar.setAccessibleText(cargando ? "Guardando la ficha" : "Guardar la ficha");
     }
 
     /** Cierra la ventana del diálogo. */

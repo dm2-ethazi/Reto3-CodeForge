@@ -1,5 +1,6 @@
 package com.codeforge.anuario.navegacion;
 
+import com.codeforge.anuario.utiles.Tipografia;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -51,6 +52,7 @@ public final class Dialogos {
         cargador.setControllerFactory(tipo -> controlador);
         try {
             Parent raiz = cargador.load();
+            Tipografia.aplicar(raiz);
             Scene escena = new Scene(raiz, ancho, alto);
             escena.getStylesheets().add(estilos.toExternalForm());
             Stage ventana = new Stage();

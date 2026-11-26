@@ -10,6 +10,7 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -213,6 +214,7 @@ public final class LoginControlador {
         cajaAviso.setManaged(true);
         cajaAviso.pseudoClassStateChanged(PseudoClass.getPseudoClass("grave"), grave);
         cajaAviso.setAccessibleText(titulo + (hayDetalle ? ". " + detalle : ""));
+        cajaAviso.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Esconde el aviso hasta el siguiente fallo. */
@@ -234,6 +236,7 @@ public final class LoginControlador {
         ojo.setDisable(ocupado);
         botonEntrar.setDisable(ocupado);
         botonEntrar.setText(ocupado ? "Entrando…" : "Entrar");
+        botonEntrar.setAccessibleText(ocupado ? "Entrando en el anuario" : "Entrar en el anuario");
         progreso.setVisible(ocupado);
     }
 }

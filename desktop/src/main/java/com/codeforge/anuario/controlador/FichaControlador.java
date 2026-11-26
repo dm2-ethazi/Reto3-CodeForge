@@ -106,6 +106,7 @@ public final class FichaControlador implements AutoCloseable {
         vacio.setManaged(true);
         contenido.setVisible(false);
         contenido.setManaged(false);
+        vacio.notifyAccessibleAttributeChanged(javafx.scene.AccessibleAttribute.TEXT);
     }
 
     /**
@@ -121,6 +122,7 @@ public final class FichaControlador implements AutoCloseable {
         vacio.setManaged(true);
         contenido.setVisible(false);
         contenido.setManaged(false);
+        vacio.notifyAccessibleAttributeChanged(javafx.scene.AccessibleAttribute.TEXT);
     }
 
     /**
@@ -136,6 +138,7 @@ public final class FichaControlador implements AutoCloseable {
         vacio.setManaged(true);
         contenido.setVisible(false);
         contenido.setManaged(false);
+        vacio.notifyAccessibleAttributeChanged(javafx.scene.AccessibleAttribute.TEXT);
     }
 
     /**
@@ -152,6 +155,10 @@ public final class FichaControlador implements AutoCloseable {
         contenido.setManaged(true);
 
         nombre.setText(personaje.nombre());
+        nombre.setAccessibleRole(javafx.scene.AccessibleRole.TEXT);
+        avatar.setAccessibleText("Retrato de " + personaje.nombre());
+        avatarImagen.setAccessibleText("Retrato de " + personaje.nombre());
+        mediosPane.setAccessibleText("Medios de " + personaje.nombre());
         rol.setText(Formato.oGuion(personaje.rol()));
         alias.setText(personaje.alias().isEmpty()
                 ? "Sin alias registrados."
@@ -293,6 +300,8 @@ public final class FichaControlador implements AutoCloseable {
         StackPane marco = new StackPane(vista);
         marco.getStyleClass().add("media__marco");
         marco.setMinHeight(72);
+        vista.setAccessibleText("Imagen del personaje");
+        marco.setAccessibleText("Imagen del personaje");
         Image cache = medios.cacheada(referencia, miniatura);
         if (cache != null) {
             vista.setImage(cache);
@@ -321,7 +330,15 @@ public final class FichaControlador implements AutoCloseable {
 
         Button boton = new Button("Reproducir");
         boton.getStyleClass().add("boton-video");
-        VBox caja = new VBox(6, marco, boton);
+        boton.setAccessibleText("Reproducir el vídeo de presentación");
+        marco.setAccessibleText("Vídeo de presentación");
+        Label descripcion = new Label("Vídeo de presentación de "
+                + (actual == null ? "el personaje" : actual.nombre())
+                + ". Se reproduce sin subtítulos.");
+        descripcion.getStyleClass().add("media__titulo");
+        descripcion.setWrapText(true);
+        descripcion.setMaxWidth(ANCHO_VIDEO);
+        VBox caja = new VBox(6, marco, boton, descripcion);
         caja.setAlignment(Pos.TOP_LEFT);
         boton.setOnAction(evento -> alternarVideo(referencia, marco, boton));
         return caja;
@@ -339,9 +356,11 @@ public final class FichaControlador implements AutoCloseable {
             if (reproductor.getStatus() == MediaPlayer.Status.PLAYING) {
                 reproductor.pause();
                 boton.setText("Reanudar");
+                boton.setAccessibleText("Reanudar el vídeo de presentación");
             } else {
                 reproductor.play();
                 boton.setText("Pausar");
+                boton.setAccessibleText("Pausar el vídeo de presentación");
             }
             return;
         }

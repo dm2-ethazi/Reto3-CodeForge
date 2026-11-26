@@ -7,6 +7,7 @@ import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.utiles.Avisos;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -187,6 +188,8 @@ public final class MediosControlador {
             ocupado(false, boton);
             pintar();
             aviso.setText(texto);
+            aviso.setAccessibleText(texto);
+            aviso.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
         });
         tarea.setOnFailed(evento -> {
             ocupado(false, boton);
@@ -225,6 +228,10 @@ public final class MediosControlador {
                 ? "Sin autorretrato." : "Autorretrato cargado.");
         estadoVideo.setText(actuales.video() == null
                 ? "Sin vídeo." : "Vídeo cargado.");
+        autorretrato.setAccessibleText(actuales.autorretrato() == null
+                ? "Sin autorretrato" : "Autorretrato de " + personaje.nombre());
+        poster.setAccessibleText(actuales.video() == null
+                ? "Sin vídeo" : "Póster del vídeo de " + personaje.nombre());
         pintar(actuales.autorretrato(), autorretrato);
         pintar(actuales.video(), poster);
     }
@@ -314,13 +321,16 @@ public final class MediosControlador {
      */
     private void mostrarError(String texto) {
         error.setText(texto);
+        error.setAccessibleText(texto);
         error.setVisible(true);
         error.setManaged(true);
+        error.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Esconde el aviso de error. */
     private void limpiarError() {
         error.setText("");
+        error.setAccessibleText("Error de los medios");
         error.setVisible(false);
         error.setManaged(false);
     }

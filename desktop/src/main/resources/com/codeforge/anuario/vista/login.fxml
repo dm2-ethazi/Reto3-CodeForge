@@ -71,18 +71,23 @@
           <VBox spacing="6">
             <Label styleClass="campo__etiqueta" text="_Correo" labelFor="$correo" mnemonicParsing="true"/>
             <TextField fx:id="correo" styleClass="entrada" promptText="nombre@anuario.local"
-                       accessibleText="Correo"/>
+                       accessibleText="Correo"
+                       accessibleHelp="La cuenta que te entregó el equipo del anuario."/>
           </VBox>
 
           <VBox spacing="6">
             <Label styleClass="campo__etiqueta" text="_Contraseña" labelFor="$clave" mnemonicParsing="true"/>
             <StackPane styleClass="con-ojo" minHeight="42" maxHeight="42">
               <PasswordField fx:id="clave" styleClass="entrada" promptText="Tu contraseña"
-                             accessibleText="Contraseña"/>
+                             accessibleText="Contraseña"
+                             accessibleHelp="La contraseña no se guarda: la sesión vive solo en memoria."/>
               <TextField fx:id="claveVisible" styleClass="entrada" promptText="Tu contraseña"
-                         visible="false" managed="false" accessibleText="Contraseña visible"/>
+                         visible="false" managed="false" accessibleText="Contraseña visible"
+                         accessibleHelp="Contraseña visible; el botón del ojo vuelve a ocultarla."/>
               <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
-                      accessibleText="Mostrar la contraseña" focusTraversable="true"
+                      accessibleText="Mostrar la contraseña"
+                      accessibleHelp="Alterna entre ocultar y mostrar la contraseña."
+                      focusTraversable="true"
                       StackPane.alignment="CENTER_RIGHT">
                 <StackPane.margin>
                   <Insets right="4"/>
@@ -113,7 +118,9 @@
         </HBox>
 
         <Button fx:id="botonEntrar" styleClass="boton-primario" text="_Entrar" mnemonicParsing="true"
-                onAction="#entrar" maxWidth="Infinity" minHeight="44" defaultButton="true">
+                onAction="#entrar" maxWidth="Infinity" minHeight="44" defaultButton="true"
+                accessibleText="Entrar en el anuario"
+                accessibleHelp="Alt+E también entra; Intro lo hace desde cualquier campo.">
           <VBox.margin>
             <Insets top="20"/>
           </VBox.margin>

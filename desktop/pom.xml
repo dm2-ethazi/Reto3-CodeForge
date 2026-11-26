@@ -30,6 +30,14 @@
     <jasper.version>6.21.3</jasper.version>
     <ecj.version>3.37.0</ecj.version>
     <msgpack.version>0.9.8</msgpack.version>
+
+    <!--
+      Nativos de JavaFX que viajan en el fat JAR. El valor por defecto es win;
+      los perfiles linux y macos lo cambian al compilar en esos sistemas. El
+      nombre del artefacto incluye la plataforma para que no se confundan.
+    -->
+    <javafx.platform>win</javafx.platform>
+    <desktop.platform>${javafx.platform}</desktop.platform>
   </properties>
 
   <dependencies>
@@ -38,16 +46,19 @@
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
       <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
     </dependency>
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
       <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
     </dependency>
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-media</artifactId>
       <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
     </dependency>
 
     <!-- JSON del contrato: camelCase en las respuestas, snake_case en el token. -->
@@ -91,6 +102,8 @@
   </dependencies>
 
   <build>
+    <!-- El JAR dice en su nombre para qué sistema lleva los nativos. -->
+    <finalName>anuario-desktop-${desktop.platform}</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -129,10 +142,27 @@
         </configuration>
       </plugin>
 
+      <!--
+        Cobertura del 80 % sobre la lógica: modelo, servicios y utilidades.
+
+        La capa JavaFX (AnuarioApp, controladores y navegación) queda fuera de
+        la medida porque sus pruebas necesitan un servidor gráfico; se valida
+        con las capturas de CapturaAnuarioTest y la comprobación manual del
+        teclado y del lector de pantalla. El umbral es bloqueante: `verify`
+        falla si la lógica baja del 80 % de líneas.
+      -->
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
         <version>${jacoco.version}</version>
+        <configuration>
+          <excludes>
+            <exclude>com/codeforge/anuario/AnuarioApp*</exclude>
+            <exclude>com/codeforge/anuario/Lanzador*</exclude>
+            <exclude>com/codeforge/anuario/controlador/**</exclude>
+            <exclude>com/codeforge/anuario/navegacion/**</exclude>
+          </excludes>
+        </configuration>
         <executions>
           <execution>
             <id>agente</id>
@@ -146,6 +176,34 @@
             <goals>
               <goal>report</goal>
             </goals>
+            <configuration>
+              <formats>
+                <format>HTML</format>
+                <format>XML</format>
+                <format>CSV</format>
+              </formats>
+            </configuration>
+          </execution>
+          <execution>
+            <id>umbral</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -163,8 +221,8 @@
             </goals>
             <configuration>
               <createDependencyReducedPom>false</createDependencyReducedPom>
-              <shadedArtifactAttached>true</shadedArtifactAttached>
-              <shadedClassifierName>todo</shadedClassifierName>
+              <!-- El artefacto principal es el JAR con todas las dependencias. -->
+              <shadedArtifactAttached>false</shadedArtifactAttached>
               <filters>
                 <filter>
                   <artifact>*:*</artifact>
@@ -187,4 +245,33 @@
       </plugin>
     </plugins>
   </build>
+
+  <!--
+    Un solo POM, dos exportaciones. El código no cambia: el clasificador de
+    JavaFX elige los nativos y el nombre del JAR dice para qué sistema es.
+  -->
+  <profiles>
+    <profile>
+      <id>linux</id>
+      <activation>
+        <os>
+          <family>unix</family>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>linux</javafx.platform>
+      </properties>
+    </profile>
+    <profile>
+      <id>macos</id>
+      <activation>
+        <os>
+          <family>mac</family>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>mac</javafx.platform>
+      </properties>
+    </profile>
+  </profiles>
 </project>

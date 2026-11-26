@@ -33,38 +33,44 @@
          text="Este texto vive en BaseX, no en la base de datos. Escribe un párrafo por línea; las etiquetas van separadas por comas."/>
 
   <VBox spacing="3" VBox.vgrow="ALWAYS">
-    <Label styleClass="campo__etiqueta" text="Biografía"/>
+    <Label styleClass="campo__etiqueta" text="Biografía" labelFor="$biografia"/>
     <TextArea fx:id="biografia" styleClass="entrada" prefRowCount="4" wrapText="true"
-              promptText="Un párrafo por línea" VBox.vgrow="ALWAYS"/>
+              promptText="Un párrafo por línea" VBox.vgrow="ALWAYS" accessibleText="Biografía"
+              accessibleHelp="Escribe un párrafo por línea."/>
   </VBox>
 
   <HBox spacing="12">
     <VBox spacing="3" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Citas"/>
+      <Label styleClass="campo__etiqueta" text="Citas" labelFor="$citas"/>
       <TextArea fx:id="citas" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="Una cita por línea"/>
+                promptText="Una cita por línea" accessibleText="Citas"
+                accessibleHelp="Una cita por línea."/>
     </VBox>
     <VBox spacing="3" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Curiosidades"/>
+      <Label styleClass="campo__etiqueta" text="Curiosidades" labelFor="$curiosidades"/>
       <TextArea fx:id="curiosidades" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="Un dato por línea"/>
+                promptText="Un dato por línea" accessibleText="Curiosidades"
+                accessibleHelp="Un dato curioso por línea."/>
     </VBox>
   </HBox>
 
   <VBox spacing="3">
-    <Label styleClass="campo__etiqueta" text="Etiquetas"/>
-    <TextField fx:id="etiquetas" styleClass="entrada" promptText="gryffindor, profesor, varita de saúco"/>
+    <Label styleClass="campo__etiqueta" text="Etiquetas" labelFor="$etiquetas"/>
+    <TextField fx:id="etiquetas" styleClass="entrada" promptText="gryffindor, profesor, varita de saúco"
+               accessibleText="Etiquetas" accessibleHelp="Separa las etiquetas con comas."/>
   </VBox>
 
-  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true"/>
-  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+  <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true" accessibleRole="TEXT"/>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+         accessibleRole="TEXT" accessibleText="Error del editorial"/>
 
   <HBox spacing="10" alignment="CENTER_RIGHT">
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
     <Button fx:id="guardar" styleClass="boton-primario" text="Guardar editorial"
-            onAction="#guardarEditorial"/>
-    <Button styleClass="boton-texto" text="Cancelar" onAction="#cerrarVentana" cancelButton="true"/>
+            accessibleText="Guardar el editorial" onAction="#guardarEditorial"/>
+    <Button styleClass="boton-texto" text="Cancelar" onAction="#cerrarVentana" cancelButton="true"
+            accessibleText="Cancelar y cerrar sin guardar"/>
   </HBox>
 </VBox>

@@ -10,6 +10,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -100,7 +101,7 @@ public final class CacheControlador {
         total.setText("—");
         huella.setText("—");
         copia.setText("Buscando…");
-        estado.setText("Consultando " + origen + "…");
+        anunciarEstado("Consultando " + origen + "…");
         consultarEstado();
         leerLocal();
     }
@@ -220,7 +221,7 @@ public final class CacheControlador {
             limpiarError();
             pintar(tarea.getValue());
             copia.setText("Guardada · " + Formato.fechaHora(tarea.getValue().generadoEn()));
-            estado.setText("Caché guardada en " + destino + ".");
+            anunciarEstado("Caché guardada en " + destino + ".");
             ruta.setText(destino.toString());
         });
         tarea.setOnFailed(evento -> {
@@ -244,7 +245,7 @@ public final class CacheControlador {
         huella.setText(sobre.sha256() == null || sobre.sha256().length() < 12
                 ? "—"
                 : sobre.sha256().substring(0, 12) + "…");
-        estado.setText("Sobre leído: " + sobre.personajes().size() + " fichas.");
+        anunciarEstado("Sobre leído: " + sobre.personajes().size() + " fichas.");
     }
 
     /**
@@ -256,7 +257,20 @@ public final class CacheControlador {
         progreso.setVisible(ocupado);
         progreso.setManaged(ocupado);
         descargar.setDisable(ocupado);
-        estado.setText(ocupado ? "Descargando el sobre…" : estado.getText());
+        if (ocupado) {
+            anunciarEstado("Descargando el sobre…");
+        }
+    }
+
+    /**
+     * Escribe el estado y lo anuncia como región en vivo.
+     *
+     * @param texto mensaje para el usuario
+     */
+    private void anunciarEstado(String texto) {
+        estado.setText(texto);
+        estado.setAccessibleText(texto == null || texto.isBlank() ? "Estado de la caché" : texto);
+        estado.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /**
@@ -275,13 +289,16 @@ public final class CacheControlador {
      */
     private void mostrarError(String texto) {
         error.setText(texto);
+        error.setAccessibleText(texto);
         error.setVisible(true);
         error.setManaged(true);
+        error.notifyAccessibleAttributeChanged(AccessibleAttribute.TEXT);
     }
 
     /** Esconde el aviso de error. */
     private void limpiarError() {
         error.setText("");
+        error.setAccessibleText("Error de la caché");
         error.setVisible(false);
         error.setManaged(false);
     }

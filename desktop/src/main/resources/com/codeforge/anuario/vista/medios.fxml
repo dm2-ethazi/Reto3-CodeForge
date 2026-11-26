@@ -25,22 +25,26 @@
   <HBox spacing="14">
     <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
       <Label styleClass="dialogo__seccion" text="AUTORRETRATO"/>
-      <StackPane styleClass="marco-medio" prefHeight="176">
-        <ImageView fx:id="autorretrato" fitWidth="164" fitHeight="164" preserveRatio="true"/>
+      <StackPane styleClass="marco-medio" prefHeight="176" accessibleText="Vista previa del autorretrato">
+        <ImageView fx:id="autorretrato" fitWidth="164" fitHeight="164" preserveRatio="true"
+                   accessibleText="Autorretrato del personaje"/>
       </StackPane>
-      <Label fx:id="estadoAutorretrato" styleClass="dialogo__nota"/>
+      <Label fx:id="estadoAutorretrato" styleClass="dialogo__nota" accessibleRole="TEXT"/>
       <Button fx:id="subirAutorretrato" styleClass="boton-secundario" text="Subir autorretrato"
-              onAction="#elegirAutorretrato"/>
+              accessibleText="Subir autorretrato"
+              accessibleHelp="JPEG, PNG o WebP de hasta 5 MB." onAction="#elegirAutorretrato"/>
     </VBox>
 
     <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
       <Label styleClass="dialogo__seccion" text="VÍDEO"/>
-      <StackPane styleClass="marco-medio" prefHeight="176">
-        <ImageView fx:id="poster" fitWidth="220" fitHeight="140" preserveRatio="true"/>
+      <StackPane styleClass="marco-medio" prefHeight="176" accessibleText="Póster del vídeo">
+        <ImageView fx:id="poster" fitWidth="220" fitHeight="140" preserveRatio="true"
+                   accessibleText="Póster del vídeo de presentación"/>
       </StackPane>
-      <Label fx:id="estadoVideo" styleClass="dialogo__nota"/>
+      <Label fx:id="estadoVideo" styleClass="dialogo__nota" accessibleRole="TEXT"/>
       <Button fx:id="subirVideo" styleClass="boton-secundario" text="Subir vídeo"
-              onAction="#elegirVideo"/>
+              accessibleText="Subir vídeo"
+              accessibleHelp="MP4 de hasta 80 MB y 60 segundos." onAction="#elegirVideo"/>
     </VBox>
   </HBox>
 
@@ -50,8 +54,9 @@
     <Label styleClass="dialogo__nota" text="El retrato principal llega con la importación de PotterDB."/>
   </VBox>
 
-  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
-  <Label fx:id="aviso" styleClass="dialogo__resumen" wrapText="true"/>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+         accessibleRole="TEXT" accessibleText="Error de los medios"/>
+  <Label fx:id="aviso" styleClass="dialogo__resumen" wrapText="true" accessibleRole="TEXT"/>
 
   <Region VBox.vgrow="ALWAYS"/>
 
@@ -59,6 +64,7 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"/>
+    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
+            accessibleText="Cerrar"/>
   </HBox>
 </VBox>
