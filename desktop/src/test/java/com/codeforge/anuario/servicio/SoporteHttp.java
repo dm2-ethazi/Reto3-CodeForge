@@ -44,6 +44,15 @@ public final class SoporteHttp implements AutoCloseable {
     /** Último cuerpo recibido, en texto. */
     private volatile String ultimoCuerpo;
 
+    /** Verbo de la última petición. */
+    private volatile String ultimoMetodo;
+
+    /** Cabecera de autorización de la última petición. */
+    private volatile String ultimaAutorizacion;
+
+    /** Tipo de contenido de la última petición. */
+    private volatile String ultimoTipo;
+
     /**
      * Arranca el servidor en un puerto libre del bucle local.
      *
@@ -137,6 +146,42 @@ public final class SoporteHttp implements AutoCloseable {
     }
 
     /**
+     * Verbo HTTP de la última petición.
+     *
+     * @return método como {@code POST}, {@code PATCH} o {@code DELETE}
+     */
+    public String ultimoMetodo() {
+        return ultimoMetodo;
+    }
+
+    /**
+     * Cabecera {@code Authorization} de la última petición.
+     *
+     * @return valor recibido, o {@code null} si no la llevaba
+     */
+    public String ultimaAutorizacion() {
+        return ultimaAutorizacion;
+    }
+
+    /**
+     * Cabecera {@code Content-Type} de la última petición.
+     *
+     * @return tipo de contenido, o {@code null} si no la llevaba
+     */
+    public String ultimoTipo() {
+        return ultimoTipo;
+    }
+
+    /**
+     * Cuerpo literal de la última petición.
+     *
+     * @return texto recibido, o {@code null}
+     */
+    public String ultimoCuerpo() {
+        return ultimoCuerpo;
+    }
+
+    /**
      * Atiende la petición con la respuesta preparada para su ruta.
      *
      * @param intercambio petición HTTP
@@ -144,6 +189,9 @@ public final class SoporteHttp implements AutoCloseable {
      */
     private void atender(HttpExchange intercambio) throws IOException {
         String ruta = intercambio.getRequestURI().getPath();
+        ultimoMetodo = intercambio.getRequestMethod();
+        ultimaAutorizacion = intercambio.getRequestHeaders().getFirst("Authorization");
+        ultimoTipo = intercambio.getRequestHeaders().getFirst("Content-Type");
         ultimoCuerpo = new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         String consulta = intercambio.getRequestURI().getQuery();
         if (consulta != null) {

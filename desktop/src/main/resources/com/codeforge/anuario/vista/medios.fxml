@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Medios de una ficha: autorretrato y vídeo. El retrato principal llega con la
+  importación de PotterDB, no se sube a mano.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.MediosControlador"
+      styleClass="dialogo" spacing="14" prefWidth="650" prefHeight="440">
+
+  <VBox spacing="1">
+    <Label styleClass="dialogo__eyebrow" text="ANUARIO · MEDIOS"/>
+    <Label fx:id="subtitulo" styleClass="dialogo__titulo"/>
+  </VBox>
+
+  <HBox spacing="14">
+    <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
+      <Label styleClass="dialogo__seccion" text="AUTORRETRATO"/>
+      <StackPane styleClass="marco-medio" prefHeight="176">
+        <ImageView fx:id="autorretrato" fitWidth="164" fitHeight="164" preserveRatio="true"/>
+      </StackPane>
+      <Label fx:id="estadoAutorretrato" styleClass="dialogo__nota"/>
+      <Button fx:id="subirAutorretrato" styleClass="boton-secundario" text="Subir autorretrato"
+              onAction="#elegirAutorretrato"/>
+    </VBox>
+
+    <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
+      <Label styleClass="dialogo__seccion" text="VÍDEO"/>
+      <StackPane styleClass="marco-medio" prefHeight="176">
+        <ImageView fx:id="poster" fitWidth="220" fitHeight="140" preserveRatio="true"/>
+      </StackPane>
+      <Label fx:id="estadoVideo" styleClass="dialogo__nota"/>
+      <Button fx:id="subirVideo" styleClass="boton-secundario" text="Subir vídeo"
+              onAction="#elegirVideo"/>
+    </VBox>
+  </HBox>
+
+  <VBox spacing="1">
+    <Label styleClass="dialogo__nota" text="Autorretrato: JPEG, PNG o WebP de hasta 5 MB."/>
+    <Label styleClass="dialogo__nota" text="Vídeo: MP4 de hasta 80 MB y 60 segundos."/>
+    <Label styleClass="dialogo__nota" text="El retrato principal llega con la importación de PotterDB."/>
+  </VBox>
+
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+  <Label fx:id="aviso" styleClass="dialogo__resumen" wrapText="true"/>
+
+  <Region VBox.vgrow="ALWAYS"/>
+
+  <HBox spacing="10" alignment="CENTER_RIGHT">
+    <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                       visible="false" managed="false"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"/>
+  </HBox>
+</VBox>

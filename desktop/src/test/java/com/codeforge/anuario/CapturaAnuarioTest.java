@@ -1,13 +1,21 @@
 package com.codeforge.anuario;
 
 import com.codeforge.anuario.controlador.AnuarioControlador;
+import com.codeforge.anuario.controlador.EditorFichaControlador;
 import com.codeforge.anuario.controlador.FichaControlador;
+import com.codeforge.anuario.controlador.ImportarControlador;
+import com.codeforge.anuario.controlador.MediosControlador;
+import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.servicio.SoporteHttp;
 import com.codeforge.anuario.utiles.Fuentes;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -24,6 +32,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -173,6 +182,96 @@ class CapturaAnuarioTest {
             throw new AssertionError("No se pudo dibujar el anuario", fallos.get(0));
         }
         assertTrue(Files.size(destino) > 20_000, "La imagen guardada está vacía.");
+    }
+
+    /**
+     * Dibuja los formularios de escritura para revisar su composición.
+     *
+     * @throws Exception si el motor gráfico no está disponible
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "anuario.captura", matches = "true")
+    void dibujaLosFormularios() throws Exception {
+        Path carpeta = Path.of("target", "capturas");
+        Files.createDirectories(carpeta);
+        List<Throwable> fallos = new CopyOnWriteArrayList<>();
+        CountDownLatch fin = new CountDownLatch(1);
+
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+            FichaServicio escrituras = new FichaServicio(api);
+            Personaje personaje = objectMapper().readValue(FICHA, Personaje.class);
+
+            arrancarMotor();
+            Platform.runLater(() -> {
+                try {
+                    Fuentes.cargar();
+                    guardarFormulario(cargar("editor_ficha.fxml",
+                            new EditorFichaControlador(escrituras, personaje)), 740, 700,
+                            carpeta.resolve("editor-ficha.png"));
+                    guardarFormulario(cargar("medios.fxml",
+                            new MediosControlador(escrituras, new MediosServicio(api), personaje)), 650, 440,
+                            carpeta.resolve("medios.png"));
+                    guardarFormulario(cargar("importar.fxml", new ImportarControlador(escrituras)), 640, 560,
+                            carpeta.resolve("importar.png"));
+                } catch (Throwable fallo) {
+                    fallos.add(fallo);
+                } finally {
+                    fin.countDown();
+                }
+            });
+
+            assertTrue(fin.await(40, TimeUnit.SECONDS), "La captura no terminó a tiempo.");
+        }
+
+        if (!fallos.isEmpty()) {
+            throw new AssertionError("No se pudieron dibujar los formularios", fallos.get(0));
+        }
+        assertTrue(Files.size(carpeta.resolve("editor-ficha.png")) > 10_000, "La imagen está vacía.");
+    }
+
+    /**
+     * Carga una vista con el controlador ya construido.
+     *
+     * @param archivo     nombre del FXML dentro de {@code vista}
+     * @param controlador controlador del formulario
+     * @return raíz montada
+     * @throws IOException si el FXML no se puede leer
+     */
+    private Parent cargar(String archivo, Object controlador) throws IOException {
+        FXMLLoader cargador = new FXMLLoader(Objects.requireNonNull(
+                getClass().getResource("/com/codeforge/anuario/vista/" + archivo)));
+        cargador.setControllerFactory(tipo -> controlador);
+        return cargador.load();
+    }
+
+    /**
+     * Pinta un formulario y lo guarda como PNG.
+     *
+     * @param raiz    raíz de la vista
+     * @param ancho   ancho de la escena
+     * @param alto    alto de la escena
+     * @param destino archivo de salida
+     * @throws IOException si la imagen no se puede escribir
+     */
+    private void guardarFormulario(Parent raiz, double ancho, double alto, Path destino) throws IOException {
+        Scene escena = new Scene(raiz, ancho, alto);
+        escena.getStylesheets().add(Objects.requireNonNull(
+                getClass().getResource("/com/codeforge/anuario/estilos/anuario.css")).toExternalForm());
+        raiz.applyCss();
+        raiz.layout();
+        ImageIO.write(aImagen(escena.snapshot(null)), "png", destino.toFile());
+    }
+
+    /**
+     * Mapeador con la configuración del cliente.
+     *
+     * @return mapeador para leer la ficha de prueba
+     */
+    private static ObjectMapper objectMapper() {
+        return new ObjectMapper()
+                .registerModule(new JavaTimeModule())
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
     /** Arranca el motor de JavaFX una sola vez por JVM. */

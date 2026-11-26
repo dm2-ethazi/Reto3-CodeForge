@@ -53,6 +53,7 @@ public final class SesionServicio {
         long segundos = respuesta.segundos() > 0 ? respuesta.segundos() : SEGUNDOS_MINIMOS;
         String cuenta = respuesta.correo() == null || respuesta.correo().isBlank() ? correo : respuesta.correo();
         Sesion sesion = new Sesion(respuesta.token(), cuenta, respuesta.rol(), Instant.now().plusSeconds(segundos));
+        api.usarToken(sesion.token());
         actual = sesion;
         return sesion;
     }
@@ -78,6 +79,7 @@ public final class SesionServicio {
 
     /** Cierra la sesión y olvida el token. */
     public void salir() {
+        api.olvidarToken();
         actual = null;
     }
 }

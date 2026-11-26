@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Lugar muggle de una ficha: un punto y su nombre, para el mapa del anuario.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.UbicacionControlador"
+      styleClass="dialogo" spacing="14" prefWidth="480" prefHeight="330">
+
+  <VBox spacing="1">
+    <Label styleClass="dialogo__eyebrow" text="ANUARIO · UBICACIÓN"/>
+    <Label fx:id="subtitulo" styleClass="dialogo__titulo"/>
+  </VBox>
+
+  <VBox spacing="4">
+    <Label styleClass="campo__etiqueta" text="Lugar"/>
+    <TextField fx:id="lugarNombre" styleClass="entrada" promptText="Mould-on-the-Wold"/>
+  </VBox>
+
+  <HBox spacing="14">
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="Latitud"/>
+      <TextField fx:id="latitud" styleClass="entrada" promptText="40,4168"/>
+    </VBox>
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="Longitud"/>
+      <TextField fx:id="longitud" styleClass="entrada" promptText="-3,7038"/>
+    </VBox>
+  </HBox>
+
+  <Label styleClass="dialogo__nota" wrapText="true"
+         text="Coordenadas decimales (WGS 84) del lugar muggle más cercano. La latitud va de -90 a 90 y la longitud de -180 a 180."/>
+
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"/>
+
+  <Region VBox.vgrow="ALWAYS"/>
+
+  <HBox spacing="10" alignment="CENTER_RIGHT">
+    <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                       visible="false" managed="false"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button styleClass="boton-texto" text="Cancelar" onAction="#cancelar" cancelButton="true"/>
+    <Button fx:id="guardar" styleClass="boton-primario" text="Guardar"
+            onAction="#guardarUbicacion" defaultButton="true"/>
+  </HBox>
+</VBox>
