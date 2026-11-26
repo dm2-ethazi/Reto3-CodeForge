@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Informe del anuario: recuentos por casa y por rol, y material disponible.
+
+  Usa las fuentes que trae el motor (Helvetica y Courier) para que el PDF salga
+  igual en cualquier equipo. Los colores son los del apartado 9 del contrato.
+-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="informe-anuario" language="java" pageWidth="595" pageHeight="842"
+              columnWidth="515" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="32">
+
+  <parameter name="TOTAL" class="java.lang.Integer"/>
+  <parameter name="GENERADO" class="java.lang.String"/>
+  <parameter name="RETRATO" class="java.lang.Integer"/>
+  <parameter name="AUTORRETRATO" class="java.lang.Integer"/>
+  <parameter name="VIDEO" class="java.lang.Integer"/>
+  <parameter name="UBICACION" class="java.lang.Integer"/>
+  <parameter name="VARITA" class="java.lang.Integer"/>
+  <parameter name="MATERIALES" class="java.lang.Integer"/>
+  <parameter name="FUENTE" class="java.lang.String"/>
+
+  <field name="apartado" class="java.lang.String"/>
+  <field name="detalle" class="java.lang.String"/>
+  <field name="total" class="java.lang.Integer"/>
+
+  <title>
+    <band height="118">
+    <staticText>
+      <reportElement x="0" y="0" width="515" height="14" forecolor="#B8874A"/>
+      <textElement>
+        <font fontName="Monospaced" size="8" isBold="true"/>
+      </textElement>
+      <text><![CDATA[ANUARIO DIGITAL DE HOGWARTS · INFORME]]></text>
+    </staticText>
+
+    <staticText>
+      <reportElement x="0" y="12" width="515" height="34" forecolor="#16233A"/>
+      <textElement>
+        <font fontName="SansSerif" isBold="true" size="24"/>
+      </textElement>
+      <text><![CDATA[Informe del catálogo]]></text>
+    </staticText>
+
+    <textField>
+      <reportElement x="0" y="48" width="515" height="16" forecolor="#3B4046"/>
+      <textElement>
+        <font fontName="SansSerif" size="10"/>
+      </textElement>
+      <textFieldExpression><![CDATA["Generado el " + $P{GENERADO} + " · " + String.valueOf($P{TOTAL}) + " fichas"]]></textFieldExpression>
+    </textField>
+
+    <line>
+      <reportElement x="0" y="72" width="515" height="1" forecolor="#B8874A"/>
+    </line>
+    </band>
+  </title>
+
+  <columnHeader>
+    <band height="26">
+    <staticText>
+      <reportElement x="0" y="4" width="90" height="14" forecolor="#3B4046"/>
+      <textElement>
+        <font fontName="SansSerif" isBold="true" size="7"/>
+      </textElement>
+      <text><![CDATA[APARTADO]]></text>
+    </staticText>
+    <staticText>
+      <reportElement x="100" y="4" width="300" height="14" forecolor="#3B4046"/>
+      <textElement>
+        <font fontName="SansSerif" isBold="true" size="7"/>
+      </textElement>
+      <text><![CDATA[DETALLE]]></text>
+    </staticText>
+    <staticText>
+      <reportElement x="410" y="4" width="105" height="14" forecolor="#3B4046"/>
+      <textElement textAlignment="Right">
+        <font fontName="SansSerif" isBold="true" size="7"/>
+      </textElement>
+      <text><![CDATA[TOTAL]]></text>
+    </staticText>
+    <line>
+      <reportElement x="0" y="22" width="515" height="1" forecolor="#3B4046"/>
+    </line>
+    </band>
+  </columnHeader>
+
+  <detail>
+    <band height="20">
+      <textField>
+        <reportElement x="0" y="3" width="90" height="15" forecolor="#3B4046"/>
+        <textElement>
+          <font fontName="SansSerif" size="9"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$F{apartado}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="100" y="3" width="300" height="15" forecolor="#16233A"/>
+        <textElement>
+          <font fontName="SansSerif" size="10"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$F{detalle}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="410" y="3" width="105" height="15" forecolor="#2E5247"/>
+        <textElement textAlignment="Right">
+          <font fontName="Monospaced" size="9"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($F{total})]]></textFieldExpression>
+      </textField>
+    </band>
+  </detail>
+
+  <pageFooter>
+    <band height="24">
+      <textField evaluationTime="Page">
+        <reportElement x="0" y="6" width="200" height="14" forecolor="#3B4046"/>
+        <textElement>
+          <font fontName="Monospaced" size="8"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Página " + String.valueOf($V{PAGE_NUMBER})]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="315" y="6" width="200" height="14" forecolor="#3B4046"/>
+        <textElement textAlignment="Right">
+          <font fontName="SansSerif" size="8"/>
+        </textElement>
+        <text><![CDATA[Anuario Digital de Hogwarts]]></text>
+      </staticText>
+    </band>
+  </pageFooter>
+
+  <summary>
+    <band height="150">
+      <line>
+        <reportElement x="0" y="8" width="515" height="1" forecolor="#B8874A"/>
+      </line>
+      <staticText>
+        <reportElement x="0" y="18" width="515" height="14" forecolor="#B8874A"/>
+        <textElement>
+          <font fontName="Monospaced" size="8" isBold="true"/>
+        </textElement>
+        <text><![CDATA[MATERIAL DEL CATÁLOGO]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="34" width="515" height="15" forecolor="#16233A"/>
+        <textElement>
+          <font fontName="SansSerif" size="10"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Retratos: " + String.valueOf($P{RETRATO}) + "   ·   Autorretratos: " + String.valueOf($P{AUTORRETRATO}) + "   ·   Vídeos: " + String.valueOf($P{VIDEO})]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="0" y="52" width="515" height="15" forecolor="#16233A"/>
+        <textElement>
+          <font fontName="SansSerif" size="10"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Ubicaciones muggles: " + String.valueOf($P{UBICACION}) + "   ·   Varitas descritas: " + String.valueOf($P{VARITA})]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="0" y="70" width="515" height="15" forecolor="#16233A"/>
+        <textElement>
+          <font fontName="SansSerif" size="10"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Materiales disponibles: " + String.valueOf($P{MATERIALES})]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="0" y="104" width="515" height="14" forecolor="#3B4046"/>
+        <textElement>
+          <font fontName="SansSerif" size="8"/>
+        </textElement>
+        <text><![CDATA[Recuentos calculados por la API; los medios de una misma ficha pueden contar en más de una fila.]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="120" width="515" height="14" forecolor="#3B4046"/>
+        <textElement>
+          <font fontName="Monospaced" size="8"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Fuente: " + $P{FUENTE}]]></textFieldExpression>
+      </textField>
+    </band>
+  </summary>
+
+
+</jasperReport>

@@ -27,6 +27,9 @@
     <jackson.version>2.17.2</jackson.version>
     <junit.version>5.11.0</junit.version>
     <jacoco.version>0.8.12</jacoco.version>
+    <jasper.version>6.21.3</jasper.version>
+    <ecj.version>3.37.0</ecj.version>
+    <msgpack.version>0.9.8</msgpack.version>
   </properties>
 
   <dependencies>
@@ -57,6 +60,26 @@
       <groupId>com.fasterxml.jackson.datatype</groupId>
       <artifactId>jackson-datatype-jsr310</artifactId>
       <version>${jackson.version}</version>
+    </dependency>
+
+    <!-- Sobre binario .anu: MessagePack estándar, no un formato propio. -->
+    <dependency>
+      <groupId>org.msgpack</groupId>
+      <artifactId>jackson-dataformat-msgpack</artifactId>
+      <version>${msgpack.version}</version>
+    </dependency>
+
+    <!-- Informe PDF del anuario. -->
+    <dependency>
+      <groupId>net.sf.jasperreports</groupId>
+      <artifactId>jasperreports</artifactId>
+      <version>${jasper.version}</version>
+    </dependency>
+    <!-- Compilador que usa JasperReports en caliente para las expresiones. -->
+    <dependency>
+      <groupId>org.eclipse.jdt</groupId>
+      <artifactId>ecj</artifactId>
+      <version>${ecj.version}</version>
     </dependency>
 
     <dependency>

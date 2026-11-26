@@ -1,13 +1,17 @@
 package com.codeforge.anuario;
 
 import com.codeforge.anuario.controlador.AnuarioControlador;
+import com.codeforge.anuario.controlador.CacheControlador;
 import com.codeforge.anuario.controlador.EditorFichaControlador;
+import com.codeforge.anuario.controlador.EditorialControlador;
 import com.codeforge.anuario.controlador.FichaControlador;
 import com.codeforge.anuario.controlador.ImportarControlador;
 import com.codeforge.anuario.controlador.MediosControlador;
 import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.CacheServicio;
+import com.codeforge.anuario.servicio.EditorialServicio;
 import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
@@ -15,6 +19,7 @@ import com.codeforge.anuario.servicio.SoporteHttp;
 import com.codeforge.anuario.utiles.Fuentes;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -24,6 +29,7 @@ import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.msgpack.jackson.dataformat.MessagePackFactory;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
@@ -35,7 +41,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -194,10 +202,19 @@ class CapturaAnuarioTest {
     void dibujaLosFormularios() throws Exception {
         Path carpeta = Path.of("target", "capturas");
         Files.createDirectories(carpeta);
+        Path copia = carpeta.resolve("anuario-captura.anu");
+        Files.write(copia, sobreDePrueba());
         List<Throwable> fallos = new CopyOnWriteArrayList<>();
         CountDownLatch fin = new CountDownLatch(1);
 
         try (SoporteHttp servidor = new SoporteHttp()) {
+            servidor.json("/api/v1/xml/characters/albus-dumbledore", """
+                    <personaje><slug>albus-dumbledore</slug><editorial>Dos párrafos.</editorial></personaje>""");
+            servidor.cabecera("ETag", "\"77f0607f1c2a\"");
+            servidor.json("/api/v1/cache/anu/estado", """
+                    {"version":1,"generadoEn":"2026-11-26T12:00:00Z","total":6,
+                     "sha256":"4338e7bc10aa4fba89bd1a9c2e02c9e34a8a5e2bf5b5d6dd9cbbd0e7f3a2b1c0"}""");
+
             ApiCliente api = new ApiCliente(servidor.ajustes());
             FichaServicio escrituras = new FichaServicio(api);
             Personaje personaje = objectMapper().readValue(FICHA, Personaje.class);
@@ -214,9 +231,31 @@ class CapturaAnuarioTest {
                             carpeta.resolve("medios.png"));
                     guardarFormulario(cargar("importar.fxml", new ImportarControlador(escrituras)), 640, 560,
                             carpeta.resolve("importar.png"));
+                    Parent editorial = cargar("editorial.fxml",
+                            new EditorialControlador(new EditorialServicio(api), personaje));
+                    Parent cache = cargar("cache.fxml",
+                            new CacheControlador(new CacheServicio(api), api.origen(), copia));
+                    Thread espera = new Thread(() -> {
+                        try {
+                            Thread.sleep(900);
+                        } catch (InterruptedException interrumpido) {
+                            Thread.currentThread().interrupt();
+                        }
+                        Platform.runLater(() -> {
+                            try {
+                                guardarFormulario(editorial, 720, 640, carpeta.resolve("editorial.png"));
+                                guardarFormulario(cache, 680, 600, carpeta.resolve("cache.png"));
+                            } catch (Throwable fallo) {
+                                fallos.add(fallo);
+                            } finally {
+                                fin.countDown();
+                            }
+                        });
+                    }, "captura-dialogos");
+                    espera.setDaemon(true);
+                    espera.start();
                 } catch (Throwable fallo) {
                     fallos.add(fallo);
-                } finally {
                     fin.countDown();
                 }
             });
@@ -227,7 +266,54 @@ class CapturaAnuarioTest {
         if (!fallos.isEmpty()) {
             throw new AssertionError("No se pudieron dibujar los formularios", fallos.get(0));
         }
-        assertTrue(Files.size(carpeta.resolve("editor-ficha.png")) > 10_000, "La imagen está vacía.");
+        assertTrue(Files.size(carpeta.resolve("editorial.png")) > 10_000, "La imagen está vacía.");
+        assertTrue(Files.size(carpeta.resolve("cache.png")) > 10_000, "La imagen está vacía.");
+    }
+
+    /**
+     * Compone un sobre {@code .anu} con las fichas del listado.
+     *
+     * @return bytes del sobre con su huella
+     * @throws IOException si falla la serialización
+     */
+    private static byte[] sobreDePrueba() throws IOException {
+        ObjectMapper mensajes = new ObjectMapper(new MessagePackFactory())
+                .registerModule(new JavaTimeModule())
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        List<Map<String, Object>> fichas = List.of(
+                ficha("84d9e815-947c-45be-9670-0bd4aad9748e", "albus-dumbledore", "Albus Dumbledore", "Gryffindor"),
+                ficha("11111111-1111-1111-1111-111111111111", "minerva-mcgonagall", "Minerva McGonagall", "Gryffindor"),
+                ficha("22222222-2222-2222-2222-222222222222", "severus-snape", "Severus Snape", "Slytherin"),
+                ficha("33333333-3333-3333-3333-333333333333", "luna-lovegood", "Luna Lovegood", "Ravenclaw"),
+                ficha("44444444-4444-4444-4444-444444444444", "newt-scamander", "Newt Scamander", "Hufflepuff"),
+                ficha("55555555-5555-5555-5555-555555555555", "dobby", "Dobby", "SinCasa"));
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("version", 1);
+        cuerpo.put("generadoEn", "2026-11-26T12:00:00Z");
+        cuerpo.put("total", fichas.size());
+        cuerpo.put("personajes", fichas);
+        Map<String, Object> completo = new LinkedHashMap<>(cuerpo);
+        completo.put("sha256", CacheServicio.sha256(mensajes.writeValueAsBytes(cuerpo)));
+        return mensajes.writeValueAsBytes(completo);
+    }
+
+    /**
+     * Ficha mínima del sobre.
+     *
+     * @param id     identificador
+     * @param slug   clave legible
+     * @param nombre nombre completo
+     * @param casa   casa del personaje
+     * @return mapa de la ficha
+     */
+    private static Map<String, Object> ficha(String id, String slug, String nombre, String casa) {
+        Map<String, Object> valores = new LinkedHashMap<>();
+        valores.put("id", id);
+        valores.put("slug", slug);
+        valores.put("nombre", nombre);
+        valores.put("casa", casa);
+        valores.put("alias", List.of());
+        return valores;
     }
 
     /**
