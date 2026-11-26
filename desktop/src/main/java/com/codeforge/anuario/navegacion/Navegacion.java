@@ -1,8 +1,10 @@
 package com.codeforge.anuario.navegacion;
 
+import com.codeforge.anuario.controlador.AnuarioControlador;
+import com.codeforge.anuario.controlador.FichaControlador;
 import com.codeforge.anuario.controlador.LoginControlador;
-import com.codeforge.anuario.controlador.PanelControlador;
 import com.codeforge.anuario.servicio.ApiCliente;
+import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -11,17 +13,23 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.function.Function;
 
 /**
  * Cambia la pantalla que se ve en la ventana.
  *
  * <p>Se mantiene una sola {@link Scene} y se sustituye su raíz: así la ventana
- * no parpadea ni pierde el tamaño al entrar o salir, y la hoja de estilo se
- * carga una única vez. Los controladores se construyen a mano y se entregan al
- * cargador, lo que evita depender de constructores vacíos y de estado
- * estático.</p>
+ * no parpadea y la hoja de estilo se carga una única vez. Los controladores se
+ * construyen a mano y se entregan al cargador, lo que permite inyectar
+ * dependencias sin estado estático y deja que el FXML anidado —la ficha dentro
+ * del anuario— reciba su propio controlador.</p>
+ *
+ * <p>Antes de montar una vista se cierra la anterior si sabe hacerlo: el
+ * reproductor de vídeo tiene que pararse al salir de la ficha.</p>
  */
 public final class Navegacion {
+
+    private static final System.Logger REGISTRO = System.getLogger(Navegacion.class.getName());
 
     /** Raíz de los recursos de vista. */
     private static final String VISTAS = "/com/codeforge/anuario/vista/";
@@ -29,9 +37,13 @@ public final class Navegacion {
     /** Hoja de estilo del contrato de diseño. */
     private static final String ESTILOS = "/com/codeforge/anuario/estilos/anuario.css";
 
-    /** Tamaño inicial de la ventana. */
-    private static final double ANCHO = 1120;
-    private static final double ALTO = 740;
+    /** Tamaño del acceso: la tarjeta respira con 1120 px. */
+    private static final double ANCHO_ACCESO = 1120;
+    private static final double ALTO_ACCESO = 740;
+
+    /** Tamaño del anuario: listado y ficha a la vez. */
+    private static final double ANCHO_ANUARIO = 1280;
+    private static final double ALTO_ANUARIO = 820;
 
     /** Cliente de la API, compartido por los controladores. */
     private final ApiCliente api;
@@ -39,11 +51,17 @@ public final class Navegacion {
     /** Sesión vigente. */
     private final SesionServicio sesion;
 
+    /** Descarga y caché de retratos. */
+    private final MediosServicio medios;
+
     /** Ventana principal. */
     private Stage escenario;
 
     /** Escena única que se reutiliza. */
     private Scene escena;
+
+    /** Vista montada, para poder cerrarla antes de cambiarla. */
+    private Object vistaActual;
 
     /**
      * Crea el navegador.
@@ -54,6 +72,7 @@ public final class Navegacion {
     public Navegacion(ApiCliente api, SesionServicio sesion) {
         this.api = api;
         this.sesion = sesion;
+        this.medios = new MediosServicio(api);
     }
 
     /**
@@ -64,19 +83,23 @@ public final class Navegacion {
     public void conectar(Stage escenario) {
         this.escenario = escenario;
         escenario.setTitle("Anuario Digital de Hogwarts");
-        escenario.setMinWidth(1000);
-        escenario.setMinHeight(680);
+        escenario.setMinWidth(1040);
+        escenario.setMinHeight(700);
         escenario.setOnCloseRequest(evento -> sesion.salir());
     }
 
     /** Muestra la pantalla de acceso. */
     public void mostrarAcceso() {
-        montar("login.fxml", new LoginControlador(this, sesion, api));
+        LoginControlador login = new LoginControlador(this, sesion, api);
+        montar("login.fxml", tipo -> login, login, ANCHO_ACCESO, ALTO_ACCESO);
     }
 
-    /** Muestra el panel posterior al acceso. */
-    public void mostrarPanel() {
-        montar("panel.fxml", new PanelControlador(this, sesion));
+    /** Muestra el anuario con el listado y la ficha. */
+    public void mostrarAnuario() {
+        FichaControlador ficha = new FichaControlador(medios);
+        AnuarioControlador anuario = new AnuarioControlador(this, sesion, api, medios, ficha);
+        montar("anuario.fxml", tipo -> tipo == FichaControlador.class ? ficha : anuario,
+                anuario, ANCHO_ANUARIO, ALTO_ANUARIO);
     }
 
     /** Cierra la sesión y vuelve al acceso. */
@@ -89,26 +112,48 @@ public final class Navegacion {
      * Carga una vista y la coloca como raíz.
      *
      * @param archivo      nombre del FXML dentro de {@code vista}
-     * @param controlador  controlador ya construido para esa vista
+     * @param fabrica      resuelve el controlador que pide el cargador
+     * @param controlador  vista montada, para poder cerrarla después
+     * @param ancho        ancho de ventana de esta pantalla
+     * @param alto         alto de ventana de esta pantalla
      */
-    private void montar(String archivo, Object controlador) {
+    private void montar(String archivo, Function<Class<?>, Object> fabrica, Object controlador,
+                        double ancho, double alto) {
         if (escenario == null) {
             throw new IllegalStateException("La navegación se usó antes de conectar la ventana.");
         }
+        cerrarVista();
         FXMLLoader cargador = new FXMLLoader(recurso(VISTAS + archivo));
-        cargador.setControllerFactory(tipo -> controlador);
+        cargador.setControllerFactory(fabrica::apply);
         try {
             Parent raiz = cargador.load();
             if (escena == null) {
-                escena = new Scene(raiz, ANCHO, ALTO);
+                escena = new Scene(raiz, ancho, alto);
                 escena.getStylesheets().add(recurso(ESTILOS).toExternalForm());
                 escenario.setScene(escena);
             } else {
                 escena.setRoot(raiz);
             }
+            vistaActual = controlador;
+            if (!escenario.isMaximized()) {
+                escenario.setWidth(ancho);
+                escenario.setHeight(alto);
+            }
         } catch (IOException fallo) {
             throw new IllegalStateException("No se pudo cargar la vista " + archivo, fallo);
         }
+    }
+
+    /** Cierra la vista anterior si libera recursos. */
+    private void cerrarVista() {
+        if (vistaActual instanceof AutoCloseable cerrable) {
+            try {
+                cerrable.close();
+            } catch (Exception fallo) {
+                REGISTRO.log(System.Logger.Level.WARNING, "La vista anterior no se cerró limpiamente", fallo);
+            }
+        }
+        vistaActual = null;
     }
 
     /**

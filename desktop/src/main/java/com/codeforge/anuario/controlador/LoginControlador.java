@@ -144,7 +144,7 @@ public final class LoginControlador {
         tarea.setOnSucceeded(evento -> {
             marcarOcupado(false);
             clave.clear();
-            navegacion.mostrarPanel();
+            navegacion.mostrarAnuario();
         });
         tarea.setOnFailed(evento -> {
             marcarOcupado(false);
