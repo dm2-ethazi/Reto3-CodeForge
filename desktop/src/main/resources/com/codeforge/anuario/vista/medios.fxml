@@ -64,7 +64,5 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
-            accessibleText="Cerrar"/>
   </HBox>
 </VBox>

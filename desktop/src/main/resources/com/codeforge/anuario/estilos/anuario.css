@@ -1019,8 +1019,8 @@
     -fx-background-radius: 5;
     -fx-padding: 0;
     -fx-cursor: hand;
-    -fx-text-fill: #F2E8D5;
-    -fx-font-size: 1.15em;
+    -fx-content-display: graphic-only;
+    -fx-graphic-text-gap: 0;
     -fx-alignment: center;
 }
 
@@ -1049,7 +1049,8 @@
 .dialogo__pie .dialogo__nota {
     -fx-font-size: 0.92em;
     -fx-text-fill: rgba(59, 64, 70, 0.62);
-    -fx-max-width: 32em;
+    -fx-max-width: 22em;
+    -fx-min-width: 0;
     -fx-wrap-text: true;
 }
 

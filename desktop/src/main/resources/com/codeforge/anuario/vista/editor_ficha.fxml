@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   Alta y edición de una ficha.
@@ -26,7 +27,13 @@
       <Label fx:id="titulo" styleClass="dialogo__titulo"/>
       <Label styleClass="dialogo__subtitulo" text="Los campos con asterisco son obligatorios"/>
     </VBox>
-    <Button styleClass="dialogo__cerrar" text="×" onAction="#cancelar" accessibleText="Cerrar sin guardar"/>
+    <Button styleClass="dialogo__cerrar" onAction="#cancelar" cancelButton="true"
+            accessibleText="Cerrar sin guardar">
+      <graphic>
+        <SVGPath styleClass="ico ico--claro" fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
+                 content="M5 5l14 14M19 5 5 19"/>
+      </graphic>
+    </Button>
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
