@@ -1,1090 +1,1378 @@
 /*
-  Anuario Digital de Hogwarts · hoja de estilo del cliente de escritorio.
-
-  Los seis colores del apartado 9.1 del contrato son los únicos colores propios:
-  noche, verde, bronce, oro, pergamino, granate y ceniza. Todo lo demás son esos
-  mismos colores con alfa, tal y como pide el documento.
-
-  Tipografías: Source Serif 4 Semibold para titulación, Inter (Regular, Medium y
-  SemiBold) para interfaz y JetBrains Mono para cifras, huellas y trazas.
-*/
+ * Hoja de estilo del Anuario Digital de Hogwarts.
+ *
+ * Reproduce la maqueta del contrato: paleta del §9.1, tipografías Inter,
+ * Source Serif 4 y JetBrains Mono, y las medidas de la ventana de 1280 × 800.
+ * Los tamaños de texto van en em para que la escala del sistema y la propiedad
+ * anuario.texto reescalen todo sin duplicar la hoja.
+ */
 
 .root {
-    -noche: #16233A;
-    -verde: #2E5247;
-    -bronce: #B8874A;
-    -oro: #D9B25F;
-    -pergamino: #F2E8D5;
-    -granate: #7A2E33;
-    -ceniza: #3B4046;
-
-    -tenue: rgba(59, 64, 70, 0.78);
-    -debajo: rgba(59, 64, 70, 0.62);
-    -filete: rgba(59, 64, 70, 0.20);
-    -filete-suave: rgba(59, 64, 70, 0.12);
-    -claro: rgba(242, 232, 213, 0.72);
-    -claro-tenue: rgba(242, 232, 213, 0.46);
-}
-
-/* --- Base ---------------------------------------------------------------- */
-
-.label,
-.button,
-.text-input {
     -fx-font-family: "Inter";
     -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
 }
 
-.label {
-    -fx-text-fill: -noche;
-}
+/* --- Iconos ------------------------------------------------------------- */
 
-.text-input {
-    -fx-highlight-fill: rgba(217, 178, 95, 0.55);
-    -fx-highlight-text-fill: -noche;
-}
-
-/* --- Acceso -------------------------------------------------------------- */
-
-.raiz-acceso {
-    -fx-background-color: -noche;
-    -fx-padding: 32;
-}
-
-.marco-acceso {
-    -fx-background-color: -pergamino;
-    -fx-background-radius: 10;
-    -fx-border-color: rgba(242, 232, 213, 0.10);
-    -fx-border-radius: 10;
-    -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, rgba(8, 13, 22, 0.55), 34, 0.22, 0, 16);
-}
-
-.portada {
-    -fx-background-color: -noche;
-    -fx-background-radius: 10 0 0 10;
-    -fx-border-color: transparent rgba(184, 135, 74, 0.55) transparent transparent;
-    -fx-border-width: 0 1 0 0;
-    -fx-padding: 36 36 30 36;
-}
-
-.portada__eyebrow {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -oro;
-}
-
-.portada__sello {
-    -fx-font-size: 0.8846em;
-    -fx-text-fill: -claro-tenue;
-}
-
-.portada__titulo {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 2.5385em;
-    -fx-line-spacing: 3;
-    -fx-text-fill: -pergamino;
-}
-
-.portada__lema {
-    -fx-font-size: 1.0385em;
-    -fx-line-spacing: 3;
-    -fx-text-fill: -claro;
-}
-
-.portada__colofon {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.8077em;
-    -fx-line-spacing: 4;
-    -fx-text-fill: -claro-tenue;
-}
-
-.sello {
-    -fx-border-color: rgba(217, 178, 95, 0.55);
-    -fx-border-radius: 24;
-    -fx-border-width: 1;
-}
-
-.sello__letra {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1.5385em;
-    -fx-text-fill: -oro;
-}
-
-.filete {
-    -fx-background-color: -oro;
-}
-
-.formulario {
-    -fx-background-color: -pergamino;
-    -fx-background-radius: 0 10 10 0;
-    -fx-padding: 44 56 34 56;
-}
-
-.formulario__eyebrow {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -bronce;
-}
-
-.formulario__titulo {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 2em;
-    -fx-text-fill: -noche;
-}
-
-.formulario__intro {
-    -fx-font-size: 1em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: -tenue;
-}
-
-.formulario__nota {
-    -fx-font-size: 0.8846em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: -debajo;
-    -fx-border-color: -filete-suave transparent transparent transparent;
-    -fx-border-width: 1 0 0 0;
-    -fx-padding: 14 0 0 0;
-}
-
-/* --- Campos -------------------------------------------------------------- */
-
-.campo__etiqueta {
-    -fx-font-family: "Inter Medium";
-    -fx-font-size: 0.9231em;
-    -fx-text-fill: -ceniza;
-}
-
-.entrada {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-background-radius: 6;
-    -fx-border-color: -filete;
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-padding: 0 12 0 12;
-    -fx-pref-height: 42;
-    -fx-font-size: 1.0769em;
-    -fx-text-fill: -noche;
-    -fx-prompt-text-fill: rgba(59, 64, 70, 0.55);
-}
-
-.entrada:hover {
-    -fx-border-color: rgba(59, 64, 70, 0.34);
-}
-
-.entrada:focused {
-    -fx-border-color: -noche;
-    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 5, 0.35, 0, 0);
-}
-
-.con-ojo .entrada {
-    -fx-padding: 0 44 0 12;
-}
-
-.ojo {
-    -fx-background-color: transparent;
-    -fx-background-radius: 4;
-    -fx-padding: 0;
-    -fx-min-width: 30;
-    -fx-min-height: 30;
-    -fx-cursor: hand;
-}
-
-.ojo:hover {
-    -fx-background-color: rgba(59, 64, 70, 0.08);
-}
-
-.ojo:revelada {
-    -fx-background-color: rgba(46, 82, 71, 0.10);
-}
-
-.glifo {
+.ico {
     -fx-fill: transparent;
-    -fx-stroke: -ceniza;
-    -fx-stroke-width: 1.7;
+    -fx-stroke-width: 1.75;
     -fx-stroke-line-cap: round;
     -fx-stroke-line-join: round;
 }
 
-.ojo:hover .glifo {
-    -fx-stroke: -noche;
+.ico--claro {
+    -fx-stroke: #F2E8D5;
 }
 
-.ojo:revelada .glifo {
-    -fx-stroke: -verde;
+.ico--oscuro {
+    -fx-stroke: #3B4046;
 }
 
-/* --- Botones ------------------------------------------------------------- */
-
-.button:focused {
-    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 7, 0.35, 0, 0);
-    -fx-border-color: -oro;
-    -fx-border-width: 2;
-    -fx-border-radius: 6;
+.ico--oro {
+    -fx-stroke: #D9B25F;
 }
 
-.boton-primario {
-    -fx-background-color: -bronce;
-    -fx-background-radius: 6;
-    -fx-text-fill: -noche;
-    -fx-font-family: "Inter Medium";
-    -fx-font-size: 1.0385em;
-    -fx-graphic-text-gap: 9;
-    -fx-cursor: hand;
-}
+/* --- Ventana ------------------------------------------------------------ */
 
-.boton-primario:hover {
-    -fx-background-color: -bronce;
-    -fx-effect: dropshadow(gaussian, rgba(22, 35, 58, 0.20), 6, 0.10, 0, 2);
-}
-
-.boton-primario:pressed {
-    -fx-background-color: rgba(184, 135, 74, 0.88);
-}
-
-.boton-primario:disabled {
-    -fx-opacity: 0.6;
-}
-
-.cargando {
-    -fx-progress-color: -noche;
-}
-
-.boton-claro {
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-border-color: rgba(242, 232, 213, 0.28);
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-text-fill: -pergamino;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
-}
-
-.boton-claro:hover {
-    -fx-border-color: -oro;
-    -fx-text-fill: -oro;
-}
-
-/* --- Avisos -------------------------------------------------------------- */
-
-.aviso {
-    -fx-background-color: rgba(122, 46, 51, 0.07);
-    -fx-background-radius: 8;
-    -fx-border-color: rgba(122, 46, 51, 0.28);
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 11 13 11 13;
-}
-
-.aviso__marca {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1.1538em;
-    -fx-text-fill: -granate;
-}
-
-.aviso__titulo {
-    -fx-font-family: "Inter Medium";
-    -fx-font-size: 0.9615em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: -granate;
-}
-
-.aviso__meta {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.8077em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: rgba(122, 46, 51, 0.85);
-}
-
-.aviso:grave {
-    -fx-background-color: rgba(184, 135, 74, 0.10);
-    -fx-border-color: rgba(184, 135, 74, 0.40);
-}
-
-.aviso:grave .aviso__marca,
-.aviso:grave .aviso__titulo {
-    -fx-text-fill: -bronce;
-}
-
-.aviso:grave .aviso__meta {
-    -fx-text-fill: rgba(184, 135, 74, 0.90);
-}
-
-/* --- Panel posterior al acceso ------------------------------------------- */
-
-.panel {
-    -fx-background-color: -pergamino;
+.anuario {
+    -fx-background-color: #F2E8D5;
 }
 
 .barra {
-    -fx-background-color: -noche;
-    -fx-padding: 16 24 16 24;
-    -fx-min-height: 70;
-}
-
-.barra__eyebrow {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -oro;
+    -fx-background-color: #16233A;
+    -fx-min-height: 66;
+    -fx-pref-height: 66;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 20;
+    -fx-alignment: center-left;
 }
 
 .barra__titulo {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1.4615em;
-    -fx-text-fill: -pergamino;
+    -fx-spacing: 3;
+}
+
+.barra__titulo .label:first-child {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #D9B25F;
+}
+
+.barra__titulo .label:last-child {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.buscador {
+    -fx-min-width: 330;
+    -fx-pref-width: 330;
+    -fx-max-width: 330;
+    -fx-alignment: center-left;
+}
+
+.buscador .entrada {
+    -fx-background-color: rgba(242, 232, 213, 0.07);
+    -fx-border-color: rgba(242, 232, 213, 0.20);
+    -fx-text-fill: #F2E8D5;
+    -fx-prompt-text-fill: rgba(242, 232, 213, 0.48);
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+    -fx-padding: 0 12 0 36;
+}
+
+.buscador .entrada:focused {
+    -fx-border-color: #D9B25F;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.35), 4, 0, 0, 0);
+}
+
+.buscador__lupa {
+    -fx-translate-x: 11;
+}
+
+.barra__acciones {
+    -fx-spacing: 8;
+    -fx-alignment: center-right;
+}
+
+.boton-icono-barra {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(242, 232, 213, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.boton-icono-barra:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.boton-icono-barra:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.barra__usuario {
+    -fx-spacing: 10;
+    -fx-padding: 0 0 0 16;
+    -fx-border-color: transparent transparent transparent rgba(242, 232, 213, 0.16);
+    -fx-border-width: 0 0 0 1;
+    -fx-alignment: center-left;
+}
+
+.barra__usuario .label {
+    -fx-text-fill: #F2E8D5;
 }
 
 .barra__cuenta {
-    -fx-font-size: 0.9615em;
-    -fx-text-fill: -claro;
+    -fx-font-size: 0.96em;
 }
 
-.chip {
-    -fx-background-color: rgba(46, 82, 71, 0.10);
-    -fx-background-radius: 20;
-    -fx-text-fill: -verde;
-    -fx-font-family: "Inter SemiBold";
-    -fx-font-size: 0.8846em;
-    -fx-padding: 4 10 4 10;
+.barra__rol {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(242, 232, 213, 0.46);
+    -fx-letter-spacing: 0.06em;
 }
 
-.chip-sesion {
-    -fx-background-color: rgba(217, 178, 95, 0.20);
-    -fx-background-radius: 20;
-    -fx-border-color: rgba(217, 178, 95, 0.48);
-    -fx-border-radius: 20;
-    -fx-border-width: 1;
-    -fx-text-fill: -oro;
-    -fx-font-family: "Inter SemiBold";
-    -fx-font-size: 0.8846em;
-    -fx-padding: 4 11 4 11;
+.barra__salir {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+    -fx-font-size: 0.85em;
+    -fx-cursor: hand;
+    -fx-padding: 6 8 6 8;
 }
 
-.centro {
-    -fx-background-color: -pergamino;
-    -fx-padding: 48;
+.barra__salir:hover {
+    -fx-text-fill: #D9B25F;
+    -fx-underline: true;
 }
 
-.tarjeta-sesion {
-    -fx-background-color: rgba(22, 35, 58, 0.04);
-    -fx-background-radius: 10;
-    -fx-border-color: -filete;
-    -fx-border-radius: 10;
-    -fx-border-width: 1;
-    -fx-padding: 30 34 30 34;
-}
-
-.saludo {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 2.3077em;
-    -fx-text-fill: -noche;
-}
+/* --- Cuerpo de tres columnas -------------------------------------------- */
 
 .cuerpo {
-    -fx-font-size: 1.0385em;
-    -fx-line-spacing: 3;
-    -fx-text-fill: -tenue;
+    -fx-background-color: #F2E8D5;
 }
 
-.nota {
+.lateral {
+    -fx-min-width: 236;
+    -fx-pref-width: 236;
+    -fx-max-width: 236;
+    -fx-padding: 20 16 20 16;
+    -fx-spacing: 22;
+    -fx-border-color: transparent rgba(59, 64, 70, 0.20) transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.lateral__grupo {
+    -fx-spacing: 4;
+}
+
+.lateral__rotulo {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #2E5247;
+    -fx-padding: 0 0 8 10;
+}
+
+.lateral__nota {
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+    -fx-padding: 12 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.lateral__nota .label {
+    -fx-font-size: 0.95em;
+}
+
+.filtro {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-padding: 0 10 0 10;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
+    -fx-cursor: hand;
+}
+
+.filtro:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+}
+
+.filtro:selected {
+    -fx-background-color: #2E5247;
+}
+
+.filtro .filtro__nombre {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.filtro:selected .filtro__nombre {
+    -fx-text-fill: #F2E8D5;
+}
+
+.filtro .filtro__n {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.8462em;
-    -fx-text-fill: -debajo;
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
 }
 
-.nota-suelta {
-    -fx-font-size: 0.9231em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: -debajo;
-}
-/* --- Anuario: filtros, listado y pie ------------------------------------- */
-
-.anuario {
-    -fx-background-color: -pergamino;
+.filtro:selected .filtro__n {
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
 }
 
-.filtros {
-    -fx-background-color: -pergamino;
-    -fx-padding: 14 24 12 24;
-    -fx-border-color: transparent transparent -filete transparent;
-    -fx-border-width: 0 0 1 0;
+.filtro:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
 }
 
-.busqueda {
-    -fx-pref-height: 38;
+.punto {
+    -fx-min-width: 9;
+    -fx-min-height: 9;
+    -fx-pref-width: 9;
+    -fx-pref-height: 9;
+    -fx-max-width: 9;
+    -fx-max-height: 9;
 }
 
-.combo {
-    -fx-pref-height: 38;
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-border-color: -filete;
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
+.casa--gryffindor {
+    -fx-background-color: #7A2E33;
+}
+
+.casa--slytherin {
+    -fx-background-color: #2E5247;
+}
+
+.casa--ravenclaw {
+    -fx-background-color: #2C3E63;
+}
+
+.casa--hufflepuff {
+    -fx-background-color: #C9A227;
+}
+
+.casa--sin-casa {
+    -fx-background-color: #3B4046;
+}
+
+.rol-marca {
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+}
+
+.check-rol {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+    -fx-padding: 4 0 4 10;
     -fx-cursor: hand;
 }
 
-.combo .list-cell {
+.check-rol .box {
     -fx-background-color: transparent;
-    -fx-text-fill: -noche;
-    -fx-font-size: 0.9615em;
-    -fx-padding: 0 8 0 10;
+    -fx-border-color: rgba(59, 64, 70, 0.42);
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-padding: 2;
 }
 
-.combo .arrow {
-    -fx-background-color: -ceniza;
+.check-rol:selected .box {
+    -fx-background-color: #2E5247;
+    -fx-border-color: #2E5247;
 }
 
-.combo:focused {
-    -fx-border-color: -noche;
-    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.85), 5, 0.35, 0, 0);
+.check-rol:selected .mark {
+    -fx-background-color: #F2E8D5;
 }
 
-.combo .text-field {
+.check-rol:focused {
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.9), 3, 0, 0, 0);
+}
+
+/* --- Listado ------------------------------------------------------------ */
+
+.listado {
+    -fx-padding: 20 24 0 24;
+    -fx-spacing: 0;
+}
+
+.listado__cabecera {
+    -fx-spacing: 12;
+    -fx-alignment: bottom-left;
+    -fx-padding: 0 0 16 0;
+}
+
+.listado__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.69em;
+    -fx-text-fill: #16233A;
+}
+
+.ficha-n {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.85em;
+    -fx-text-fill: #2E5247;
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-background-radius: 4;
+    -fx-padding: 4 7 4 7;
+}
+
+.listado__herramientas {
+    -fx-spacing: 10;
+    -fx-alignment: center-right;
+}
+
+.orden {
+    -fx-spacing: 4;
+    -fx-alignment: center-left;
+}
+
+.orden .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.orden .combo {
     -fx-background-color: transparent;
-    -fx-text-fill: -noche;
-    -fx-padding: 0 4 0 10;
+    -fx-border-color: transparent;
+    -fx-font-size: 0.96em;
+    -fx-padding: 2 4 2 4;
 }
 
-.boton-secundario {
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-border-color: -filete;
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-text-fill: -noche;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
+.tabla-marco {
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
 }
-
-.boton-secundario:hover {
-    -fx-border-color: rgba(59, 64, 70, 0.36);
-    -fx-background-color: rgba(59, 64, 70, 0.05);
-}
-
-.boton-texto {
-    -fx-background-color: transparent;
-    -fx-text-fill: -ceniza;
-    -fx-underline: true;
-    -fx-padding: 8 4 8 4;
-    -fx-cursor: hand;
-}
-
-.boton-texto:hover {
-    -fx-text-fill: -noche;
-}
-
-/* --- Filtros de casa ----------------------------------------------------- */
-
-.chip-filtro {
-    -fx-background-color: transparent;
-    -fx-background-radius: 20;
-    -fx-border-color: -filete;
-    -fx-border-radius: 20;
-    -fx-border-width: 1;
-    -fx-text-fill: -ceniza;
-    -fx-font-size: 0.9231em;
-    -fx-padding: 5 12 5 12;
-    -fx-cursor: hand;
-}
-
-.chip-filtro:hover {
-    -fx-border-color: rgba(59, 64, 70, 0.36);
-}
-
-.chip-filtro:selected {
-    -fx-background-color: rgba(184, 135, 74, 0.18);
-    -fx-border-color: -bronce;
-    -fx-text-fill: -noche;
-    -fx-font-family: "Inter Medium";
-}
-
-.chip-filtro.casa--gryffindor:selected {
-    -fx-background-color: rgba(122, 46, 51, 0.14);
-    -fx-border-color: -granate;
-}
-
-.chip-filtro.casa--slytherin:selected {
-    -fx-background-color: rgba(46, 82, 71, 0.14);
-    -fx-border-color: -verde;
-}
-
-.chip-filtro.casa--ravenclaw:selected {
-    -fx-background-color: rgba(44, 62, 99, 0.14);
-    -fx-border-color: #2C3E63;
-}
-
-.chip-filtro.casa--hufflepuff:selected {
-    -fx-background-color: rgba(201, 162, 39, 0.18);
-    -fx-border-color: #C9A227;
-}
-
-.chip-filtro.casa--sincasa:selected {
-    -fx-background-color: rgba(59, 64, 70, 0.12);
-    -fx-border-color: -ceniza;
-}
-
-/* --- Cuerpo -------------------------------------------------------------- */
-
-.division {
-    -fx-background-color: transparent;
-    -fx-padding: 0;
-}
-
-.division > .split-pane-divider {
-    -fx-background-color: -filete;
-    -fx-padding: 0 0.5 0 0.5;
-}
-
-.lista {
-    -fx-background-color: -pergamino;
-}
-
-/* --- Tabla --------------------------------------------------------------- */
 
 .tabla {
     -fx-background-color: transparent;
-    -fx-background-insets: 0;
     -fx-border-color: transparent;
+    -fx-cell-size: 50;
     -fx-padding: 0;
-    -fx-table-cell-border-color: transparent;
 }
 
 .tabla .column-header-background {
-    -fx-background-color: rgba(22, 35, 58, 0.05);
-    -fx-border-color: transparent transparent -filete transparent;
-    -fx-border-width: 0 0 1 0;
+    -fx-background-color: transparent;
 }
 
 .tabla .column-header,
 .tabla .filler {
     -fx-background-color: transparent;
-    -fx-size: 36;
-    -fx-border-color: transparent;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-size: 40;
 }
 
 .tabla .column-header .label {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -debajo;
-    -fx-alignment: CENTER_LEFT;
-    -fx-padding: 0 0 0 10;
+    -fx-font-family: "Inter";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-alignment: center-left;
 }
 
 .tabla .table-row-cell {
     -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-border-color: transparent transparent -filete-suave transparent;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.12) transparent;
     -fx-border-width: 0 0 1 0;
-    -fx-cell-size: 58;
-}
-
-.tabla .table-row-cell:odd {
-    -fx-background-color: rgba(22, 35, 58, 0.025);
-}
-
-.tabla .table-row-cell:filled:hover {
-    -fx-background-color: rgba(184, 135, 74, 0.10);
-}
-
-.tabla .table-row-cell:filled:selected {
-    -fx-background-color: rgba(184, 135, 74, 0.22);
-}
-
-.tabla .table-cell {
-    -fx-border-color: transparent;
-    -fx-padding: 0 10 0 10;
-    -fx-text-fill: -noche;
-    -fx-font-size: 0.9615em;
-    -fx-alignment: CENTER_LEFT;
-}
-
-.tabla .placeholder .label {
-    -fx-text-fill: -debajo;
-    -fx-font-size: 1em;
-}
-
-.avatar {
-    -fx-background-color: rgba(22, 35, 58, 0.06);
-    -fx-background-radius: 18;
-}
-
-.avatar__iniciales {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1em;
-    -fx-text-fill: -ceniza;
-}
-
-.celda__nombre {
-    -fx-font-family: "Inter Medium";
-    -fx-font-size: 1em;
-    -fx-text-fill: -noche;
-}
-
-.celda__alias {
-    -fx-font-size: 0.8846em;
-    -fx-text-fill: -debajo;
-}
-
-.chip--fila {
-    -fx-font-size: 0.8462em;
-    -fx-padding: 3 9 3 9;
-}
-
-/* --- Casas --------------------------------------------------------------- */
-
-.chip.casa--gryffindor {
-    -fx-background-color: rgba(122, 46, 51, 0.12);
-    -fx-text-fill: -granate;
-}
-
-.chip.casa--slytherin {
-    -fx-background-color: rgba(46, 82, 71, 0.12);
-    -fx-text-fill: -verde;
-}
-
-.chip.casa--ravenclaw {
-    -fx-background-color: rgba(44, 62, 99, 0.12);
-    -fx-text-fill: #2C3E63;
-}
-
-.chip.casa--hufflepuff {
-    -fx-background-color: rgba(201, 162, 39, 0.18);
-    -fx-text-fill: -bronce;
-}
-
-.chip.casa--sincasa {
-    -fx-background-color: rgba(59, 64, 70, 0.10);
-    -fx-text-fill: -ceniza;
-}
-
-/* --- Paginación y pie ---------------------------------------------------- */
-
-.paginacion {
-    -fx-padding: 10 16 10 16;
-    -fx-background-color: rgba(22, 35, 58, 0.03);
-    -fx-border-color: -filete transparent transparent transparent;
-    -fx-border-width: 1 0 0 0;
-}
-
-.paginacion__texto {
-    -fx-font-size: 0.8846em;
-    -fx-text-fill: -debajo;
-}
-
-.paginacion__pagina {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.8462em;
-    -fx-text-fill: -ceniza;
-}
-
-.boton-pagina {
-    -fx-background-color: transparent;
-    -fx-background-radius: 4;
-    -fx-border-color: -filete;
-    -fx-border-radius: 4;
-    -fx-text-fill: -ceniza;
-    -fx-font-size: 1.0769em;
-    -fx-min-width: 28;
-    -fx-min-height: 26;
-    -fx-padding: 0 6 2 6;
     -fx-cursor: hand;
 }
 
-.boton-pagina:hover {
-    -fx-border-color: -bronce;
-    -fx-text-fill: -noche;
+.tabla .table-row-cell:odd {
+    -fx-background-color: transparent;
 }
 
-.boton-pagina:disabled {
-    -fx-opacity: 0.35;
+.tabla .table-row-cell:filled:hover {
+    -fx-background-color: rgba(184, 135, 74, 0.07);
 }
 
-.pie {
-    -fx-background-color: -noche;
-    -fx-padding: 7 24 7 24;
+.tabla .table-row-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.13);
+    -fx-border-color: transparent transparent rgba(184, 135, 74, 0.45) transparent;
+    -fx-border-width: 0 0 1 0;
 }
 
-.pie__estado {
-    -fx-font-size: 0.8846em;
-    -fx-text-fill: -claro;
+.tabla .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #16233A;
 }
 
-.pie__estado--mal {
-    -fx-text-fill: -oro;
+.tabla .table-cell {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent;
 }
 
-.pie__origen {
+.tabla .placeholder .label {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+.tabla:focused .table-row-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.18);
+}
+
+.celda__nombre {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.celda__alias {
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.table-row-cell:filled:selected .celda__nombre {
+    -fx-font-weight: 600;
+}
+
+.medallon {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: 34;
+    -fx-pref-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-background-radius: 4;
+    -fx-alignment: center;
+}
+
+.medallon .label {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.08em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.medallon.casa--hufflepuff .label {
+    -fx-text-fill: #16233A;
+}
+
+.celda__casa {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.celda__casa .label {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.medios-celda {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.medios-celda .guion {
+    -fx-min-width: 12;
+    -fx-max-width: 12;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: rgba(59, 64, 70, 0.20);
+}
+
+.punto-carga {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-color: rgba(59, 64, 70, 0.28);
+    -fx-background-radius: 4;
+}
+
+.listado__pie {
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.listado__pie .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.paginas {
+    -fx-spacing: 12;
+    -fx-alignment: center-right;
+}
+
+.paginas .boton-pagina {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #16233A;
+    -fx-font-size: 0.92em;
+    -fx-padding: 6 8 6 8;
+    -fx-cursor: hand;
+}
+
+.paginas .boton-pagina:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.07);
+    -fx-background-radius: 4;
+}
+
+.paginas .boton-pagina:disabled {
+    -fx-opacity: 0.38;
+}
+
+.paginas .pagina {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7692em;
-    -fx-text-fill: -claro-tenue;
+    -fx-font-size: 0.88em;
+    -fx-text-fill: #16233A;
 }
 
-.progress-indicator.pie-carga {
-    -fx-progress-color: -oro;
-}
+/* --- Ficha lateral ------------------------------------------------------ */
 
-/* --- Ficha --------------------------------------------------------------- */
+.ficha-panel {
+    -fx-min-width: 392;
+    -fx-pref-width: 392;
+    -fx-max-width: 392;
+    -fx-border-color: transparent transparent transparent rgba(59, 64, 70, 0.20);
+    -fx-border-width: 0 0 0 1;
+}
 
 .ficha-scroll {
-    -fx-background-color: -pergamino;
+    -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
 
 .ficha-scroll > .viewport {
-    -fx-background-color: -pergamino;
+    -fx-background-color: transparent;
 }
 
 .ficha-scroll .scroll-bar:vertical {
     -fx-background-color: transparent;
+    -fx-pref-width: 10;
 }
 
 .ficha-scroll .scroll-bar:vertical .thumb {
-    -fx-background-color: rgba(59, 64, 70, 0.28);
-    -fx-background-radius: 4;
+    -fx-background-color: rgba(59, 64, 70, 0.22);
+    -fx-background-radius: 5;
 }
 
 .ficha {
-    -fx-background-color: -pergamino;
-    -fx-padding: 22 26 28 26;
+    -fx-background-color: #F2E8D5;
+    -fx-padding: 20 24 0 24;
+    -fx-spacing: 0;
 }
 
 .ficha__vacio {
-    -fx-font-size: 1em;
-    -fx-text-fill: -debajo;
-    -fx-padding: 24 0 0 0;
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
 }
 
 .ficha__vacio-corto {
-    -fx-font-size: 0.9231em;
-    -fx-text-fill: -debajo;
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
 }
 
-.ficha__avatar {
-    -fx-background-color: rgba(22, 35, 58, 0.06);
-    -fx-background-radius: 36;
+.ficha__cabeza {
+    -fx-spacing: 16;
+    -fx-alignment: top-left;
 }
 
-.ficha__iniciales {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1.8462em;
-    -fx-text-fill: -ceniza;
+.retrato {
+    -fx-min-width: 108;
+    -fx-min-height: 108;
+    -fx-pref-width: 108;
+    -fx-pref-height: 108;
+    -fx-max-width: 108;
+    -fx-max-height: 108;
+    -fx-background-color: #7A2E33;
+    -fx-background-radius: 8;
+    -fx-alignment: center;
+}
+
+.retrato--sin-casa {
+    -fx-background-color: #3B4046;
+}
+
+.retrato__iniciales {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2.77em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.retrato__sello {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #F2E8D5;
+    -fx-background-color: rgba(22, 35, 58, 0.45);
+    -fx-padding: 5 4 5 4;
+    -fx-alignment: center;
+}
+
+.ficha__identidad {
+    -fx-spacing: 6;
 }
 
 .ficha__nombre {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 2em;
-    -fx-text-fill: -noche;
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.92em;
+    -fx-text-fill: #16233A;
+    -fx-wrap-text: true;
 }
 
-.ficha__rol {
-    -fx-font-size: 0.9615em;
-    -fx-text-fill: -tenue;
+.ficha__meta {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+
+.ficha__meta .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.chip-casa {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
 }
 
 .ficha__alias {
-    -fx-font-size: 0.8846em;
-    -fx-text-fill: -debajo;
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
 }
 
-.ficha__descripcion {
-    -fx-font-size: 1.0385em;
-    -fx-line-spacing: 3;
-    -fx-text-fill: -noche;
-}
-
-.datos {
-    -fx-padding: 4 0 0 0;
-}
-
-.dato__etiqueta {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -debajo;
-}
-
-.dato__valor {
-    -fx-font-size: 0.9615em;
-    -fx-text-fill: -noche;
-}
-
-.dato__valor--mono {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.8462em;
-}
-
-.seccion {
-    -fx-border-color: -filete transparent transparent transparent;
+.ficha__datos {
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
-    -fx-padding: 14 0 0 0;
 }
 
-.seccion__titulo {
+.ficha__datos .dato__etiqueta {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-padding: 2 0 0 0;
+}
+
+.ficha__datos .dato__valor {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+    -fx-wrap-text: true;
+}
+
+.ficha__datos .dato__valor--mono {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -bronce;
+    -fx-font-size: 0.88em;
 }
 
-.media {
-    -fx-background-color: rgba(22, 35, 58, 0.035);
-    -fx-background-radius: 8;
-    -fx-border-color: -filete-suave;
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 8;
+.ficha__desc {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(22, 35, 58, 0.86);
+    -fx-wrap-text: true;
 }
 
-.media__titulo {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.6923em;
-    -fx-text-fill: -debajo;
+.ficha__seccion {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #2E5247;
 }
 
-.media__marco {
-    -fx-background-color: rgba(22, 35, 58, 0.06);
+.ficha__acciones {
+    -fx-padding: 14 24 16 24;
+    -fx-spacing: 10;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.ficha__fila {
+    -fx-spacing: 8;
+}
+
+.ficha__fila .button {
+    -fx-max-width: infinity;
+}
+
+/* --- Pie de ventana ----------------------------------------------------- */
+
+.pie-ventana {
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-background-color: #16233A;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.pie-ventana .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.pie-ventana .latido {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-color: #2E5247;
     -fx-background-radius: 4;
 }
 
-.boton-video {
+.pie-ventana .pie__mal {
+    -fx-text-fill: #D9B25F;
+}
+
+.pie-ventana__der {
+    -fx-spacing: 20;
+    -fx-alignment: center-right;
+}
+
+.enlace-pie {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
     -fx-background-color: transparent;
-    -fx-background-radius: 4;
-    -fx-border-color: -filete;
-    -fx-border-radius: 4;
-    -fx-text-fill: -ceniza;
-    -fx-font-size: 0.8846em;
-    -fx-padding: 5 10 5 10;
+    -fx-border-color: transparent;
+    -fx-padding: 2 0 2 0;
+    -fx-cursor: hand;
+    -fx-underline: true;
+}
+
+.enlace-pie:hover {
+    -fx-text-fill: #D9B25F;
+}
+
+/* --- Botones ------------------------------------------------------------ */
+
+.boton-primario,
+.boton-secundario,
+.boton-peligro,
+.boton-texto,
+.boton-claro {
+    -fx-font-family: "Inter";
+    -fx-font-size: 1em;
+    -fx-min-height: 36;
+    -fx-padding: 0 16 0 16;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
     -fx-cursor: hand;
 }
 
-.boton-video:hover {
-    -fx-border-color: -bronce;
-    -fx-text-fill: -noche;
+.boton-primario {
+    -fx-background-color: #B8874A;
+    -fx-text-fill: #16233A;
+    -fx-border-color: transparent;
 }
 
-.editorial__bloque {
-    -fx-padding: 0 0 6 0;
+.boton-primario:hover {
+    -fx-background-color: #a8793f;
 }
 
-.editorial__titulo {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.6923em;
-    -fx-text-fill: -debajo;
+.boton-secundario {
+    -fx-background-color: transparent;
+    -fx-text-fill: #16233A;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
 }
 
-.editorial__parrafo {
-    -fx-font-size: 0.9615em;
-    -fx-line-spacing: 2;
-    -fx-text-fill: -noche;
-}
-
-.editorial__cita {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1em;
-    -fx-text-fill: -verde;
-    -fx-border-color: transparent transparent transparent -bronce;
-    -fx-border-width: 0 0 0 2;
-    -fx-padding: 2 0 2 10;
-}
-
-.editorial__dato {
-    -fx-font-size: 0.9615em;
-    -fx-text-fill: -tenue;
-}
-
-.editorial__revision {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7308em;
-    -fx-text-fill: -debajo;
-}
-
-.etiqueta {
-    -fx-background-color: rgba(46, 82, 71, 0.10);
-    -fx-background-radius: 20;
-    -fx-text-fill: -verde;
-    -fx-font-size: 0.8077em;
-    -fx-padding: 3 9 3 9;
-}
-
-/* --- Acciones del catálogo ------------------------------------------------ */
-
-.acciones {
-    -fx-padding: 0 0 1 0;
-}
-
-.acciones .button {
-    -fx-font-size: 0.9615em;
-    -fx-padding: 7 13 7 13;
-}
-
-.acciones .boton-texto {
-    -fx-padding: 7 4 7 4;
+.boton-secundario:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+    -fx-border-color: rgba(59, 64, 70, 0.34);
 }
 
 .boton-peligro {
-    -fx-background-color: transparent;
-    -fx-background-radius: 6;
-    -fx-border-color: rgba(122, 46, 51, 0.42);
-    -fx-border-radius: 6;
-    -fx-border-width: 1;
-    -fx-text-fill: -granate;
-    -fx-padding: 7 13 7 13;
-    -fx-cursor: hand;
+    -fx-background-color: #7A2E33;
+    -fx-text-fill: #F2E8D5;
+    -fx-border-color: transparent;
 }
 
 .boton-peligro:hover {
-    -fx-background-color: rgba(122, 46, 51, 0.10);
-    -fx-border-color: -granate;
+    -fx-background-color: #69262b;
 }
 
-.boton-peligro:disabled {
-    -fx-opacity: 0.45;
+.boton-texto {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3B4046;
+    -fx-border-color: transparent;
+    -fx-underline: true;
+    -fx-min-height: 24;
+    -fx-padding: 0 2 0 2;
 }
 
-/* --- Diálogos ------------------------------------------------------------- */
+.boton-texto:hover {
+    -fx-text-fill: #16233A;
+}
+
+.boton-claro {
+    -fx-background-color: transparent;
+    -fx-text-fill: #F2E8D5;
+    -fx-border-color: rgba(242, 232, 213, 0.28);
+}
+
+.boton-claro:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.boton-primario:focused,
+.boton-secundario:focused,
+.boton-peligro:focused,
+.boton-texto:focused,
+.boton-claro:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.boton-primario:disabled,
+.boton-secundario:disabled,
+.boton-peligro:disabled,
+.boton-texto:disabled,
+.boton-claro:disabled {
+    -fx-opacity: 0.42;
+}
+
+/* --- Campos ------------------------------------------------------------- */
+
+.campo__etiqueta {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: #3B4046;
+}
+
+.entrada {
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 1.08em;
+    -fx-text-fill: #16233A;
+    -fx-prompt-text-fill: rgba(59, 64, 70, 0.55);
+}
+
+.entrada:focused {
+    -fx-border-color: #16233A;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.9), 3, 0, 0, 0);
+}
+
+.entrada--mal {
+    -fx-border-color: #7A2E33;
+}
+
+.combo {
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 1.08em;
+}
+
+.combo:focused {
+    -fx-border-color: #16233A;
+}
+
+.combo .list-cell {
+    -fx-text-fill: #16233A;
+    -fx-background-color: transparent;
+}
+
+.ojo {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.ojo:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.08);
+    -fx-background-radius: 4;
+}
+
+.ojo:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.ojo .ico {
+    -fx-stroke: #3B4046;
+}
+
+.ojo:revelada .ico {
+    -fx-stroke: #2E5247;
+}
+
+/* --- Avisos ------------------------------------------------------------- */
+
+.aviso {
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.aviso .label {
+    -fx-font-size: 0.96em;
+}
+
+.aviso--ok {
+    -fx-background-color: rgba(46, 82, 71, 0.07);
+    -fx-border-color: rgba(46, 82, 71, 0.32);
+}
+
+.aviso--ok .label {
+    -fx-text-fill: #2E5247;
+}
+
+.aviso--ojo,
+.aviso {
+    -fx-background-color: rgba(217, 178, 95, 0.14);
+    -fx-border-color: rgba(217, 178, 95, 0.55);
+}
+
+.aviso .aviso__titulo,
+.aviso .aviso__marca {
+    -fx-text-fill: #7a5f21;
+}
+
+.aviso:grave {
+    -fx-background-color: rgba(122, 46, 51, 0.08);
+    -fx-border-color: rgba(122, 46, 51, 0.38);
+}
+
+.aviso:grave .label {
+    -fx-text-fill: #7A2E33;
+}
+
+.aviso__meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+}
+
+/* --- Diálogos ----------------------------------------------------------- */
 
 .dialogo {
-    -fx-background-color: -pergamino;
-    -fx-padding: 22 24 18 24;
+    -fx-background-color: #F2E8D5;
+    -fx-padding: 0;
+}
+
+.dialogo__cabecera {
+    -fx-background-color: #16233A;
+    -fx-padding: 20 24 20 24;
+    -fx-spacing: 12;
+    -fx-alignment: top-left;
+}
+
+.dialogo__cabecera .dialogo__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.dialogo__cabecera .dialogo__subtitulo {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.dialogo__cerrar {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-width: 32;
+    -fx-pref-height: 32;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(242, 232, 213, 0.22);
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.dialogo__cerrar:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.dialogo__cerrar:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.dialogo__cuerpo {
+    -fx-padding: 24 24 24 24;
+    -fx-spacing: 16;
+}
+
+.dialogo__pie {
+    -fx-padding: 16 24 16 24;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.dialogo__pie .dialogo__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-max-width: 32em;
+    -fx-wrap-text: true;
+}
+
+.dialogo__seccion {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #2E5247;
+}
+
+.dialogo__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
 }
 
 .dialogo__eyebrow {
     -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7692em;
-    -fx-text-fill: -bronce;
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #D9B25F;
 }
 
 .dialogo__titulo {
-    -fx-font-family: "Source Serif 4 Semibold";
-    -fx-font-size: 1.7692em;
-    -fx-text-fill: -noche;
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #16233A;
 }
 
-.dialogo__seccion {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.7692em;
-    -fx-text-fill: -bronce;
-    -fx-padding: 6 0 0 0;
-}
+/* --- Etiquetas ---------------------------------------------------------- */
 
-.dialogo__nota {
-    -fx-font-size: 0.9231em;
-    -fx-text-fill: -debajo;
-}
-
-.dialogo__resumen {
-    -fx-font-family: "JetBrains Mono";
-    -fx-font-size: 0.9231em;
-    -fx-text-fill: -verde;
-}
-
-.aviso--mal {
-    -fx-font-size: 0.9231em;
-    -fx-text-fill: -granate;
-}
-
-.entrada--mal {
-    -fx-border-color: -granate;
-}
-
-.entrada--mal:focused {
-    -fx-border-color: -granate;
-    -fx-effect: dropshadow(gaussian, rgba(122, 46, 51, 0.55), 5, 0.30, 0, 0);
-}
-
-.text-area.entrada {
-    -fx-pref-height: 74;
-    -fx-padding: 8 8 8 10;
-    -fx-control-inner-background: -pergamino;
-}
-
-.dialogo .text-area.entrada {
-    -fx-pref-height: 84;
-}
-
-.entrada .content,
-.entrada .scroll-pane,
-.entrada .scroll-pane .viewport {
-    -fx-background-color: -pergamino;
-}
-
-.casilla {
-    -fx-font-size: 0.9615em;
-    -fx-text-fill: -ceniza;
-}
-
-.casilla .box {
-    -fx-background-color: transparent;
-    -fx-border-color: -filete;
-    -fx-border-radius: 4;
+.etiqueta {
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-text-fill: #2E5247;
+    -fx-font-size: 0.92em;
+    -fx-padding: 5 8 5 8;
     -fx-background-radius: 4;
 }
 
-.casilla:selected .box {
-    -fx-background-color: -bronce;
-    -fx-border-color: -bronce;
-}
-
-.casilla .mark {
-    -fx-background-color: -noche;
-}
-
-.tarjeta-medio {
-    -fx-border-color: -filete-suave;
-    -fx-border-radius: 8;
-    -fx-padding: 12;
-}
-
-.marco-medio {
-    -fx-background-color: rgba(59, 64, 70, 0.06);
-    -fx-background-radius: 6;
-}
-
-.lista-candidatos {
-    -fx-background-color: transparent;
-    -fx-border-color: -filete;
+.etiquetas {
+    -fx-padding: 6;
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
     -fx-border-radius: 6;
     -fx-background-radius: 6;
+}
+
+.etiquetas .entrada-etiqueta {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 1em;
     -fx-padding: 4;
 }
 
-.lista-candidatos .list-cell {
+.etiqueta__quitar {
     -fx-background-color: transparent;
-    -fx-padding: 7 10 7 10;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+/* --- Medios y editorial ------------------------------------------------- */
+
+.media {
+    -fx-spacing: 6;
+}
+
+.media__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #3B4046;
+}
+
+.media__marco {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+    -fx-border-color: rgba(59, 64, 70, 0.14);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.boton-video {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-text-fill: #16233A;
+    -fx-cursor: hand;
+}
+
+.editorial__bloque {
+    -fx-spacing: 6;
+}
+
+.editorial__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #2E5247;
+}
+
+.editorial__parrafo,
+.editorial__cita,
+.editorial__dato,
+.editorial__revision {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(22, 35, 58, 0.86);
+    -fx-wrap-text: true;
+}
+
+/* --- Acceso ------------------------------------------------------------- */
+
+.raiz-acceso {
+    -fx-background-color: #16233A;
+}
+
+.marco-acceso {
+    -fx-background-color: #F2E8D5;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 40, 0, 0, 18);
+}
+
+.portada {
+    -fx-background-color: #16233A;
+    -fx-padding: 44 40 32 40;
+    -fx-spacing: 0;
+    -fx-border-color: transparent #B8874A transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.portada__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #D9B25F;
+}
+
+.portada__sello {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.portada__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2.6em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.portada__lema {
+    -fx-font-size: 1.04em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.portada__colofon {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(242, 232, 213, 0.46);
+}
+
+.sello {
+    -fx-background-color: transparent;
+    -fx-border-color: #B8874A;
+    -fx-border-radius: 30;
+    -fx-border-width: 1;
+    -fx-alignment: center;
+}
+
+.sello .sello__letra {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.23em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.filete {
+    -fx-background-color: #D9B25F;
+}
+
+.formulario {
+    -fx-padding: 40 52 40 52;
+    -fx-spacing: 0;
+}
+
+.formulario__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #B8874A;
+}
+
+.formulario__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2em;
+    -fx-text-fill: #16233A;
+}
+
+.formulario__intro {
     -fx-font-size: 1em;
-    -fx-text-fill: -noche;
+    -fx-text-fill: rgba(59, 64, 70, 0.78);
 }
 
-.lista-candidatos .list-cell:filled:hover {
-    -fx-background-color: rgba(184, 135, 74, 0.10);
+.formulario__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
 }
 
-.lista-candidatos .list-cell:filled:selected {
-    -fx-background-color: rgba(184, 135, 74, 0.22);
-    -fx-text-fill: -noche;
-}
-
-/* --- Foco visible y tamaño de objetivo (apartado 9.4) -------------------- */
-
-.chip-filtro:focused,
-.lista-candidatos:focused,
-.tabla:focused,
-.ficha-scroll:focused,
-.casilla:focused .box,
-.ojo:focused {
-    -fx-border-color: -oro;
-    -fx-border-width: 2;
-}
-
-.ojo {
-    -fx-min-width: 34;
+.acceso__pie {
+    -fx-background-color: #16233A;
     -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
 }
 
-.boton-pagina {
-    -fx-min-width: 32;
-    -fx-min-height: 30;
+.acceso__pie .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.acceso__pie .enlace-pie {
+    -fx-font-size: 0.92em;
+}
+
+/* --- Diálogos del sistema ----------------------------------------------- */
+
+.dialog-pane {
+    -fx-background-color: #F2E8D5;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #16233A;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: #F2E8D5;
+    -fx-font-family: "Source Serif 4";
+}
+
+.dialog-pane .content.label {
+    -fx-text-fill: #16233A;
+}
+
+/* --- Utilidades --------------------------------------------------------- */
+
+.cargando {
+    -fx-progress-color: #D9B25F;
+}
+
+.filete-oro {
+    -fx-background-color: #D9B25F;
+    -fx-min-height: 2;
+    -fx-max-height: 2;
+}
+
+.cifras {
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 1 0 1 0;
+}
+
+.cifra {
+    -fx-padding: 14 12 12 12;
+}
+
+.cifra .valor {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2em;
+    -fx-text-fill: #16233A;
+}
+
+.cifra .rotulo {
+    -fx-font-size: 0.77em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.barra-casa {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.barra-casa .nombre {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+}
+
+.barra-casa .pista {
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+    -fx-background-color: rgba(59, 64, 70, 0.10);
+    -fx-background-radius: 3;
+}
+
+.barra-casa .relleno {
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+    -fx-background-color: #B8874A;
+    -fx-background-radius: 3;
+}
+
+.barra-casa .cuenta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+    -fx-text-fill: #16233A;
+}
+
+.dato-fila {
+    -fx-spacing: 12;
+    -fx-padding: 10 0 10 0;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.12) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.dato-fila .rotulo {
+    -fx-min-width: 116;
+    -fx-pref-width: 116;
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.dato-fila .valor {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+}
+
+.estado-linea {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-font-size: 0.92em;
+    -fx-text-fill: #2E5247;
+}
+
+.vacio {
+    -fx-padding: 26 16 26 16;
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-style: dashed;
+    -fx-border-radius: 8;
+}
+
+.vacio .titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.3em;
+    -fx-text-fill: #16233A;
+}
+
+.vacio .texto {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
 }
