@@ -72,7 +72,5 @@
     <Region HBox.hgrow="ALWAYS"/>
     <Button fx:id="importarElegido" styleClass="boton-secundario" text="Importar la elegida"
             accessibleText="Importar la coincidencia elegida" onAction="#importarCandidato"/>
-    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
-            accessibleText="Cerrar"/>
   </HBox>
 </VBox>

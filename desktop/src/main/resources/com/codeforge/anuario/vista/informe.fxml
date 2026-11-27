@@ -6,6 +6,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!-- Informe del anuario: agregados del servidor y exportación PDF o CSV. -->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -17,7 +18,13 @@
       <Label styleClass="dialogo__titulo" text="Informes del anuario"/>
       <Label styleClass="dialogo__subtitulo" text="PDF compuesto en el cliente con JasperReports"/>
     </VBox>
-    <Button styleClass="dialogo__cerrar" text="×" onAction="#cerrar" accessibleText="Cerrar los informes"/>
+    <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
+            accessibleText="Cerrar los informes">
+      <graphic>
+        <SVGPath styleClass="ico ico--claro" fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
+                 content="M5 5l14 14M19 5 5 19"/>
+      </graphic>
+    </Button>
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="18" VBox.vgrow="ALWAYS">

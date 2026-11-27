@@ -11,6 +11,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -111,8 +113,10 @@ public final class Dialogos {
         VBox textos = new VBox(3, eyebrow, nombre);
         HBox.setHgrow(textos, Priority.ALWAYS);
 
-        Button cerrar = new Button("×");
+        Button cerrar = new Button();
         cerrar.getStyleClass().add("dialogo__cerrar");
+        cerrar.setGraphic(iconoCerrar());
+        cerrar.setCancelButton(true);
         cerrar.setAccessibleText("Cerrar");
         cerrar.setOnAction(evento -> ventana.close());
 
@@ -132,6 +136,24 @@ public final class Dialogos {
         raiz.getStyleClass().add("dialogo");
         VBox.setVgrow(cuerpo, Priority.ALWAYS);
         return raiz;
+    }
+
+    /**
+     * Dibuja la cruz de cierre con el mismo trazo que los iconos de la barra.
+     *
+     * <p>El carácter «×» dependía de la fuente y salía diminuto y aplastado en
+     * una caja de 32 px; el vector conserva el tamaño en cualquier tipografía.</p>
+     *
+     * @return cruz de 14 px de lado
+     */
+    private static SVGPath iconoCerrar() {
+        SVGPath cruz = new SVGPath();
+        cruz.getStyleClass().addAll("ico", "ico--claro");
+        cruz.setContent("M5 5l14 14M19 5 5 19");
+        cruz.setFill(Color.TRANSPARENT);
+        cruz.setStroke(Color.web("#F2E8D5"));
+        cruz.setStrokeWidth(1.75);
+        return cruz;
     }
 
     /**

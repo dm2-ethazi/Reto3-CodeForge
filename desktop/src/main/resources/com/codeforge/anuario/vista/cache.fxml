@@ -71,7 +71,5 @@
     <Button fx:id="descargar" styleClass="boton-primario" text="Descargar" onAction="#descargarSobre"
             accessibleText="Descargar la caché"
             accessibleHelp="Descarga el sobre y lo guarda en la copia local."/>
-    <Button styleClass="boton-texto" text="Cerrar" onAction="#cerrarVentana" cancelButton="true"
-            accessibleText="Cerrar"/>
   </HBox>
 </VBox>

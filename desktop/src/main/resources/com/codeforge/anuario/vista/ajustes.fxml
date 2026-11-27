@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   Ajustes del cliente: dirección del servidor, sesión y caché.
@@ -22,7 +23,13 @@
       <Label styleClass="dialogo__titulo" text="Ajustes"/>
       <Label styleClass="dialogo__subtitulo" text="Servidor, sesión y caché local"/>
     </VBox>
-    <Button styleClass="dialogo__cerrar" text="×" onAction="#cerrar" accessibleText="Cerrar los ajustes"/>
+    <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
+            accessibleText="Cerrar los ajustes">
+      <graphic>
+        <SVGPath styleClass="ico ico--claro" fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
+                 content="M5 5l14 14M19 5 5 19"/>
+      </graphic>
+    </Button>
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
@@ -70,7 +77,6 @@
     <Label styleClass="dialogo__nota" wrapText="true"
            text="Los ajustes se guardan en este equipo; la contraseña, nunca."/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrar"/>
     <Button styleClass="boton-primario" text="Guardar ajustes" onAction="#guardar"/>
   </HBox>
 </VBox>
