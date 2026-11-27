@@ -17,7 +17,7 @@
       <Label styleClass="dialogo__titulo" text="Ayuda"/>
       <Label styleClass="dialogo__subtitulo" text="Teclado, atajos y accesibilidad"/>
     </VBox>
-    <Button styleClass="dialogo__cerrar" onAction="#cerrar" accessibleText="Cerrar la ayuda"/>
+    <Button styleClass="dialogo__cerrar" text="×" onAction="#cerrar" accessibleText="Cerrar la ayuda"/>
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="18" VBox.vgrow="ALWAYS">

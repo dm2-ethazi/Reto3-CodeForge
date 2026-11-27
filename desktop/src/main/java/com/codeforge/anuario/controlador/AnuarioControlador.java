@@ -556,32 +556,8 @@ public final class AnuarioControlador implements AutoCloseable {
     /** Genera el informe PDF con los recuentos del servidor. */
     @FXML
     private void generarInforme() {
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Guardar el informe del anuario");
-        selector.setInitialFileName("informe-anuario.pdf");
-        selector.getExtensionFilters().add(new FileChooser.ExtensionFilter("Documento PDF", "*.pdf"));
-        File destino = selector.showSaveDialog(ventana());
-        if (destino == null) {
-            return;
-        }
-        Task<Void> tarea = new Task<>() {
-            @Override
-            protected Void call() throws Exception {
-                InformeAnuario datos = api.informe();
-                new InformeServicio().guardar(datos, api.origen(), destino.toPath());
-                return null;
-            }
-        };
-        tarea.setOnSucceeded(evento -> {
-            progreso.setVisible(false);
-            avisar("Informe guardado en " + destino.getName() + ".");
-        });
-        tarea.setOnFailed(evento -> {
-            progreso.setVisible(false);
-            mostrarFallo(tarea.getException());
-        });
-        progreso.setVisible(true);
-        lanzar(tarea, "informe");
+        InformeControlador dialogo = new InformeControlador(api, escrituras, filtro);
+        Dialogos.abrir("informe.fxml", dialogo, "Informes del anuario", 640, 660, ventana());
     }
 
     /** Abre la caché {@code .anu} con su estado y la copia local. */

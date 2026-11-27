@@ -1005,6 +1005,9 @@
     -fx-background-radius: 5;
     -fx-padding: 0;
     -fx-cursor: hand;
+    -fx-text-fill: #F2E8D5;
+    -fx-font-size: 1.15em;
+    -fx-alignment: center;
 }
 
 .dialogo__cerrar:hover {
@@ -1067,6 +1070,28 @@
     -fx-font-size: 0.92em;
     -fx-padding: 5 8 5 8;
     -fx-background-radius: 4;
+}
+
+.etiqueta .label {
+    -fx-text-fill: #2E5247;
+}
+
+.barra-progreso {
+    -fx-accent: #B8874A;
+    -fx-pref-height: 6;
+    -fx-max-height: 6;
+}
+
+.barra-progreso > .track {
+    -fx-background-color: rgba(59, 64, 70, 0.10);
+    -fx-background-radius: 3;
+}
+
+.barra-progreso > .bar {
+    -fx-background-color: #B8874A;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
 .etiquetas {

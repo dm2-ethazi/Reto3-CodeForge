@@ -22,7 +22,7 @@
       <Label styleClass="dialogo__titulo" text="Ajustes"/>
       <Label styleClass="dialogo__subtitulo" text="Servidor, sesión y caché local"/>
     </VBox>
-    <Button styleClass="dialogo__cerrar" onAction="#cerrar" accessibleText="Cerrar los ajustes"/>
+    <Button styleClass="dialogo__cerrar" text="×" onAction="#cerrar" accessibleText="Cerrar los ajustes"/>
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
