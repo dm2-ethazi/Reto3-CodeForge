@@ -1168,8 +1168,6 @@
 /* La tarjeta clara ocupa toda la ventana: sin portada ni marco exterior. */
 .acceso-ventana {
     -fx-background-color: #F2E8D5;
-    -fx-border-color: #16233A;
-    -fx-border-width: 2;
 }
 
 .raiz-acceso {
