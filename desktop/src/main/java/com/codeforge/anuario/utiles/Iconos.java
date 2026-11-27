@@ -1,6 +1,7 @@
 package com.codeforge.anuario.utiles;
 
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.SVGPath;
 
 import java.util.Map;
@@ -58,6 +59,9 @@ public final class Iconos {
         SVGPath camino = new SVGPath();
         camino.setContent(trazo);
         camino.getStyleClass().add("ico");
+        camino.setFill(Color.TRANSPARENT);
+        camino.setStroke(Color.web("#3B4046"));
+        camino.setStrokeWidth(1.75);
         camino.setMouseTransparent(true);
         return camino;
     }
@@ -76,6 +80,7 @@ public final class Iconos {
     public static StackPane icono(String nombre, double tamano, boolean claro) {
         SVGPath camino = glifo(nombre);
         camino.getStyleClass().add(claro ? "ico--claro" : "ico--oscuro");
+        camino.setStroke(Color.web(claro ? "#F2E8D5" : "#3B4046"));
         double escala = tamano / 24d;
         camino.setScaleX(escala);
         camino.setScaleY(escala);

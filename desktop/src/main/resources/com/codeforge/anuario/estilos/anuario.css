@@ -53,13 +53,13 @@
     -fx-spacing: 3;
 }
 
-.barra__titulo .label:first-child {
+.barra__eyebrow {
     -fx-font-family: "JetBrains Mono";
     -fx-font-size: 0.73em;
     -fx-text-fill: #D9B25F;
 }
 
-.barra__titulo .label:last-child {
+.barra__titulo-texto {
     -fx-font-family: "Source Serif 4";
     -fx-font-size: 1.54em;
     -fx-text-fill: #F2E8D5;
