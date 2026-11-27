@@ -15,8 +15,8 @@ import javafx.stage.Stage;
  * cliente HTTP y servicio de sesión— y entrega la ventana a {@link Navegacion},
  * que se encarga de cambiar de pantalla sin recrear la escena.</p>
  *
- * <p>La dirección de la API se toma de {@link AjustesCliente}; en desarrollo
- * apunta a {@code http://localhost:8000/api/v1}, que es donde escucha la API del
+ * <p>La dirección de la API se toma de {@link AjustesCliente}; por defecto apunta
+ * a {@code https://anuario-api.tailcfa8c2.ts.net/api/v1}, la API desplegada del
  * reto. Se puede cambiar con {@code -Danuario.api=http://host:puerto/api/v1}.</p>
  */
 public final class AnuarioApp extends Application {
