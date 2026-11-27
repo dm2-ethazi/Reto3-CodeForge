@@ -7,8 +7,10 @@ la caché `.anu` y edita el bloque editorial que vive en BaseX.
 ## Requisitos
 
 - JDK 21 (el wrapper de Maven ya está incluido).
-- La API del anuario en marcha. Por defecto se busca en
-  `http://localhost:8000/api/v1`.
+- Conexión con la API del anuario. Por defecto se usa la desplegada en
+  `https://anuario-api.tailcfa8c2.ts.net/api/v1` (documentación en `/docs`);
+  para trabajar contra una instancia local, cambia la dirección como se indica
+  más abajo.
 - Para el JAR de Linux, GTK 3 y fontconfig (`libgtk-3-0` en Debian/Ubuntu).
 
 ## Cómo se ejecuta
@@ -22,7 +24,7 @@ La dirección de la API se cambia con una propiedad de sistema o con una
 variable de entorno:
 
 ```bash
-./mvnw javafx:run -Danuario.api=http://192.168.1.20:8000/api/v1
+./mvnw javafx:run -Danuario.api=https://anuario-api.tailcfa8c2.ts.net/api/v1
 ANUARIO_API=http://127.0.0.1:8000/api/v1 ./mvnw javafx:run
 ```
 
@@ -79,7 +81,7 @@ Comprobaciones opcionales:
 # Capturas reales de las pantallas y diálogos en target/capturas
 ./mvnw test -Dtest=CapturaAnuarioTest -Danuario.captura=true
 
-# Ciclo completo contra la API viva de 127.0.0.1:8000
+# Ciclo completo contra la API viva en ANUARIO_API (por defecto, la desplegada)
 ./mvnw test -Dtest=ComprobacionHito4Test -Danuario.real=true
 ```
 

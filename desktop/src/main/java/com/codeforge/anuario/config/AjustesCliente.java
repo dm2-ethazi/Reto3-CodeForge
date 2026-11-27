@@ -25,8 +25,8 @@ public record AjustesCliente(URI base, Duration tiempoConexion, Duration tiempoP
     /** Variable de entorno equivalente a {@link #CLAVE_SISTEMA}. */
     public static final String CLAVE_ENTORNO = "ANUARIO_API";
 
-    /** API local del reto, levantada con Docker Compose. */
-    public static final String BASE_POR_DEFECTO = "http://localhost:8000/api/v1";
+    /** API desplegada del reto (la documentación vive en {@code /docs}). */
+    public static final String BASE_POR_DEFECTO = "https://anuario-api.tailcfa8c2.ts.net/api/v1";
 
     /**
      * Normaliza la dirección y comprueba los tiempos.
