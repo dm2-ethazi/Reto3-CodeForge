@@ -31,15 +31,29 @@ ANUARIO_API=http://127.0.0.1:8000/api/v1 ./mvnw javafx:run
 En Windows el wrapper es `mvnw.cmd`. La sesión vive solo en memoria y caduca a
 los 30 minutos que anuncia el servidor; al cerrar la ventana se descarta.
 
+## Interfaz
+
+La ventana sigue la maqueta de `desktop/maqueta/maqueta.html` (referencia local,
+fuera del control de versiones): 1280×800, barra superior de 66 px, tres
+columnas de 236 px de filtros, listado flexible y ficha de 392 px, y pie de
+34 px. La barra de título es la nativa del sistema, no la decorativa de la
+lámina.
+
+El acceso, los ajustes y la ayuda son diálogos; el alta y la edición comparten
+formulario a 720 px, con el slug derivado del nombre y los alias como etiquetas
+que se añaden con Intro. Los seis diálogos de trabajo usan la misma cabecera
+nocturna, el cuerpo claro y el pie con la nota y las acciones.
+
 ## Qué se puede hacer
 
-- **Acceso:** correo y contraseña, con ojo para revelar la clave.
+- **Acceso:** correo y contraseña, con ojo para revelar la clave, ajustes del
+  servidor y ayuda de teclado.
 - **Catálogo:** búsqueda por nombre, alias o descripción; filtro por casa y rol;
   orden y paginación; ficha con medios, ubicación y editorial.
 - **Escrituras:** alta, edición por diferencias, ubicación muggle, autorretrato,
   vídeo, borrado e importación acotada desde PotterDB.
-- **Informe PDF:** recuentos de `/informes/anuario` compuestos con la plantilla
-  JasperReports del proyecto y guardados donde elija el usuario.
+- **Informe:** recuentos y barras por casa de `/informes/anuario` en un diálogo,
+  con PDF compuesto por la plantilla JasperReports y CSV del listado filtrado.
 - **Caché `.anu`:** sobre MessagePack guardado byte a byte, con la huella
   SHA-256 comprobada contra el `ETag` y contra la que declara el propio sobre.
 - **Editorial XML:** párrafos y etiquetas del documento de BaseX, con
@@ -57,7 +71,7 @@ El apartado 9.4 del contrato se aplica en toda la interfaz:
 | --- | --- |
 | Rol y nombre accesible | `accessibleRole`, `accessibleText` y `accessibleHelp` en cada control; etiquetas asociadas con `labelFor`. |
 | Navegación por teclado | Tabulación lógica, botones por defecto y de cancelación, `Esc` cierra los diálogos. |
-| Atajos | `Ctrl+B` lleva el foco a la búsqueda, `Ctrl+N` abre el alta y `F5` recarga el listado. |
+| Atajos | `Ctrl+B` lleva el foco a la búsqueda, `Ctrl+N` abre el alta, `F5` recarga el listado y `F1` abre la ayuda. `Intro` edita la ficha seleccionada. |
 | Foco visible | Anillo de 2 px en Oro Snitch (`#D9B25F`) en botones, campos, tablas, listas y chips. |
 | Región en vivo | El pie del anuario y los avisos de los diálogos anuncian los cambios de estado. |
 | Contraste | La paleta del 9.1 está comprobada entre 4,5:1 y 12,6:1; nunca se usa el color como único mensaje. |
