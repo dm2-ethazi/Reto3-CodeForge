@@ -30,31 +30,30 @@
   </HBox>
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
+    <VBox spacing="4">
+      <Label styleClass="campo__etiqueta" text="Nombre *" labelFor="$nombre"/>
+      <TextField fx:id="nombre" styleClass="entrada" promptText="Nymphadora Tonks"
+                 accessibleText="Nombre" accessibleHelp="Obligatorio. Es el nombre que se verá en el anuario."/>
+    </VBox>
+
     <HBox spacing="16">
       <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="Nombre *" labelFor="$nombre"/>
-        <TextField fx:id="nombre" styleClass="entrada" promptText="Nymphadora Tonks"
-                   accessibleText="Nombre" accessibleHelp="Obligatorio. Es el nombre que se verá en el anuario."/>
-      </VBox>
-      <VBox spacing="4" prefWidth="230">
         <Label styleClass="campo__etiqueta" text="Casa" labelFor="$casa"/>
         <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity" accessibleText="Casa"
                   accessibleHelp="Casa de Hogwarts a la que pertenece la ficha."/>
       </VBox>
-    </HBox>
-
-    <HBox spacing="16">
       <VBox spacing="4" HBox.hgrow="ALWAYS">
         <Label styleClass="campo__etiqueta" text="Rol" labelFor="$rol"/>
         <TextField fx:id="rol" styleClass="entrada" promptText="Auror" accessibleText="Rol"/>
       </VBox>
-      <VBox fx:id="cajaSlug" spacing="4" prefWidth="230">
-        <Label styleClass="campo__etiqueta" text="Slug"/>
-        <TextField fx:id="slug" styleClass="entrada" editable="false" focusTraversable="false"
-                   accessibleText="Slug"
-                   accessibleHelp="Se genera a partir del nombre y no se edita."/>
-      </VBox>
     </HBox>
+
+    <VBox fx:id="cajaSlug" spacing="4">
+      <Label styleClass="campo__etiqueta" text="Slug"/>
+      <TextField fx:id="slug" styleClass="slug" editable="false" focusTraversable="false"
+                 accessibleText="Slug"
+                 accessibleHelp="Se genera a partir del nombre y no se edita."/>
+    </VBox>
 
     <VBox spacing="6">
       <Label styleClass="campo__etiqueta" text="Alias (máximo 10)"/>

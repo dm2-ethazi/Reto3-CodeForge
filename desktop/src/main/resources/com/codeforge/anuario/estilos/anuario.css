@@ -161,9 +161,9 @@
 }
 
 .lateral {
-    -fx-min-width: 236;
-    -fx-pref-width: 236;
-    -fx-max-width: 236;
+    -fx-min-width: 228;
+    -fx-pref-width: 228;
+    -fx-max-width: 228;
     -fx-padding: 20 16 20 16;
     -fx-spacing: 22;
     -fx-border-color: transparent rgba(59, 64, 70, 0.20) transparent transparent;
@@ -545,9 +545,9 @@
 /* --- Ficha lateral ------------------------------------------------------ */
 
 .ficha-panel {
-    -fx-min-width: 392;
-    -fx-pref-width: 392;
-    -fx-max-width: 392;
+    -fx-min-width: 372;
+    -fx-pref-width: 372;
+    -fx-max-width: 372;
     -fx-border-color: transparent transparent transparent rgba(59, 64, 70, 0.20);
     -fx-border-width: 0 0 0 1;
 }
@@ -870,6 +870,20 @@
     -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.9), 3, 0, 0, 0);
 }
 
+.text-area {
+    -fx-background-color: transparent;
+}
+
+.text-area .content,
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.text-area:focused .content {
+    -fx-background-color: transparent;
+}
+
 .entrada--mal {
     -fx-border-color: #7A2E33;
 }
@@ -1117,6 +1131,26 @@
     -fx-cursor: hand;
 }
 
+/* Slug derivado del nombre: solo lectura, con el trazo discontinuo de la maqueta. */
+.slug {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.92em;
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: rgba(59, 64, 70, 0.03);
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-style: dashed;
+    -fx-border-radius: 6;
+    -fx-text-fill: rgba(59, 64, 70, 0.78);
+}
+
+.slug:focused {
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-effect: null;
+}
+
 /* --- Medios y editorial ------------------------------------------------- */
 
 .media {
@@ -1165,9 +1199,59 @@
 
 /* --- Acceso ------------------------------------------------------------- */
 
-/* La tarjeta clara ocupa toda la ventana: sin portada ni marco exterior. */
+/* Una sola ventana partida: portada nocturna a la izquierda y formulario. */
 .acceso-ventana {
     -fx-background-color: #F2E8D5;
+}
+
+.acceso {
+    -fx-background-color: #F2E8D5;
+}
+
+.acceso__marca {
+    -fx-background-color: #16233A;
+    -fx-padding: 44 40 32 40;
+    -fx-border-color: transparent #B8874A transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.acceso__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2.6em;
+    -fx-text-fill: #F2E8D5;
+    -fx-line-spacing: -2;
+}
+
+.acceso__lema {
+    -fx-font-size: 1.04em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.acceso__colofon {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(242, 232, 213, 0.46);
+    -fx-line-spacing: 4;
+}
+
+.acceso__form {
+    -fx-padding: 48 60 48 60;
+    -fx-background-color: #F2E8D5;
+}
+
+.acceso__form .formulario__intro {
+    -fx-font-size: 1em;
+}
+
+.acceso__form .formulario__nota {
+    -fx-font-size: 0.88em;
+    -fx-padding: 14 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.acceso__form .entrada {
+    -fx-max-width: infinity;
 }
 
 .raiz-acceso {

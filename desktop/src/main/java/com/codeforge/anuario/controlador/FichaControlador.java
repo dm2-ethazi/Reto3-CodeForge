@@ -43,7 +43,6 @@ public final class FichaControlador implements AutoCloseable {
     @FXML private Label chipCasa;
     @FXML private Label rol;
     @FXML private Label alta;
-    @FXML private Label alias;
     @FXML private Label datosAlias;
     @FXML private Label varita;
     @FXML private Label ubicacion;
@@ -126,11 +125,6 @@ public final class FichaControlador implements AutoCloseable {
         avatarImagen.setAccessibleText("Retrato de " + personaje.nombre());
         rol.setText(Formato.oGuion(personaje.rol()));
         alta.setText("Alta el " + Formato.fecha(personaje.creadoEn()));
-        alias.setText(personaje.alias().isEmpty()
-                ? ""
-                : "También: " + String.join(" · ", personaje.alias()));
-        alias.setVisible(!personaje.alias().isEmpty());
-        alias.setManaged(!personaje.alias().isEmpty());
         datosAlias.setText(personaje.alias().isEmpty()
                 ? "—"
                 : String.join(" · ", personaje.alias()));

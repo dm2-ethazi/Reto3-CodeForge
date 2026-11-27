@@ -224,7 +224,7 @@ class CapturaAnuarioTest {
                 try {
                     Fuentes.cargar();
                     guardarFormulario(cargar("editor_ficha.fxml",
-                            new EditorFichaControlador(escrituras, personaje)), 740, 700,
+                            new EditorFichaControlador(escrituras, personaje)), 720, 700,
                             carpeta.resolve("editor-ficha.png"));
                     guardarFormulario(cargar("medios.fxml",
                             new MediosControlador(escrituras, new MediosServicio(api), personaje)), 650, 440,

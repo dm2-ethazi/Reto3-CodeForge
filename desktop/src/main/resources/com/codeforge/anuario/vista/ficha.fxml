@@ -47,7 +47,6 @@
             <Label text="·"/>
             <Label fx:id="alta"/>
           </FlowPane>
-          <Label fx:id="alias" styleClass="ficha__alias" wrapText="true"/>
         </VBox>
       </HBox>
 
@@ -57,19 +56,19 @@
           <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
 
-        <Label styleClass="dato__etiqueta" text="Alias" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <Label styleClass="dato__etiqueta" text="ALIAS" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <Label fx:id="datosAlias" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label styleClass="dato__etiqueta" text="Varita" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <Label styleClass="dato__etiqueta" text="VARITA" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <Label fx:id="varita" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-        <Label styleClass="dato__etiqueta" text="Lugar" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <Label styleClass="dato__etiqueta" text="LUGAR" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
         <Label fx:id="ubicacion" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-        <Label styleClass="dato__etiqueta" text="Slug" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <Label styleClass="dato__etiqueta" text="SLUG" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
         <Label fx:id="slug" styleClass="dato__valor dato__valor--mono" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="3"/>
       </GridPane>
