@@ -79,16 +79,12 @@
     -fx-prompt-text-fill: rgba(242, 232, 213, 0.48);
     -fx-min-height: 38;
     -fx-pref-height: 38;
-    -fx-padding: 0 12 0 36;
+    -fx-padding: 0 12 0 44;
 }
 
 .buscador .entrada:focused {
     -fx-border-color: #D9B25F;
     -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.35), 4, 0, 0, 0);
-}
-
-.buscador__lupa {
-    -fx-translate-x: 11;
 }
 
 .barra__acciones {
