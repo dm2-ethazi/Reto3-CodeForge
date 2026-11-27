@@ -17,8 +17,15 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Formulario de alta y edición de una ficha.
@@ -58,16 +65,17 @@ public final class EditorFichaControlador {
     @FXML private TextField rol;
     @FXML private ComboBox<Casa> casa;
     @FXML private TextField alias;
+    @FXML private FlowPane etiquetasAlias;
     @FXML private TextArea descripcion;
     @FXML private TextField madera;
     @FXML private TextField nucleo;
     @FXML private TextField varitaLongitud;
-    @FXML private TextField lugarNombre;
-    @FXML private TextField lugarLatitud;
-    @FXML private TextField lugarLongitud;
     @FXML private Label error;
     @FXML private ProgressIndicator progreso;
     @FXML private Button guardar;
+
+    /** Alias ya añadidos como etiquetas. */
+    private final List<String> aliasActuales = new ArrayList<>();
 
     /**
      * Crea el formulario.
@@ -100,20 +108,18 @@ public final class EditorFichaControlador {
         casa.setValue(inicial.casa());
         nombre.setText(inicial.nombre());
         slug.setText(inicial.slug());
-        cajaSlug.setVisible(original == null);
-        cajaSlug.setManaged(original == null);
         rol.setText(inicial.rol());
-        alias.setText(FichaServicio.aliasComoTexto(inicial.alias()));
+        aliasActuales.addAll(inicial.alias());
+        pintarAlias();
+        alias.setOnAction(evento -> agregarAlias());
+        if (original == null) {
+            nombre.textProperty().addListener((observable, viejo, nuevo) -> slug.setText(slugDe(nuevo)));
+            slug.setText(slugDe(inicial.nombre()));
+        }
         descripcion.setText(inicial.descripcion());
         madera.setText(inicial.madera());
         nucleo.setText(inicial.nucleo());
         varitaLongitud.setText(numero(inicial.longitudCm()));
-        UbicacionMuggle lugar = inicial.ubicacion();
-        if (lugar != null) {
-            lugarNombre.setText(lugar.nombreLugar());
-            lugarLatitud.setText(numero(lugar.latitud()));
-            lugarLongitud.setText(numero(lugar.longitud()));
-        }
         Platform.runLater(nombre::requestFocus);
     }
 
@@ -188,51 +194,17 @@ public final class EditorFichaControlador {
             throw new IllegalArgumentException("La varita mide entre 1 y 50 cm.");
         }
         marcar(varitaLongitud, false);
-        UbicacionMuggle lugar = leerUbicacion();
         return new DatosFicha(
                 nombreLimpio,
                 original == null ? slug.getText() : inicial.slug(),
                 casa.getValue(),
                 rol.getText(),
-                FichaServicio.aliasDesde(alias.getText()),
+                List.copyOf(aliasActuales),
                 descripcion.getText(),
                 madera.getText(),
                 nucleo.getText(),
                 longitud,
-                lugar);
-    }
-
-    /**
-     * Lee la ubicación, que es opcional pero no a medias.
-     *
-     * @return ubicación o {@code null} si no se rellenó
-     * @throws IllegalArgumentException si falta un dato o se sale del rango
-     */
-    private UbicacionMuggle leerUbicacion() {
-        String lugar = lugarNombre.getText() == null ? "" : lugarNombre.getText().trim();
-        Double latitud = Avisos.decimal(lugarLatitud.getText(), "Latitud");
-        Double longitud = Avisos.decimal(lugarLongitud.getText(), "Longitud");
-        if (lugar.isEmpty() && latitud == null && longitud == null) {
-            return null;
-        }
-        if (lugar.isEmpty() || latitud == null || longitud == null) {
-            marcar(lugarNombre, lugar.isEmpty());
-            marcar(lugarLatitud, latitud == null);
-            marcar(lugarLongitud, longitud == null);
-            throw new IllegalArgumentException("Para la ubicación hacen falta el lugar, la latitud y la longitud.");
-        }
-        if (latitud < -90 || latitud > 90) {
-            marcar(lugarLatitud, true);
-            throw new IllegalArgumentException("La latitud va de -90 a 90.");
-        }
-        if (longitud < -180 || longitud > 180) {
-            marcar(lugarLongitud, true);
-            throw new IllegalArgumentException("La longitud va de -180 a 180.");
-        }
-        marcar(lugarNombre, false);
-        marcar(lugarLatitud, false);
-        marcar(lugarLongitud, false);
-        return new UbicacionMuggle(latitud, longitud, lugar);
+                inicial.ubicacion());
     }
 
     // --- Pintura auxiliar ----------------------------------------------------
@@ -248,6 +220,61 @@ public final class EditorFichaControlador {
             return "";
         }
         return valor == Math.rint(valor) ? String.valueOf(valor.intValue()) : valor.toString().replace('.', ',');
+    }
+
+    /** Añade el alias escrito como una etiqueta. */
+    private void agregarAlias() {
+        String texto = alias.getText() == null ? "" : alias.getText().trim();
+        if (texto.isEmpty()) {
+            return;
+        }
+        if (aliasActuales.size() >= 10) {
+            mostrarError("Se admiten como máximo 10 alias.");
+            return;
+        }
+        if (!aliasActuales.contains(texto)) {
+            aliasActuales.add(texto);
+        }
+        alias.clear();
+        limpiarError();
+        pintarAlias();
+        alias.requestFocus();
+    }
+
+    /** Pinta los alias como etiquetas con su aspa. */
+    private void pintarAlias() {
+        etiquetasAlias.getChildren().clear();
+        for (String valor : aliasActuales) {
+            Label texto = new Label(valor);
+            Button quitar = new Button("×");
+            quitar.getStyleClass().add("etiqueta__quitar");
+            quitar.setAccessibleText("Quitar el alias " + valor);
+            quitar.setOnAction(evento -> {
+                aliasActuales.remove(valor);
+                pintarAlias();
+            });
+            HBox chip = new HBox(4, texto, quitar);
+            chip.getStyleClass().add("etiqueta");
+            chip.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            etiquetasAlias.getChildren().add(chip);
+        }
+    }
+
+    /**
+     * Deriva el slug del nombre.
+     *
+     * @param texto nombre escrito
+     * @return slug en minúsculas con guiones
+     */
+    private static String slugDe(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String plano = Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return plano.toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
     }
 
     /**

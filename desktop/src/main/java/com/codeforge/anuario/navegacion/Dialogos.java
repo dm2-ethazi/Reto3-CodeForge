@@ -2,8 +2,15 @@ package com.codeforge.anuario.navegacion;
 
 import com.codeforge.anuario.utiles.Tipografia;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -51,11 +58,13 @@ public final class Dialogos {
         FXMLLoader cargador = new FXMLLoader(vista);
         cargador.setControllerFactory(tipo -> controlador);
         try {
-            Parent raiz = cargador.load();
-            Tipografia.aplicar(raiz);
-            Scene escena = new Scene(raiz, ancho, alto);
-            escena.getStylesheets().add(estilos.toExternalForm());
             Stage ventana = new Stage();
+            Parent contenido = cargador.load();
+            Parent raiz = conCabecera(contenido, titulo, ventana);
+            Tipografia.aplicar(raiz);
+            double extra = raiz == contenido ? 0 : 112;
+            Scene escena = new Scene(raiz, ancho, alto + extra);
+            escena.getStylesheets().add(estilos.toExternalForm());
             ventana.initModality(Modality.WINDOW_MODAL);
             if (duenio != null) {
                 ventana.initOwner(duenio);
@@ -67,5 +76,82 @@ public final class Dialogos {
         } catch (IOException fallo) {
             throw new IllegalStateException("No se pudo cargar el diálogo " + archivo, fallo);
         }
+    }
+
+    /**
+     * Añade la cabecera nocturna a los diálogos que aún no la traen.
+     *
+     * <p>Los formularios antiguos empiezan con un bloque de título claro. En
+     * lugar de repetir la cabecera en cada FXML, se oculta ese bloque y se
+     * envuelve el contenido en la carcasa de la maqueta: cabecera con título y
+     * cierre, y cuerpo con margen.</p>
+     *
+     * @param contenido formulario cargado
+     * @param titulo    título de la ventana
+     * @param ventana   ventana que se cerrará con el botón
+     * @return raíz con cabecera, o el mismo contenido si ya la tenía
+     */
+    private static Parent conCabecera(Parent contenido, String titulo, Stage ventana) {
+        if (contieneClase(contenido, "dialogo__cabecera")) {
+            return contenido;
+        }
+        if (contenido instanceof VBox caja && !caja.getChildren().isEmpty()) {
+            var primero = caja.getChildren().get(0);
+            if (contieneClase(primero, "dialogo__titulo")) {
+                primero.setVisible(false);
+                primero.setManaged(false);
+            }
+        }
+
+        Label eyebrow = new Label("ANUARIO · CODEFORGE");
+        eyebrow.getStyleClass().add("dialogo__eyebrow");
+        Label nombre = new Label(titulo);
+        nombre.getStyleClass().add("dialogo__titulo");
+        nombre.setWrapText(true);
+        VBox textos = new VBox(3, eyebrow, nombre);
+        HBox.setHgrow(textos, Priority.ALWAYS);
+
+        Button cerrar = new Button("×");
+        cerrar.getStyleClass().add("dialogo__cerrar");
+        cerrar.setAccessibleText("Cerrar");
+        cerrar.setOnAction(evento -> ventana.close());
+
+        HBox cabecera = new HBox(12, textos, cerrar);
+        cabecera.getStyleClass().add("dialogo__cabecera");
+        cabecera.setAlignment(Pos.TOP_LEFT);
+
+        VBox cuerpo = new VBox(contenido);
+        cuerpo.getStyleClass().add("dialogo__cuerpo");
+        VBox.setVgrow(contenido, Priority.ALWAYS);
+        if (contenido instanceof Region region) {
+            region.setMaxWidth(Double.MAX_VALUE);
+            region.setMaxHeight(Double.MAX_VALUE);
+        }
+
+        VBox raiz = new VBox(cabecera, cuerpo);
+        raiz.getStyleClass().add("dialogo");
+        VBox.setVgrow(cuerpo, Priority.ALWAYS);
+        return raiz;
+    }
+
+    /**
+     * Busca una clase de estilo en un árbol de nodos.
+     *
+     * @param nodo  raíz donde buscar
+     * @param clase clase de estilo buscada
+     * @return {@code true} si algún nodo la declara
+     */
+    private static boolean contieneClase(javafx.scene.Node nodo, String clase) {
+        if (nodo.getStyleClass().contains(clase)) {
+            return true;
+        }
+        if (nodo instanceof Parent padre) {
+            for (javafx.scene.Node hijo : padre.getChildrenUnmodifiable()) {
+                if (contieneClase(hijo, clase)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
