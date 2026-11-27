@@ -35,11 +35,12 @@ los 30 minutos que anuncia el servidor; al cerrar la ventana se descarta.
 
 La ventana sigue la maqueta de `desktop/maqueta/maqueta.html` (referencia local,
 fuera del control de versiones): 1280×800, barra superior de 66 px, tres
-columnas de 236 px de filtros, listado flexible y ficha de 392 px, y pie de
-34 px. La barra de título es la nativa del sistema, no la decorativa de la
-lámina.
+columnas de 228 px de filtros, listado flexible y ficha de 372 px, filas de
+50 px y pie de 34 px. La barra de título es la nativa del sistema, no la
+decorativa de la lámina.
 
-El acceso, los ajustes y la ayuda son diálogos; el alta y la edición comparten
+El acceso es una sola ventana de 900×560: portada nocturna de 360 px y
+formulario sobre pergamino. Los ajustes y la ayuda son diálogos; el alta y la edición comparten
 formulario a 720 px, con el slug derivado del nombre y los alias como etiquetas
 que se añaden con Intro. Los seis diálogos de trabajo usan la misma cabecera
 nocturna, el cuerpo claro y el pie con la nota y las acciones.

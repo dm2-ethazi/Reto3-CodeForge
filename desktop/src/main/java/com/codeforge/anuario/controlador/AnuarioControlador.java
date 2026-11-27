@@ -227,6 +227,7 @@ public final class AnuarioControlador implements AutoCloseable {
 
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        tabla.setFixedCellSize(50);
         tabla.setPlaceholder(new Label("No hay fichas con estos filtros."));
         estado.setAccessibleRole(AccessibleRole.TEXT);
         prepararTeclado();
@@ -395,7 +396,7 @@ public final class AnuarioControlador implements AutoCloseable {
             return;
         }
         EditorFichaControlador editor = new EditorFichaControlador(escrituras, null);
-        Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 740, 700, ventana());
+        Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 720, 700, ventana());
         if (editor.resultado() != null) {
             Personaje creada = editor.resultado();
             avisar("Ficha creada: " + creada.nombre() + ".");
@@ -412,7 +413,7 @@ public final class AnuarioControlador implements AutoCloseable {
         }
         cargarParaEditar(personaje -> {
             EditorFichaControlador editor = new EditorFichaControlador(escrituras, personaje);
-            Dialogos.abrir("editor_ficha.fxml", editor, "Editar ficha", 740, 700, ventana());
+            Dialogos.abrir("editor_ficha.fxml", editor, "Editar ficha", 720, 700, ventana());
             Personaje guardada = editor.resultado();
             if (guardada != null) {
                 ficha.mostrar(guardada);

@@ -135,11 +135,11 @@
                      accessibleText="Listado de fichas del anuario"
                      accessibleHelp="Usa las flechas para recorrer las fichas e Intro para editar la elegida.">
             <columns>
-              <TableColumn fx:id="colPersonaje" text="Nombre" prefWidth="215"/>
-              <TableColumn fx:id="colCasa" text="Casa" prefWidth="105"/>
-              <TableColumn fx:id="colRol" text="Rol" prefWidth="125"/>
-              <TableColumn fx:id="colLugar" text="Lugar muggle" prefWidth="115"/>
-              <TableColumn fx:id="colMedios" text="Medios" prefWidth="62"/>
+              <TableColumn fx:id="colPersonaje" text="NOMBRE" prefWidth="227"/>
+              <TableColumn fx:id="colCasa" text="CASA" prefWidth="107"/>
+              <TableColumn fx:id="colRol" text="ROL" prefWidth="88"/>
+              <TableColumn fx:id="colLugar" text="LUGAR MUGGLE" prefWidth="126"/>
+              <TableColumn fx:id="colMedios" text="MEDIOS" prefWidth="82"/>
             </columns>
           </TableView>
         </VBox>
@@ -165,20 +165,44 @@
         </StackPane>
         <VBox styleClass="ficha__acciones">
           <HBox styleClass="ficha__fila" spacing="8">
-            <Button fx:id="botonFoto" styleClass="boton-secundario" text="Subir foto"
-                    onAction="#subirFoto" accessibleText="Subir el autorretrato"/>
-            <Button fx:id="botonVideo" styleClass="boton-secundario" text="Vídeo"
-                    onAction="#abrirVideo" accessibleText="Subir o ver el vídeo"/>
+            <Button fx:id="botonFoto" styleClass="boton-secundario" text="Subir foto" graphicTextGap="8"
+                    onAction="#subirFoto" accessibleText="Subir el autorretrato">
+              <graphic>
+                <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
+                         fill="TRANSPARENT" stroke="#16233A" strokeWidth="1.75"
+                         content="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8.5 7.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2 M21 15l-4.5-4.5L8 19"/>
+              </graphic>
+            </Button>
+            <Button fx:id="botonVideo" styleClass="boton-secundario" text="Vídeo" graphicTextGap="8"
+                    onAction="#abrirVideo" accessibleText="Subir o ver el vídeo">
+              <graphic>
+                <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
+                         fill="TRANSPARENT" stroke="#16233A" strokeWidth="1.75"
+                         content="M8 5v14l11-7Z"/>
+              </graphic>
+            </Button>
           </HBox>
           <HBox styleClass="ficha__fila" spacing="8">
-            <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="Ubicación"
-                    onAction="#editarUbicacion" accessibleText="Editar la ubicación muggle"/>
+            <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="Ubicación" graphicTextGap="8"
+                    onAction="#editarUbicacion" accessibleText="Editar la ubicación muggle">
+              <graphic>
+                <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
+                         fill="TRANSPARENT" stroke="#16233A" strokeWidth="1.75"
+                         content="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z M14.6 10a2.6 2.6 0 1 0-5.2 0 2.6 2.6 0 0 0 5.2 0"/>
+              </graphic>
+            </Button>
             <Button fx:id="botonEditar" styleClass="boton-primario" text="Editar ficha"
                     onAction="#editarFicha" accessibleText="Editar la ficha seleccionada"/>
           </HBox>
           <HBox styleClass="ficha__fila" spacing="8" alignment="CENTER_LEFT">
-            <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Eliminar"
-                    onAction="#borrarFicha" accessibleText="Borrar la ficha seleccionada"/>
+            <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Eliminar" graphicTextGap="8"
+                    onAction="#borrarFicha" accessibleText="Borrar la ficha seleccionada">
+              <graphic>
+                <SVGPath styleClass="ico ico--claro" scaleX="0.67" scaleY="0.67"
+                         fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
+                         content="M4 7h16M9 7V4.8h6V7M6.5 7l1 12.2h9l1-12.2"/>
+              </graphic>
+            </Button>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="botonCerrarFicha" styleClass="boton-texto" text="Cerrar"
                     onAction="#cerrarFicha" accessibleText="Cerrar la ficha y limpiar la selección"/>

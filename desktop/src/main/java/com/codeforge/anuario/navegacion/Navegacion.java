@@ -38,9 +38,9 @@ public final class Navegacion {
     /** Hoja de estilo del contrato de diseño. */
     private static final String ESTILOS = "/com/codeforge/anuario/estilos/anuario.css";
 
-    /** Tamaño del acceso: la tarjeta clara es toda la ventana. */
-    private static final double ANCHO_ACCESO = 560;
-    private static final double ALTO_ACCESO = 640;
+    /** Tamaño del acceso: portada y formulario en una sola ventana. */
+    private static final double ANCHO_ACCESO = 900;
+    private static final double ALTO_ACCESO = 560;
 
     /** Tamaño del anuario: listado y ficha a la vez. */
     private static final double ANCHO_ANUARIO = 1280;

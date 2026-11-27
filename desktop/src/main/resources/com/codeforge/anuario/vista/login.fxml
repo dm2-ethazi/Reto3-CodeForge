@@ -13,108 +13,125 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <!--
-  Acceso al anuario.
+  Acceso al anuario, lámina 01 de la maqueta.
 
-  La tarjeta clara es toda la ventana: sin portada ni marco exterior. Conserva
-  el formulario, el pie con el servidor y la ayuda, y el ojo que alterna los dos
-  campos enlazados de la contraseña.
+  Una sola ventana de 900 × 560: portada nocturna de 360 a la izquierda y
+  formulario sobre pergamino a la derecha, con el pie de 34. El ojo alterna los
+  dos campos enlazados de la contraseña.
 -->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.codeforge.anuario.controlador.LoginControlador"
-      styleClass="acceso-ventana" prefWidth="560" prefHeight="640">
+      styleClass="acceso-ventana" prefWidth="900" prefHeight="560">
 
-  <VBox styleClass="formulario" VBox.vgrow="ALWAYS" spacing="0" alignment="CENTER_LEFT">
-    <Label styleClass="formulario__eyebrow" text="ACCESO RESTRINGIDO"/>
-    <Label styleClass="formulario__titulo" text="Entra al anuario">
-      <VBox.margin>
-        <Insets top="10"/>
-      </VBox.margin>
-    </Label>
-    <Label styleClass="formulario__intro" wrapText="true" maxWidth="440"
-           text="Usa la cuenta que te entregó el equipo: los permisos de lectura y edición vienen dados por el rol.">
-      <VBox.margin>
-        <Insets top="8" bottom="24"/>
-      </VBox.margin>
-    </Label>
+  <HBox styleClass="acceso" VBox.vgrow="ALWAYS">
 
-    <VBox spacing="16">
-      <VBox spacing="6">
-        <Label styleClass="campo__etiqueta" text="_Correo" labelFor="$correo" mnemonicParsing="true"/>
-        <TextField fx:id="correo" styleClass="entrada" promptText="nombre@anuario.local"
-                   accessibleText="Correo"
-                   accessibleHelp="La cuenta que te entregó el equipo del anuario."/>
-      </VBox>
-
-      <VBox spacing="6">
-        <Label styleClass="campo__etiqueta" text="_Contraseña" labelFor="$clave" mnemonicParsing="true"/>
-        <StackPane styleClass="con-ojo" minHeight="42" maxHeight="42">
-          <PasswordField fx:id="clave" styleClass="entrada" promptText="Tu contraseña"
-                         accessibleText="Contraseña"
-                         accessibleHelp="La contraseña no se guarda: la sesión vive solo en memoria."/>
-          <TextField fx:id="claveVisible" styleClass="entrada" promptText="Tu contraseña"
-                     visible="false" managed="false" accessibleText="Contraseña visible"
-                     accessibleHelp="Contraseña visible; el botón del ojo vuelve a ocultarla."/>
-          <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
-                  accessibleText="Mostrar la contraseña"
-                  accessibleHelp="Alterna entre ocultar y mostrar la contraseña."
-                  focusTraversable="true"
-                  StackPane.alignment="CENTER_RIGHT">
-            <StackPane.margin>
-              <Insets right="4"/>
-            </StackPane.margin>
-            <graphic>
-              <StackPane minWidth="20" minHeight="20" maxWidth="20" maxHeight="20">
-                <SVGPath fx:id="glifoOjo" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
-                         fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
-                         content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
-                <SVGPath fx:id="glifoOjoTachado" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
-                         fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
-                         visible="false" managed="false"
-                         content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0 M3 3l18 18"/>
-              </StackPane>
-            </graphic>
-          </Button>
-        </StackPane>
-      </VBox>
+    <VBox styleClass="acceso__marca" minWidth="360" prefWidth="360" maxWidth="360">
+      <Label styleClass="acceso__titulo" text="Anuario de&#10;Hogwarts">
+        <VBox.margin>
+          <Insets top="92"/>
+        </VBox.margin>
+      </Label>
+      <Region styleClass="filete-oro" minWidth="64" prefWidth="64" maxWidth="64">
+        <VBox.margin>
+          <Insets top="22" bottom="18"/>
+        </VBox.margin>
+      </Region>
+      <Label styleClass="acceso__lema" wrapText="true" maxWidth="260"
+             text="Cada ficha, un retrato. Cada casa, una historia."/>
+      <Region VBox.vgrow="ALWAYS"/>
+      <Label styleClass="acceso__colofon" wrapText="true"
+             text="CodeForge · Reto 3&#10;Cliente 1.0 · API 1.0.0&#10;Windows y Linux · un solo JAR"/>
     </VBox>
 
-    <HBox fx:id="cajaAviso" styleClass="aviso" spacing="9" visible="false" managed="false">
-      <VBox.margin>
-        <Insets top="16"/>
-      </VBox.margin>
-      <Label styleClass="aviso__marca" text="!"/>
-      <VBox spacing="4">
-        <Label fx:id="aviso" styleClass="aviso__titulo" wrapText="true" maxWidth="392"/>
-        <Label fx:id="avisoMeta" styleClass="aviso__meta" wrapText="true" maxWidth="392"/>
+    <VBox styleClass="acceso__form" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+      <VBox maxWidth="420" prefWidth="420" alignment="CENTER_LEFT">
+        <Label styleClass="formulario__titulo" text="Entra al anuario"/>
+        <Label styleClass="formulario__intro" wrapText="true"
+               text="Usa la cuenta que te entregó el equipo: los permisos de lectura y edición vienen dados por el rol.">
+          <VBox.margin>
+            <Insets top="6" bottom="26"/>
+          </VBox.margin>
+        </Label>
+
+        <VBox spacing="16">
+          <VBox spacing="6">
+            <Label styleClass="campo__etiqueta" text="_Correo" labelFor="$correo" mnemonicParsing="true"/>
+            <TextField fx:id="correo" styleClass="entrada" promptText="nombre@anuario.local"
+                       accessibleText="Correo"
+                       accessibleHelp="La cuenta que te entregó el equipo del anuario."/>
+          </VBox>
+
+          <VBox spacing="6">
+            <Label styleClass="campo__etiqueta" text="_Contraseña" labelFor="$clave" mnemonicParsing="true"/>
+            <StackPane styleClass="con-ojo" minHeight="42" maxHeight="42">
+              <PasswordField fx:id="clave" styleClass="entrada" promptText="Tu contraseña"
+                             accessibleText="Contraseña"
+                             accessibleHelp="La contraseña no se guarda: la sesión vive solo en memoria."/>
+              <TextField fx:id="claveVisible" styleClass="entrada" promptText="Tu contraseña"
+                         visible="false" managed="false" accessibleText="Contraseña visible"
+                         accessibleHelp="Contraseña visible; el botón del ojo vuelve a ocultarla."/>
+              <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
+                      accessibleText="Mostrar la contraseña"
+                      accessibleHelp="Alterna entre ocultar y mostrar la contraseña."
+                      focusTraversable="true"
+                      StackPane.alignment="CENTER_RIGHT">
+                <StackPane.margin>
+                  <Insets right="4"/>
+                </StackPane.margin>
+                <graphic>
+                  <StackPane minWidth="20" minHeight="20" maxWidth="20" maxHeight="20">
+                    <SVGPath fx:id="glifoOjo" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                             fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
+                             content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
+                    <SVGPath fx:id="glifoOjoTachado" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                             fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
+                             visible="false" managed="false"
+                             content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0 M3 3l18 18"/>
+                  </StackPane>
+                </graphic>
+              </Button>
+            </StackPane>
+          </VBox>
+        </VBox>
+
+        <HBox fx:id="cajaAviso" styleClass="aviso" spacing="9" visible="false" managed="false">
+          <VBox.margin>
+            <Insets top="16"/>
+          </VBox.margin>
+          <Label styleClass="aviso__marca" text="!"/>
+          <VBox spacing="4">
+            <Label fx:id="aviso" styleClass="aviso__titulo" wrapText="true" maxWidth="392"/>
+            <Label fx:id="avisoMeta" styleClass="aviso__meta" wrapText="true" maxWidth="392"/>
+          </VBox>
+        </HBox>
+
+        <HBox spacing="16" alignment="CENTER_LEFT">
+          <VBox.margin>
+            <Insets top="22"/>
+          </VBox.margin>
+          <Button fx:id="botonEntrar" styleClass="boton-primario" text="_Entrar" mnemonicParsing="true"
+                  onAction="#entrar" HBox.hgrow="ALWAYS" maxWidth="Infinity" minHeight="44"
+                  defaultButton="true" accessibleText="Entrar en el anuario"
+                  accessibleHelp="Alt+E también entra; Intro lo hace desde cualquier campo.">
+            <graphic>
+              <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                                 visible="false"/>
+            </graphic>
+          </Button>
+          <Button styleClass="boton-texto" text="Ajustes del servidor" onAction="#abrirAjustes"
+                  accessibleText="Ajustes del servidor"
+                  accessibleHelp="Cambia la dirección de la API; se aplica al reiniciar."/>
+        </HBox>
+
+        <Label styleClass="formulario__nota" wrapText="true" maxWidth="420"
+               text="La contraseña no se guarda en el equipo. El token de sesión vive en memoria y caduca a los 30 minutos.">
+          <VBox.margin>
+            <Insets top="20"/>
+          </VBox.margin>
+        </Label>
       </VBox>
-    </HBox>
-
-    <HBox spacing="16" alignment="CENTER_LEFT">
-      <VBox.margin>
-        <Insets top="20"/>
-      </VBox.margin>
-      <Button fx:id="botonEntrar" styleClass="boton-primario" text="_Entrar" mnemonicParsing="true"
-              onAction="#entrar" HBox.hgrow="ALWAYS" maxWidth="Infinity" minHeight="44"
-              defaultButton="true" accessibleText="Entrar en el anuario"
-              accessibleHelp="Alt+E también entra; Intro lo hace desde cualquier campo.">
-        <graphic>
-          <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
-                             visible="false"/>
-        </graphic>
-      </Button>
-      <Button styleClass="boton-texto" text="Ajustes del servidor" onAction="#abrirAjustes"
-              accessibleText="Ajustes del servidor"
-              accessibleHelp="Cambia la dirección de la API; se aplica al reiniciar."/>
-    </HBox>
-
-    <Label styleClass="formulario__nota" wrapText="true" maxWidth="440"
-           text="La contraseña no se guarda en el equipo. El token de sesión vive en memoria y caduca a los 30 minutos.">
-      <VBox.margin>
-        <Insets top="18"/>
-      </VBox.margin>
-    </Label>
-
-  </VBox>
+    </VBox>
+  </HBox>
 
   <HBox styleClass="acceso__pie" alignment="CENTER_LEFT" spacing="12">
     <Label styleClass="aviso__meta" text="●" textFill="#2E5247"/>
