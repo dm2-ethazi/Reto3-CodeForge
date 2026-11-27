@@ -14,8 +14,9 @@
 <!--
   Ficha del personaje.
 
-  Se incluye dentro del anuario. El estado vacío y el contenido se alternan
-  desde el controlador: aquí solo está la estructura de lo que se puede pintar.
+  Panel derecho de 392 px: retrato de 108, identidad, datos, descripción y
+  etiquetas editoriales. Las acciones viven fuera, en el panel fijo del anuario,
+  para que no se muevan al desplazar el contenido.
 -->
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.codeforge.anuario.controlador.FichaControlador"
@@ -26,65 +27,60 @@
            text="Selecciona una ficha del listado para ver su expediente."/>
 
     <VBox fx:id="contenido" spacing="18" visible="false" managed="false">
-      <HBox spacing="16" alignment="TOP_LEFT">
-        <StackPane fx:id="avatar" styleClass="ficha__avatar" minWidth="72" minHeight="72"
-                   maxWidth="72" maxHeight="72" accessibleText="Retrato del personaje">
-          <ImageView fx:id="avatarImagen" fitWidth="72" fitHeight="72" preserveRatio="true"
-                     visible="false" accessibleText="Retrato del personaje"/>
-          <Label fx:id="avatarIniciales" styleClass="ficha__iniciales"/>
+      <HBox styleClass="ficha__cabeza" spacing="16" alignment="TOP_LEFT">
+        <StackPane fx:id="avatar" styleClass="retrato" minWidth="108" minHeight="108"
+                   maxWidth="108" maxHeight="108" accessibleText="Retrato del personaje">
+          <StackPane>
+            <ImageView fx:id="avatarImagen" fitWidth="108" fitHeight="108" preserveRatio="true"
+                       visible="false" accessibleText="Retrato del personaje"/>
+            <Label fx:id="avatarIniciales" styleClass="retrato__iniciales"/>
+          </StackPane>
+          <Label styleClass="retrato__sello" text="RETRATO" StackPane.alignment="BOTTOM_CENTER"
+                 maxWidth="Infinity"/>
         </StackPane>
-        <VBox spacing="6" HBox.hgrow="ALWAYS">
+        <VBox styleClass="ficha__identidad" spacing="6" HBox.hgrow="ALWAYS">
           <Label fx:id="nombre" styleClass="ficha__nombre" wrapText="true"/>
-          <HBox spacing="8" alignment="CENTER_LEFT">
-            <Label fx:id="chipCasa" styleClass="chip"/>
-            <Label fx:id="rol" styleClass="ficha__rol"/>
-          </HBox>
+          <FlowPane styleClass="ficha__meta" hgap="6" vgap="2" alignment="CENTER_LEFT">
+            <Label fx:id="chipCasa" styleClass="chip-casa"/>
+            <Label text="·"/>
+            <Label fx:id="rol"/>
+            <Label text="·"/>
+            <Label fx:id="alta"/>
+          </FlowPane>
           <Label fx:id="alias" styleClass="ficha__alias" wrapText="true"/>
         </VBox>
       </HBox>
 
-      <Region styleClass="filete" minHeight="2" maxHeight="2" maxWidth="56" minWidth="56"/>
-
-      <Label fx:id="descripcion" styleClass="ficha__descripcion" wrapText="true"/>
-
-      <GridPane styleClass="datos" hgap="18" vgap="7">
+      <GridPane fx:id="datos" styleClass="ficha__datos" hgap="12" vgap="12">
         <columnConstraints>
-          <ColumnConstraints minWidth="98" prefWidth="98"/>
+          <ColumnConstraints minWidth="86" prefWidth="86"/>
           <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
 
-        <Label styleClass="dato__etiqueta" text="Varita" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <Label fx:id="varita" styleClass="dato__valor" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label styleClass="dato__etiqueta" text="Alias" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <Label fx:id="datosAlias" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label styleClass="dato__etiqueta" text="Ubicación" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <Label fx:id="ubicacion" styleClass="dato__valor" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label styleClass="dato__etiqueta" text="Varita" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <Label fx:id="varita" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-        <Label styleClass="dato__etiqueta" text="Coordenadas" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <Label fx:id="coordenadas" styleClass="dato__valor dato__valor--mono" wrapText="true"
+        <Label styleClass="dato__etiqueta" text="Lugar" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <Label fx:id="ubicacion" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-        <Label styleClass="dato__etiqueta" text="Alta" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <Label fx:id="alta" styleClass="dato__valor" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-
-        <Label styleClass="dato__etiqueta" text="Actualizado" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-        <Label fx:id="actualizado" styleClass="dato__valor" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-
-        <Label styleClass="dato__etiqueta" text="Slug" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
-        <Label fx:id="slug" styleClass="dato__valor dato__valor--mono" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+        <Label styleClass="dato__etiqueta" text="Slug" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <Label fx:id="slug" styleClass="dato__valor dato__valor--mono" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
       </GridPane>
 
-      <VBox spacing="10" styleClass="seccion">
-        <Label styleClass="seccion__titulo" text="MEDIOS" accessibleRole="TEXT"/>
-        <FlowPane fx:id="mediosPane" hgap="12" vgap="12" accessibleText="Medios del personaje"/>
-        <Label fx:id="mediosVacio" styleClass="ficha__vacio-corto"
-               text="Sin retrato, autorretrato ni vídeo en el catálogo."/>
-      </VBox>
+      <Label fx:id="descripcion" styleClass="ficha__desc" wrapText="true"/>
 
-      <VBox spacing="10" styleClass="seccion">
-        <Label styleClass="seccion__titulo" text="EDITORIAL" accessibleRole="TEXT"/>
-        <VBox fx:id="editorialContenido" spacing="12" accessibleText="Texto editorial del personaje"/>
+      <VBox spacing="8">
+        <Label styleClass="ficha__seccion" text="FICHA EDITORIAL · BASEX"/>
+        <FlowPane fx:id="etiquetas" hgap="6" vgap="6" accessibleText="Etiquetas editoriales"/>
         <Label fx:id="editorialVacio" styleClass="ficha__vacio-corto"
-               text="Todavía no hay texto editorial para esta ficha."/>
+               text="Citas y curiosidades viven solo en la base XML."/>
       </VBox>
     </VBox>
   </VBox>
