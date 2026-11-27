@@ -38,9 +38,9 @@ public final class Navegacion {
     /** Hoja de estilo del contrato de diseño. */
     private static final String ESTILOS = "/com/codeforge/anuario/estilos/anuario.css";
 
-    /** Tamaño del acceso: la tarjeta respira con 1120 px. */
-    private static final double ANCHO_ACCESO = 1120;
-    private static final double ALTO_ACCESO = 740;
+    /** Tamaño del acceso: la tarjeta clara es toda la ventana. */
+    private static final double ANCHO_ACCESO = 560;
+    private static final double ALTO_ACCESO = 640;
 
     /** Tamaño del anuario: listado y ficha a la vez. */
     private static final double ANCHO_ANUARIO = 1280;
@@ -84,8 +84,6 @@ public final class Navegacion {
     public void conectar(Stage escenario) {
         this.escenario = escenario;
         escenario.setTitle("Anuario Digital de Hogwarts");
-        escenario.setMinWidth(1040);
-        escenario.setMinHeight(700);
         escenario.setOnCloseRequest(evento -> sesion.salir());
     }
 
@@ -137,6 +135,8 @@ public final class Navegacion {
                 escena.setRoot(raiz);
             }
             vistaActual = controlador;
+            escenario.setMinWidth(Math.min(1040, ancho));
+            escenario.setMinHeight(Math.min(700, alto));
             if (!escenario.isMaximized()) {
                 escenario.setWidth(ancho);
                 escenario.setHeight(alto);

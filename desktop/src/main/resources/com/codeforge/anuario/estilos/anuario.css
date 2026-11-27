@@ -1165,6 +1165,11 @@
 
 /* --- Acceso ------------------------------------------------------------- */
 
+/* La tarjeta clara ocupa toda la ventana: sin portada ni marco exterior. */
+.acceso-ventana {
+    -fx-background-color: #F2E8D5;
+}
+
 .raiz-acceso {
     -fx-background-color: #16233A;
 }

@@ -61,7 +61,7 @@ class CapturaAccesoTest {
                         Objects.requireNonNull(getClass().getResource("/com/codeforge/anuario/vista/login.fxml")));
                 cargador.setControllerFactory(tipo -> controlador);
                 Parent raiz = cargador.load();
-                Scene escena = new Scene(raiz, 1120, 740);
+                Scene escena = new Scene(raiz, 560, 640);
                 escena.getStylesheets().add(Objects.requireNonNull(
                         getClass().getResource("/com/codeforge/anuario/estilos/anuario.css")).toExternalForm());
                 raiz.applyCss();
