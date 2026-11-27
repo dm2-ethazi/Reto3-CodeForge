@@ -200,7 +200,8 @@
   <bottom>
     <HBox styleClass="pie-ventana" alignment="CENTER_LEFT" spacing="12">
       <Label text="●" textFill="#2E5247"/>
-      <Label fx:id="estado" styleClass="pie__estado" accessibleText="Estado del anuario"/>
+      <Label fx:id="estado" styleClass="pie__estado" accessibleRole="TEXT"
+             accessibleText="Estado del anuario"/>
       <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="12" prefHeight="12"
                          visible="false" accessibleText="Trabajando"/>
       <Label fx:id="origen" styleClass="pie__origen" accessibleText="Dirección de la API"/>

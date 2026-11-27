@@ -256,6 +256,7 @@ public final class EditorFichaControlador {
             HBox chip = new HBox(4, texto, quitar);
             chip.getStyleClass().add("etiqueta");
             chip.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            chip.setAccessibleText("Alias " + valor);
             etiquetasAlias.getChildren().add(chip);
         }
     }
