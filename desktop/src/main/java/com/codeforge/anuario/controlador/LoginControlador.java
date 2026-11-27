@@ -3,6 +3,7 @@ package com.codeforge.anuario.controlador;
 import com.codeforge.anuario.modelo.ErrorApi;
 import com.codeforge.anuario.modelo.ExcepcionConexion;
 import com.codeforge.anuario.modelo.Sesion;
+import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
@@ -50,6 +51,7 @@ public final class LoginControlador {
     @FXML private Label avisoMeta;
     @FXML private Button botonEntrar;
     @FXML private ProgressIndicator progreso;
+    @FXML private Label servidor;
 
     /** Evita lanzar dos peticiones seguidas con la misma pulsación. */
     private boolean entrando;
@@ -78,7 +80,28 @@ public final class LoginControlador {
         clave.setOnAction(evento -> entrar());
         claveVisible.setOnAction(evento -> entrar());
         ocultarAviso();
+        servidor.setText(api.origen());
+        Platform.runLater(() -> {
+            if (correo.getScene() != null) {
+                correo.getScene().getAccelerators().put(
+                        new javafx.scene.input.KeyCodeCombination(javafx.scene.input.KeyCode.F1),
+                        this::abrirAyuda);
+            }
+        });
         Platform.runLater(correo::requestFocus);
+    }
+
+    /** Abre los ajustes del servidor. */
+    @FXML
+    private void abrirAjustes() {
+        AjustesControlador ajustes = new AjustesControlador(api, sesion);
+        Dialogos.abrir("ajustes.fxml", ajustes, "Ajustes", 560, 620, ventana());
+    }
+
+    /** Abre la ayuda de teclado y accesibilidad. */
+    @FXML
+    private void abrirAyuda() {
+        Dialogos.abrir("ayuda.fxml", new AyudaControlador(), "Ayuda", 560, 520, ventana());
     }
 
     /**
@@ -238,5 +261,14 @@ public final class LoginControlador {
         botonEntrar.setText(ocupado ? "Entrando…" : "Entrar");
         botonEntrar.setAccessibleText(ocupado ? "Entrando en el anuario" : "Entrar en el anuario");
         progreso.setVisible(ocupado);
+    }
+
+    /**
+     * Ventana del acceso, para abrir los modales.
+     *
+     * @return ventana principal, o {@code null} si aún no está montada
+     */
+    private javafx.stage.Window ventana() {
+        return correo.getScene() == null ? null : correo.getScene().getWindow();
     }
 }

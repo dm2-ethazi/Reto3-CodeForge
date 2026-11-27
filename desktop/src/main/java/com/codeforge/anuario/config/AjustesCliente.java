@@ -66,6 +66,18 @@ public record AjustesCliente(URI base, Duration tiempoConexion, Duration tiempoP
     }
 
     /**
+     * Construye los ajustes con una dirección concreta y los tiempos de red
+     * habituales.
+     *
+     * @param valor dirección base de la API
+     * @return ajustes listos para el cliente
+     * @throws IllegalArgumentException si la dirección no es válida
+     */
+    public static AjustesCliente conBase(String valor) {
+        return new AjustesCliente(URI.create(valor.trim()), Duration.ofSeconds(6), Duration.ofSeconds(20));
+    }
+
+    /**
      * Compone una ruta relativa sobre la base.
      *
      * @param ruta ruta sin barra inicial, por ejemplo {@code auth/token}

@@ -44,7 +44,7 @@ public final class Navegacion {
 
     /** Tamaño del anuario: listado y ficha a la vez. */
     private static final double ANCHO_ANUARIO = 1280;
-    private static final double ALTO_ANUARIO = 820;
+    private static final double ALTO_ANUARIO = 800;
 
     /** Cliente de la API, compartido por los controladores. */
     private final ApiCliente api;
