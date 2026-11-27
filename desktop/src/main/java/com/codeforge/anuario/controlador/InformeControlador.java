@@ -9,7 +9,6 @@ import com.codeforge.anuario.servicio.InformeServicio;
 import com.codeforge.anuario.utiles.Avisos;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.HBox;
@@ -46,7 +45,6 @@ public final class InformeControlador {
     @FXML private Label error;
     @FXML private VBox barras;
     @FXML private ProgressIndicator progreso;
-    @FXML private Button generar;
 
     /**
      * Crea el diálogo.

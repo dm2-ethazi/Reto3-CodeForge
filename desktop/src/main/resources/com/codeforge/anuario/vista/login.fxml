@@ -96,8 +96,10 @@
                 <graphic>
                   <StackPane minWidth="20" minHeight="20" maxWidth="20" maxHeight="20">
                     <SVGPath fx:id="glifoOjo" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                             fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
                              content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
                     <SVGPath fx:id="glifoOjoTachado" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                             fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
                              visible="false" managed="false"
                              content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0 M3 3l18 18"/>
                   </StackPane>
