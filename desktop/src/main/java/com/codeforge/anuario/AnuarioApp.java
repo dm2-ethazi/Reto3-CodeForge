@@ -1,6 +1,7 @@
 package com.codeforge.anuario;
 
 import com.codeforge.anuario.config.AjustesCliente;
+import com.codeforge.anuario.config.Preferencias;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
@@ -32,6 +33,10 @@ public final class AnuarioApp extends Application {
     public void init() {
         Fuentes.cargar();
         AjustesCliente ajustes = AjustesCliente.porDefecto();
+        if (System.getProperty(AjustesCliente.CLAVE_SISTEMA) == null
+                && System.getenv(AjustesCliente.CLAVE_ENTORNO) == null) {
+            ajustes = Preferencias.servidor().map(AjustesCliente::conBase).orElse(ajustes);
+        }
         ApiCliente api = new ApiCliente(ajustes);
         navegacion = new Navegacion(api, new SesionServicio(api));
     }

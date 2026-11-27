@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Ajustes del cliente: dirección del servidor, sesión y caché.
+
+  Solo se guarda la dirección; la contraseña y el token no tocan el disco.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.AjustesControlador"
+      styleClass="dialogo" prefWidth="560" prefHeight="620">
+
+  <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="dialogo__titulo" text="Ajustes"/>
+      <Label styleClass="dialogo__subtitulo" text="Servidor, sesión y caché local"/>
+    </VBox>
+    <Button styleClass="dialogo__cerrar" onAction="#cerrar" accessibleText="Cerrar los ajustes"/>
+  </HBox>
+
+  <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
+    <VBox spacing="6">
+      <Label styleClass="campo__etiqueta" text="Dirección del servidor" labelFor="$direccion"/>
+      <TextField fx:id="direccion" styleClass="entrada" promptText="https://host/api/v1"
+                 accessibleText="Dirección del servidor"
+                 accessibleHelp="Dirección base de la API, por ejemplo https://host/api/v1."/>
+      <Label styleClass="dialogo__nota" wrapText="true"
+             text="Se guarda en las preferencias del usuario, no en el repositorio. El cambio se aplica al reiniciar la aplicación."/>
+    </VBox>
+
+    <HBox spacing="12" alignment="CENTER_LEFT">
+      <Button fx:id="probar" styleClass="boton-secundario" text="Probar conexión" onAction="#probarConexion"
+              accessibleText="Probar la conexión con el servidor escrito"/>
+      <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14" visible="false"/>
+      <Label fx:id="resultado" styleClass="estado-linea" accessibleRole="TEXT"/>
+    </HBox>
+
+    <VBox spacing="0">
+      <HBox styleClass="dato-fila">
+        <Label styleClass="rotulo" text="Usuario"/>
+        <Label fx:id="usuario" styleClass="valor"/>
+      </HBox>
+      <HBox styleClass="dato-fila">
+        <Label styleClass="rotulo" text="Token"/>
+        <Label fx:id="token" styleClass="valor"/>
+      </HBox>
+      <HBox styleClass="dato-fila">
+        <Label styleClass="rotulo" text="Caché"/>
+        <Label fx:id="cache" styleClass="valor" wrapText="true"/>
+      </HBox>
+    </VBox>
+
+    <VBox spacing="10">
+      <Label styleClass="dialogo__seccion" text="CACHÉ SIN CONEXIÓN"/>
+      <Label styleClass="dialogo__nota" wrapText="true"
+             text="El sobre .anu guarda el catálogo completo y su huella SHA-256 para consultarlo sin red."/>
+      <Button styleClass="boton-secundario" text="Abrir la caché .anu" onAction="#abrirCache"
+              accessibleText="Abrir el sobre de caché"/>
+    </VBox>
+  </VBox>
+
+  <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
+    <Label styleClass="dialogo__nota" wrapText="true"
+           text="Los ajustes se guardan en este equipo; la contraseña, nunca."/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button styleClass="boton-secundario" text="Cerrar" onAction="#cerrar"/>
+    <Button styleClass="boton-primario" text="Guardar ajustes" onAction="#guardar"/>
+  </HBox>
+</VBox>
