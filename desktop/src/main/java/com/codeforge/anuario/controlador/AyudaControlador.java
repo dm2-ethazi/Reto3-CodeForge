@@ -1,7 +1,8 @@
 package com.codeforge.anuario.controlador;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
+import javafx.scene.Node;
 import javafx.stage.Stage;
 
 /**
@@ -12,13 +13,19 @@ import javafx.stage.Stage;
  */
 public final class AyudaControlador {
 
-    @FXML private Label titulo;
-
-    /** Cierra la ventana modal. */
+    /**
+     * Cierra la ventana modal.
+     *
+     * <p>La ventana se toma del propio botón que dispara la acción, no de un
+     * campo concreto del formulario: así la X y {@code Esc} siguen cerrando
+     * aunque la cabecera cambie de controles.</p>
+     *
+     * @param evento clic en la X o pulsación de {@code Esc}
+     */
     @FXML
-    private void cerrar() {
-        if (titulo != null && titulo.getScene() != null
-                && titulo.getScene().getWindow() instanceof Stage stage) {
+    private void cerrar(ActionEvent evento) {
+        if (evento.getSource() instanceof Node origen && origen.getScene() != null
+                && origen.getScene().getWindow() instanceof Stage stage) {
             stage.close();
         }
     }
