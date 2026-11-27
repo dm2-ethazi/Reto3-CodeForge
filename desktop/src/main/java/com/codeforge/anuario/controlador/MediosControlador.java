@@ -50,6 +50,9 @@ public final class MediosControlador {
     /** Ficha que se está tocando. */
     private Personaje personaje;
 
+    /** Sección que recibe el foco: {@code foto} o {@code video}. */
+    private final String foco;
+
     /** Indica si se subió algo, para recargar el listado al cerrar. */
     private boolean cambios;
 
@@ -72,9 +75,23 @@ public final class MediosControlador {
      * @param personaje ficha cuyos medios se cambian
      */
     public MediosControlador(FichaServicio servicio, MediosServicio medios, Personaje personaje) {
+        this(servicio, medios, personaje, "foto");
+    }
+
+    /**
+     * Crea el diálogo con una sección enfocada.
+     *
+     * @param servicio  escrituras de fichas
+     * @param medios    caché de imágenes
+     * @param personaje ficha cuyos medios se cambian
+     * @param foco      {@code foto} o {@code video}
+     */
+    public MediosControlador(FichaServicio servicio, MediosServicio medios, Personaje personaje,
+                             String foco) {
         this.servicio = servicio;
         this.medios = medios;
         this.personaje = personaje;
+        this.foco = foco;
     }
 
     /** Pinta la ficha y sus medios actuales. */
@@ -87,6 +104,11 @@ public final class MediosControlador {
         progreso.setManaged(false);
         aviso.setText("");
         pintar();
+        if ("video".equals(foco)) {
+            javafx.application.Platform.runLater(subirVideo::requestFocus);
+        } else {
+            javafx.application.Platform.runLater(subirAutorretrato::requestFocus);
+        }
     }
 
     /**

@@ -15,12 +15,14 @@ import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.CacheServicio;
+import com.codeforge.anuario.servicio.DetalleListadoServicio;
 import com.codeforge.anuario.servicio.EditorialServicio;
 import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.InformeServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
+import com.codeforge.anuario.utiles.Iconos;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -36,6 +38,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
@@ -53,8 +56,10 @@ import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
@@ -64,9 +69,13 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -92,6 +101,18 @@ public final class AnuarioControlador implements AutoCloseable {
 
     /** Escrituras: alta, parche, ubicación, medios, importación y CSV. */
     private final FichaServicio escrituras;
+
+    /** Completa las columnas que el resumen del listado no trae. */
+    private final DetalleListadoServicio detalles;
+
+    /** Detalles de la página visible, por identificador. */
+    private Map<UUID, Personaje> detallePagina = Map.of();
+
+    /** Marca de la última hidratación de la página. */
+    private int marcaDetalle;
+
+    /** Rol elegido en el lateral, o {@code null} para todos. */
+    private String rolElegido;
 
     /** Pistas de los botones cuando el rol no alcanza; se crean con la vista. */
     private Tooltip pistaEscribir;
@@ -141,14 +162,16 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private Label cuenta;
     @FXML private Label chipRol;
     @FXML private TextField busqueda;
-    @FXML private ComboBox<String> rol;
     @FXML private ComboBox<Orden> orden;
-    @FXML private HBox casas;
+    @FXML private VBox casas;
+    @FXML private VBox rolesFiltro;
     @FXML private TableView<PersonajeResumen> tabla;
     @FXML private TableColumn<PersonajeResumen, PersonajeResumen> colPersonaje;
     @FXML private TableColumn<PersonajeResumen, Casa> colCasa;
     @FXML private TableColumn<PersonajeResumen, String> colRol;
-    @FXML private TableColumn<PersonajeResumen, String> colActualizado;
+    @FXML private TableColumn<PersonajeResumen, PersonajeResumen> colLugar;
+    @FXML private TableColumn<PersonajeResumen, PersonajeResumen> colMedios;
+    @FXML private Label totalChip;
     @FXML private Label recuento;
     @FXML private Label pagina;
     @FXML private Button anterior;
@@ -156,11 +179,12 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private Label estado;
     @FXML private ProgressIndicator progreso;
     @FXML private Label origen;
-    @FXML private Label caducidad;
     @FXML private Button botonNueva;
     @FXML private Button botonEditar;
     @FXML private Button botonUbicacion;
-    @FXML private Button botonMedios;
+    @FXML private Button botonFoto;
+    @FXML private Button botonVideo;
+    @FXML private Button botonCerrarFicha;
     @FXML private Button botonBorrar;
     @FXML private Button botonEditorial;
     @FXML private Button botonInforme;
@@ -185,6 +209,7 @@ public final class AnuarioControlador implements AutoCloseable {
         this.medios = medios;
         this.ficha = ficha;
         this.escrituras = new FichaServicio(api);
+        this.detalles = new DetalleListadoServicio(api);
     }
 
     /** Prepara la tabla, los filtros y la primera carga. */
@@ -198,8 +223,7 @@ public final class AnuarioControlador implements AutoCloseable {
         pistaEscribir = new Tooltip("Necesitas rol de auror o administración.");
         pistaAdmin = new Tooltip("Solo administración puede hacer esto.");
         pistaFila = new Tooltip("Elige una ficha del listado.");
-        caducidad.setText("Sesión hasta las " + Formato.hora(abierta.expiraEn()));
-        origen.setText(api.origen());
+        origen.setText("API conectada · " + api.origen());
 
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -207,14 +231,17 @@ public final class AnuarioControlador implements AutoCloseable {
         estado.setAccessibleRole(AccessibleRole.TEXT);
         prepararTeclado();
         colPersonaje.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
-        colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios));
+        colPersonaje.setCellFactory(columna -> new CeldaPersonaje());
         colCasa.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().casa()));
         colCasa.setCellFactory(columna -> new CeldaCasa());
         colRol.setCellValueFactory(fila -> new ReadOnlyStringWrapper(Formato.oGuion(fila.getValue().rol())));
         colRol.setCellFactory(columna -> new CeldaRol());
-        colActualizado.setCellValueFactory(
-                fila -> new ReadOnlyStringWrapper(Formato.fecha(fila.getValue().actualizadoEn())));
-        for (TableColumn<PersonajeResumen, ?> columna : List.of(colPersonaje, colCasa, colRol, colActualizado)) {
+        colLugar.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
+        colLugar.setCellFactory(columna -> new CeldaLugar(this::detalleDe));
+        colMedios.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
+        colMedios.setCellFactory(columna -> new CeldaMedios(this::detalleDe));
+        for (TableColumn<PersonajeResumen, ?> columna
+                : List.of(colPersonaje, colCasa, colRol, colLugar, colMedios)) {
             columna.setSortable(false);
         }
 
@@ -226,9 +253,7 @@ public final class AnuarioControlador implements AutoCloseable {
             }
         });
 
-        rol.setItems(roles);
-        rol.setEditable(true);
-        rol.getEditor().setOnAction(evento -> aplicarFiltros());
+        pintarRoles(List.of());
 
         espera.setOnFinished(evento -> aplicarFiltros());
         busqueda.textProperty().addListener((observable, viejo, nuevo) -> espera.playFromStart());
@@ -286,12 +311,14 @@ public final class AnuarioControlador implements AutoCloseable {
         atajos.add(new KeyCodeCombination(KeyCode.B, KeyCombination.CONTROL_DOWN));
         atajos.add(new KeyCodeCombination(KeyCode.N, KeyCombination.CONTROL_DOWN));
         atajos.add(new KeyCodeCombination(KeyCode.F5));
+        atajos.add(new KeyCodeCombination(KeyCode.F1));
         nueva.getAccelerators().put(atajos.get(0), () -> {
             busqueda.requestFocus();
             busqueda.selectAll();
         });
         nueva.getAccelerators().put(atajos.get(1), this::nuevaFicha);
         nueva.getAccelerators().put(atajos.get(2), this::actualizar);
+        nueva.getAccelerators().put(atajos.get(3), this::abrirAyuda);
     }
 
     /** Quita los atajos de la escena antes de cambiar de pantalla. */
@@ -340,10 +367,10 @@ public final class AnuarioControlador implements AutoCloseable {
     private void limpiarFiltros() {
         ajustando = true;
         busqueda.clear();
-        rol.setValue(null);
-        rol.getEditor().clear();
+        rolElegido = null;
         orden.setValue(Orden.NOMBRE);
         ajustando = false;
+        pintarRoles(List.of());
         grupoCasas.getToggles().stream()
                 .filter(ToggleButton.class::isInstance)
                 .map(ToggleButton.class::cast)
@@ -414,15 +441,30 @@ public final class AnuarioControlador implements AutoCloseable {
         });
     }
 
-    /** Sube el autorretrato o el vídeo de la ficha elegida. */
+    /** Sube el autorretrato de la ficha elegida. */
     @FXML
-    private void abrirMedios() {
+    private void subirFoto() {
+        abrirMedios("foto");
+    }
+
+    /** Abre el vídeo de presentación de la ficha elegida. */
+    @FXML
+    private void abrirVideo() {
+        abrirMedios("video");
+    }
+
+    /**
+     * Sube el autorretrato o el vídeo de la ficha elegida.
+     *
+     * @param foco sección que recibe el foco al abrir el diálogo
+     */
+    private void abrirMedios(String foco) {
         if (!puedeEscribir() || sinSeleccion()) {
             return;
         }
         cargarParaEditar(personaje -> {
-            MediosControlador dialogo = new MediosControlador(escrituras, medios, personaje);
-            Dialogos.abrir("medios.fxml", dialogo, "Medios de " + personaje.nombre(), 650, 440, ventana());
+            MediosControlador dialogo = new MediosControlador(escrituras, medios, personaje, foco);
+            Dialogos.abrir("medios.fxml", dialogo, "Medios de " + personaje.nombre(), 680, 470, ventana());
             if (dialogo.huboCambios()) {
                 ficha.mostrar(dialogo.resultado());
                 avisar("Medios actualizados.");
@@ -430,6 +472,30 @@ public final class AnuarioControlador implements AutoCloseable {
                 refrescar();
             }
         });
+    }
+
+    /** Limpia la selección y vuelve al estado vacío de la ficha. */
+    @FXML
+    private void cerrarFicha() {
+        tabla.getSelectionModel().clearSelection();
+        ficha.limpiar();
+        actualizarAcciones();
+    }
+
+    /** Abre los ajustes del servidor. */
+    @FXML
+    private void abrirAjustes() {
+        AjustesControlador ajustes = new AjustesControlador(api, sesion);
+        Dialogos.abrir("ajustes.fxml", ajustes, "Ajustes", 560, 620, ventana());
+        if (ajustes.huboCambio()) {
+            avisar("Dirección guardada. Reinicia la aplicación para usarla.");
+        }
+    }
+
+    /** Abre la ayuda de teclado y accesibilidad. */
+    @FXML
+    private void abrirAyuda() {
+        Dialogos.abrir("ayuda.fxml", new AyudaControlador(), "Ayuda", 560, 520, ventana());
     }
 
     /** Borra la ficha elegida, después de confirmarlo. */
@@ -643,7 +709,9 @@ public final class AnuarioControlador implements AutoCloseable {
         botonNueva.setDisable(!escribir);
         botonEditar.setDisable(!escribir || !hayFila);
         botonUbicacion.setDisable(!escribir || !hayFila);
-        botonMedios.setDisable(!escribir || !hayFila);
+        botonFoto.setDisable(!escribir || !hayFila);
+        botonVideo.setDisable(!escribir || !hayFila);
+        botonCerrarFicha.setDisable(!hayFila);
         botonBorrar.setDisable(!admin || !hayFila);
         botonEditorial.setDisable(!admin || !hayFila);
         botonImportar.setDisable(!admin);
@@ -651,7 +719,8 @@ public final class AnuarioControlador implements AutoCloseable {
         botonNueva.setTooltip(escribir ? null : pistaEscribir);
         botonEditar.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
         botonUbicacion.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
-        botonMedios.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
+        botonFoto.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
+        botonVideo.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
         botonBorrar.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
         botonEditorial.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
         botonImportar.setTooltip(admin ? null : pistaAdmin);
@@ -764,7 +833,9 @@ public final class AnuarioControlador implements AutoCloseable {
     private void aplicarPagina(FiltroPersonajes pedido, PaginaPersonajes datos) {
         filtro = pedido;
         filas.setAll(datos.elementos());
-        recuento.setText(Formato.fichas(datos.total()));
+        detallePagina = Map.of();
+        totalChip.setText(String.valueOf(datos.total()));
+        recuento.setText(recuentoPagina(datos));
         pagina.setText(datos.pagina() + " / " + Math.max(1, datos.paginas()));
         anterior.setDisable(!datos.hayAnterior());
         siguiente.setDisable(!datos.haySiguiente());
@@ -772,6 +843,8 @@ public final class AnuarioControlador implements AutoCloseable {
         avisoPendiente = null;
         estado.getStyleClass().remove("pie__estado--mal");
         sugerirRoles(datos.elementos());
+        pintarRoles(datos.elementos());
+        hidratar(datos.elementos());
         if (filas.isEmpty()) {
             ficha.limpiar();
         } else {
@@ -869,17 +942,28 @@ public final class AnuarioControlador implements AutoCloseable {
      * @return botón listo para el filtro
      */
     private ToggleButton botonCasa(Casa casa, String texto, int total) {
-        ToggleButton boton = new ToggleButton(texto + " · " + total);
-        boton.getStyleClass().add("chip-filtro");
-        if (casa != null) {
-            boton.getStyleClass().add("casa--" + casa.clave());
-        }
+        ToggleButton boton = new ToggleButton();
+        boton.getStyleClass().add("filtro");
         boton.setUserData(casa);
         boton.setToggleGroup(grupoCasas);
         boton.setAccessibleRole(AccessibleRole.TOGGLE_BUTTON);
         boton.setAccessibleText(texto + ", " + total + " fichas");
         boton.setAccessibleHelp("Filtra el listado por esta casa; el nombre va escrito en el botón.");
         boton.setSelected(casa == filtro.casa());
+        boton.setMaxWidth(Double.MAX_VALUE);
+        boton.setAlignment(Pos.CENTER_LEFT);
+
+        Circle punto = new Circle(4.5, colorCasa(casa));
+        punto.getStyleClass().add("punto");
+        Label nombre = new Label(texto);
+        nombre.getStyleClass().add("filtro__nombre");
+        Region hueco = new Region();
+        HBox.setHgrow(hueco, javafx.scene.layout.Priority.ALWAYS);
+        Label cuenta = new Label(String.valueOf(total));
+        cuenta.getStyleClass().add("filtro__n");
+        HBox contenido = new HBox(10, punto, nombre, hueco, cuenta);
+        contenido.setAlignment(Pos.CENTER_LEFT);
+        boton.setGraphic(contenido);
         boton.setOnAction(evento -> {
             if (!boton.isSelected()) {
                 boton.setSelected(true);
@@ -888,6 +972,123 @@ public final class AnuarioControlador implements AutoCloseable {
             aplicarFiltros();
         });
         return boton;
+    }
+
+    /**
+     * Color de la casa para los puntos de los filtros.
+     *
+     * @param casa casa, o {@code null} para todas
+     * @return color de la paleta
+     */
+    private static Color colorCasa(Casa casa) {
+        if (casa == null) {
+            return Color.web("#B8874A");
+        }
+        return switch (casa) {
+            case GRYFFINDOR -> Color.web("#7A2E33");
+            case SLYTHERIN -> Color.web("#2E5247");
+            case RAVENCLAW -> Color.web("#2C3E63");
+            case HUFFLEPUFF -> Color.web("#C9A227");
+            default -> Color.web("#3B4046");
+        };
+    }
+
+    /**
+     * Pinta los roles del lateral como selección única.
+     *
+     * @param elementos filas de la página, para descubrir roles nuevos
+     */
+    private void pintarRoles(List<PersonajeResumen> elementos) {
+        if (!elementos.isEmpty()) {
+            sugerirRoles(elementos);
+        }
+        rolesFiltro.getChildren().clear();
+        rolesFiltro.getChildren().add(marcaRol("Todos", null));
+        for (String nombre : roles) {
+            rolesFiltro.getChildren().add(marcaRol(nombre, nombre));
+        }
+    }
+
+    /**
+     * Crea una marca de rol que se comporta como selección única.
+     *
+     * @param texto etiqueta visible
+     * @param valor rol que filtra, o {@code null} para todos
+     * @return casilla lista para el lateral
+     */
+    private CheckBox marcaRol(String texto, String valor) {
+        CheckBox marca = new CheckBox(texto);
+        marca.getStyleClass().add("check-rol");
+        marca.setSelected(Objects.equals(rolElegido, valor));
+        marca.setAccessibleText("Filtrar por rol " + texto);
+        marca.setAccessibleHelp("Un solo rol a la vez; vuelve a pulsar para dejar todos.");
+        marca.setOnAction(evento -> {
+            if (!marca.isSelected()) {
+                marca.setSelected(true);
+                return;
+            }
+            rolElegido = valor;
+            for (var nodo : rolesFiltro.getChildren()) {
+                if (nodo instanceof CheckBox otra && otra != marca) {
+                    otra.setSelected(false);
+                }
+            }
+            aplicarFiltros();
+        });
+        return marca;
+    }
+
+    /**
+     * Texto del pie del listado.
+     *
+     * @param datos página recibida
+     * @return recuento y hora del último cambio
+     */
+    private static String recuentoPagina(PaginaPersonajes datos) {
+        String base = datos.elementos().size() + " de " + datos.total() + " fichas";
+        return datos.elementos().stream()
+                .map(PersonajeResumen::actualizadoEn)
+                .filter(Objects::nonNull)
+                .max(java.util.Comparator.naturalOrder())
+                .map(instante -> base + " · actualizado a las " + Formato.hora(instante))
+                .orElse(base);
+    }
+
+    /**
+     * Completa la página con el detalle de cada fila.
+     *
+     * @param elementos filas visibles
+     */
+    private void hidratar(List<PersonajeResumen> elementos) {
+        if (elementos.isEmpty()) {
+            return;
+        }
+        int marca = ++marcaDetalle;
+        Task<Map<UUID, Personaje>> tarea = new Task<>() {
+            @Override
+            protected Map<UUID, Personaje> call() {
+                return detalles.cargar(elementos);
+            }
+        };
+        tarea.setOnSucceeded(evento -> {
+            if (marca == marcaDetalle) {
+                detallePagina = tarea.getValue();
+                tabla.refresh();
+            }
+        });
+        tarea.setOnFailed(evento -> REGISTRO.log(System.Logger.Level.WARNING,
+                "No se pudo completar el detalle del listado", tarea.getException()));
+        lanzar(tarea, "detalle-listado");
+    }
+
+    /**
+     * Detalle ya descargado de una fila.
+     *
+     * @param fila fila del listado
+     * @return ficha completa, o {@code null} si aún no está
+     */
+    private Personaje detalleDe(PersonajeResumen fila) {
+        return detallePagina.get(fila.id());
     }
 
     /**
@@ -907,8 +1108,7 @@ public final class AnuarioControlador implements AutoCloseable {
      * @return rol sin espacios sobrantes, o {@code null}
      */
     private String textoRol() {
-        String texto = rol.getEditor().getText();
-        return texto == null || texto.isBlank() ? null : texto.trim();
+        return rolElegido;
     }
 
     /**
@@ -972,91 +1172,49 @@ public final class AnuarioControlador implements AutoCloseable {
     @Override
     public void close() {
         retirarAtajos();
+        detalles.close();
         ficha.close();
     }
 
     /**
-     * Celda del personaje: retrato o iniciales, nombre y alias.
+     * Celda del personaje: medallón de la casa, nombre y alias.
      */
     private static final class CeldaPersonaje extends TableCell<PersonajeResumen, PersonajeResumen> {
 
-        private final HBox caja = new HBox(10);
-        private final StackPane avatar = new StackPane();
-        private final ImageView imagen = new ImageView();
+        private final HBox caja = new HBox(12);
+        private final StackPane medallon = new StackPane();
         private final Label iniciales = new Label();
         private final Label nombre = new Label();
         private final Label alias = new Label();
-        private final MediosServicio medios;
-        private PersonajeResumen actual;
 
-        /**
-         * Monta la celda.
-         *
-         * @param medios servicio con el que se piden las miniaturas
-         */
-        private CeldaPersonaje(MediosServicio medios) {
-            this.medios = medios;
-            avatar.getStyleClass().add("avatar");
-            avatar.setMinSize(36, 36);
-            avatar.setMaxSize(36, 36);
-            avatar.setClip(new Circle(18, 18, 18));
-            imagen.setFitWidth(36);
-            imagen.setFitHeight(36);
-            imagen.setPreserveRatio(true);
-            imagen.setVisible(false);
-            iniciales.getStyleClass().add("avatar__iniciales");
-            avatar.getChildren().addAll(imagen, iniciales);
+        /** Monta la celda. */
+        private CeldaPersonaje() {
+            medallon.getStyleClass().add("medallon");
+            iniciales.getStyleClass().add("medallon__iniciales");
+            medallon.getChildren().add(iniciales);
             nombre.getStyleClass().add("celda__nombre");
             alias.getStyleClass().add("celda__alias");
             VBox textos = new VBox(1, nombre, alias);
             textos.setAlignment(Pos.CENTER_LEFT);
             caja.setAlignment(Pos.CENTER_LEFT);
-            caja.getChildren().addAll(avatar, textos);
+            caja.getChildren().addAll(medallon, textos);
         }
 
         @Override
         protected void updateItem(PersonajeResumen fila, boolean vacia) {
             super.updateItem(fila, vacia);
             if (vacia || fila == null) {
-                actual = null;
                 setGraphic(null);
                 return;
             }
-            actual = fila;
             nombre.setText(fila.nombre());
             setAccessibleText(fila.nombre());
-            imagen.setAccessibleText("Retrato de " + fila.nombre());
             String textoAlias = fila.aliasComoTexto();
             alias.setText(textoAlias.isBlank() ? "—" : textoAlias);
             iniciales.setText(Formato.iniciales(fila.nombre()));
-            imagen.setImage(null);
-            imagen.setVisible(false);
-            iniciales.setVisible(true);
-            if (fila.retrato() != null) {
-                Image cache = medios.cacheada(fila.retrato(), true);
-                if (cache != null) {
-                    pintar(cache);
-                } else {
-                    medios.pedir(fila.retrato(), true,
-                            imagenCargada -> {
-                                if (fila.equals(actual)) {
-                                    pintar(imagenCargada);
-                                }
-                            }, null);
-                }
-            }
+            medallon.getStyleClass().removeIf(estilo -> estilo.startsWith("casa--"));
+            medallon.getStyleClass().add("casa--" + fila.casa().clave());
             setGraphic(caja);
-        }
-
-        /**
-         * Muestra el retrato y esconde las iniciales.
-         *
-         * @param retrato imagen descargada
-         */
-        private void pintar(Image retrato) {
-            imagen.setImage(retrato);
-            imagen.setVisible(true);
-            iniciales.setVisible(false);
         }
     }
 
@@ -1083,7 +1241,16 @@ public final class AnuarioControlador implements AutoCloseable {
      */
     private static final class CeldaCasa extends TableCell<PersonajeResumen, Casa> {
 
-        private final Label chip = new Label();
+        private final HBox caja = new HBox(8);
+        private final Circle punto = new Circle(4);
+        private final Label nombre = new Label();
+
+        /** Monta la celda con su punto de color. */
+        private CeldaCasa() {
+            caja.getStyleClass().add("celda__casa");
+            caja.setAlignment(Pos.CENTER_LEFT);
+            caja.getChildren().addAll(punto, nombre);
+        }
 
         @Override
         protected void updateItem(Casa casa, boolean vacia) {
@@ -1092,11 +1259,98 @@ public final class AnuarioControlador implements AutoCloseable {
                 setGraphic(null);
                 return;
             }
-            chip.setText(casa.etiqueta());
-            chip.setAccessibleText("Casa " + casa.etiqueta());
-            chip.getStyleClass().removeIf(estilo -> estilo.startsWith("chip") || estilo.startsWith("casa--"));
-            chip.getStyleClass().addAll("chip", "chip--fila", "casa--" + casa.clave());
-            setGraphic(chip);
+            nombre.setText(casa.etiqueta());
+            punto.setFill(colorCasa(casa));
+            setAccessibleText("Casa " + casa.etiqueta());
+            setGraphic(caja);
+        }
+    }
+
+    /** Celda del lugar muggle, completada con el detalle de la fila. */
+    private static final class CeldaLugar extends TableCell<PersonajeResumen, PersonajeResumen> {
+
+        private final Function<PersonajeResumen, Personaje> detalle;
+
+        /**
+         * Monta la celda.
+         *
+         * @param detalle detalle disponible de cada fila
+         */
+        private CeldaLugar(Function<PersonajeResumen, Personaje> detalle) {
+            this.detalle = detalle;
+        }
+
+        @Override
+        protected void updateItem(PersonajeResumen fila, boolean vacia) {
+            super.updateItem(fila, vacia);
+            if (vacia || fila == null) {
+                setText(null);
+                return;
+            }
+            Personaje completa = detalle.apply(fila);
+            if (completa == null) {
+                setText("·");
+                setAccessibleText("Lugar pendiente de cargar");
+                return;
+            }
+            String lugar = completa.ubicacionMuggle() == null
+                    ? "—"
+                    : completa.ubicacionMuggle().nombreLugar();
+            setText(lugar);
+            setAccessibleText("Lugar muggle: " + lugar);
+            setTooltip("—".equals(lugar) ? null : new Tooltip(lugar));
+        }
+    }
+
+    /** Celda de medios: retrato y vídeo, completados con el detalle. */
+    private static final class CeldaMedios extends TableCell<PersonajeResumen, PersonajeResumen> {
+
+        private final Function<PersonajeResumen, Personaje> detalle;
+        private final HBox caja = new HBox(10);
+
+        /**
+         * Monta la celda.
+         *
+         * @param detalle detalle disponible de cada fila
+         */
+        private CeldaMedios(Function<PersonajeResumen, Personaje> detalle) {
+            this.detalle = detalle;
+            caja.getStyleClass().add("medios-celda");
+            caja.setAlignment(Pos.CENTER_LEFT);
+        }
+
+        @Override
+        protected void updateItem(PersonajeResumen fila, boolean vacia) {
+            super.updateItem(fila, vacia);
+            caja.getChildren().clear();
+            if (vacia || fila == null) {
+                setGraphic(null);
+                return;
+            }
+            Personaje completa = detalle.apply(fila);
+            if (completa == null) {
+                caja.getChildren().add(Iconos.icono("imagen", 16, false));
+                caja.setOpacity(0.35);
+                setAccessibleText("Medios pendientes de cargar");
+                setGraphic(caja);
+                return;
+            }
+            caja.setOpacity(1);
+            boolean hay = false;
+            if (completa.medios().retrato() != null || completa.medios().autorretrato() != null) {
+                caja.getChildren().add(Iconos.icono("imagen", 16, false));
+                hay = true;
+            }
+            if (completa.medios().video() != null) {
+                caja.getChildren().add(Iconos.icono("play", 16, false));
+                hay = true;
+            }
+            if (!hay) {
+                Label guion = new Label("—");
+                caja.getChildren().add(guion);
+            }
+            setAccessibleText(hay ? "Tiene medios" : "Sin medios");
+            setGraphic(caja);
         }
     }
 }
