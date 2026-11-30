@@ -8,9 +8,9 @@
   hay ningún color fuera de la tabla.
 
   El sello de la empresa se usa tres veces: en el membrete (48 pt), como marca
-  de agua de la página (430 pt al 5,5 %) y en el pie (13 pt). Los tres llegan
-  como parámetros ya compuestos sobre su fondo —sin transparencias— para que el
-  PDF se vea igual en cualquier visor y al imprimir.
+  de agua de la página (320 pt al 7 %) y en el pie (13 pt). El membrete y el
+  pie llegan compuestos sobre su fondo; la marca de agua es la única imagen con
+  canal alfa, porque JasperReports no aplica opacidad a las imágenes.
 
   Se usan las fuentes que trae el motor (Serif, SansSerif y Monospaced) para que
   la plantilla compile en Jaspersoft Studio sin registrar familias externas.
@@ -40,14 +40,13 @@
   <field name="total" class="java.lang.Integer"/>
 
   <!--
-    Marca de agua: tres sellos de 120 pt alineados en diagonal, de la esquina
-    superior izquierda a la inferior derecha. La diagonal llega ya compuesta en
-    la imagen, así que aquí basta un elemento para cubrir la página.
+    Marca de agua: un solo sello de 320 pt centrado en el cuerpo, ya recortado
+    a Azul Noche con alfa al 7 % en el recurso, para que no tape la tabla.
   -->
   <background>
     <band height="770">
       <image scaleImage="RetainShape">
-        <reportElement x="0" y="0" width="515" height="770"/>
+        <reportElement x="97" y="225" width="320" height="320"/>
         <imageExpression><![CDATA[$P{SELLO_AGUA}]]></imageExpression>
       </image>
     </band>
@@ -155,7 +154,7 @@
         <text><![CDATA[DETALLE]]></text>
       </staticText>
       <staticText>
-        <reportElement x="410" y="8" width="105" height="10" forecolor="#3B4046"/>
+        <reportElement x="410" y="8" width="101" height="10" forecolor="#3B4046"/>
         <textElement textAlignment="Right" verticalAlignment="Middle">
           <font fontName="JetBrains Mono" size="6" isBold="true"/>
         </textElement>
@@ -187,7 +186,7 @@
         <textFieldExpression><![CDATA[$F{detalle}]]></textFieldExpression>
       </textField>
       <textField>
-        <reportElement x="410" y="4" width="105" height="14" forecolor="#2E5247"/>
+        <reportElement x="410" y="4" width="101" height="14" forecolor="#2E5247"/>
         <textElement textAlignment="Right" verticalAlignment="Middle">
           <font fontName="JetBrains Mono" size="9.5"/>
         </textElement>
