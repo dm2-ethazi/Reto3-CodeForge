@@ -75,12 +75,19 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintWidth_max="640dp">
 
+                <TextView
+                    style="@style/TextAppearance.CodeForge.FieldLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/language" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/language_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
-                    android:hint="@string/language"
+                    app:hintEnabled="false"
                     app:endIconMode="dropdown_menu">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
