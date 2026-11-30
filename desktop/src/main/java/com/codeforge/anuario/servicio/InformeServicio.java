@@ -34,9 +34,10 @@ import java.util.Map;
  * filetes y en el texto secundario.</p>
  *
  * <p>La identidad de CodeForge entra por el sello: el membrete lleva el sello
- * en tono claro sobre Azul Noche, la página lo repite como marca de agua y el
- * pie lo reduce a 13 pt. Las tres imágenes van ya compuestas sobre su fondo,
- * así que la plantilla no depende de transparencias.</p>
+ * en tono claro sobre Azul Noche, la página lo repite como marca de agua al
+ * 7 % y el pie lo reduce a 13 pt. El membrete y el pie van compuestos sobre su
+ * fondo; la marca de agua es la única imagen con canal alfa, porque
+ * JasperReports no aplica opacidad a las imágenes.</p>
  */
 public final class InformeServicio {
 
@@ -49,8 +50,13 @@ public final class InformeServicio {
     /** Sello del pie, sobre blanco. */
     private static final String SELLO_MARCA = "/com/codeforge/anuario/marca/sello-marca.png";
 
-    /** Marca de agua de la página. */
-    private static final String SELLO_AGUA = "/com/codeforge/anuario/marca/sello-agua.png";
+    /**
+     * Marca de agua de la página: el sello recortado a Azul Noche con alfa.
+     *
+     * <p>No se reutiliza {@code sello-agua.png}, que es opaco porque la portada
+     * le baja la opacidad al pintarlo: en el PDF taparía la página entera.</p>
+     */
+    private static final String SELLO_AGUA = "/com/codeforge/anuario/marca/sello-agua-informe.png";
 
     /** Plantilla compilada; se calcula una sola vez. */
     private JasperReport compilada;
