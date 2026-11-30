@@ -35,13 +35,20 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
         saved["draft"] = null
     }
     fun importImage(uri: Uri) {
+        importMedia(uri, false)
+    }
+    fun importVideo(uri: Uri) { importMedia(uri, true) }
+    private fun importMedia(uri: Uri, video: Boolean) {
         if (operation.value.busy) return
         viewModelScope.launch {
             operation.value = DraftOperation(busy = true)
             try {
                 val file = withContext(Dispatchers.IO) {
-                    val copied = LocalMedia.copyFromUri(getApplication(), uri, MediaPolicy.IMAGE_MAX_BYTES)
-                    try { LocalMedia.imageMime(copied); copied } catch (error: Exception) { copied.delete(); throw error }
+                    val copied = LocalMedia.copyFromUri(getApplication(), uri, if (video) MediaPolicy.VIDEO_MAX_BYTES else MediaPolicy.IMAGE_MAX_BYTES)
+                    try {
+                        if (video) LocalMedia.videoMetadata(copied) else LocalMedia.imageMime(copied)
+                        copied
+                    } catch (error: Exception) { copied.delete(); throw error }
                 }
                 select(file)
                 operation.value = DraftOperation()
@@ -50,14 +57,20 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
         }
     }
     fun uploadImage() {
+        upload(false)
+    }
+    fun uploadVideo() { upload(true) }
+    private fun upload(video: Boolean) {
         val file = selected.value?.let(::File) ?: return
         if (operation.value.busy) return
         viewModelScope.launch {
             operation.value = DraftOperation(busy = true)
             try {
-                (getApplication<Application>() as AnuarioApplication).mediaRepository().uploadImage(characterId, file) {
+                val repository = (getApplication<Application>() as AnuarioApplication).mediaRepository()
+                val progress: (Int) -> Unit = {
                     operation.value = DraftOperation(busy = true, progress = it)
                 }
+                if (video) repository.uploadVideo(characterId, file, progress) else repository.uploadImage(characterId, file, progress)
                 clear()
                 operation.value = DraftOperation(complete = true)
             } catch (cancelled: CancellationException) { throw cancelled }

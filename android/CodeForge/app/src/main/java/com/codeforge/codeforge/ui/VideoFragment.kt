@@ -44,6 +44,9 @@ class VideoFragment : ApiAccessFragment() {
     private var status: TextView? = null
     private var discardRecording = false
     private var starting = false
+    private val gallery = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) model.importVideo(uri)
+    }
     private val permission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (hasRecordingPermissions()) startCamera() else status?.announceStatus(getString(R.string.video_permission_help))
     }
@@ -67,22 +70,22 @@ class VideoFragment : ApiAccessFragment() {
         }
         form.action(R.string.camera_start) { requestCamera() }
         form.action(R.string.record_video) { toggleRecording() }
+        form.action(R.string.video_gallery) {
+            discardRecording = true; recording?.stop(); recording?.close(); recording = null
+            provider?.unbindAll(); recorder = null
+            gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+        }
         form.action(R.string.retake) {
             discardRecording = true; recording?.stop(); model.clear(); requestCamera()
         }
-        form.action(R.string.confirm_video) {
-            model.selected.value?.let {
-                findNavController().previousBackStackEntry?.savedStateHandle?.set("videoDraft", it)
-                findNavController().popBackStack()
-            }
-        }
+        form.action(R.string.send_video) { withApiAccess { model.uploadVideo() } }
         return requireContext().scroll(form)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.selected.collect { path ->
+                launch { model.selected.collect { path ->
                     player?.isVisible = path != null
                     preview?.isVisible = path == null
                     if (path != null) {
@@ -90,7 +93,20 @@ class VideoFragment : ApiAccessFragment() {
                         player?.setVideoPath(path)
                         status?.announceStatus(getString(R.string.video_preview))
                     }
-                }
+                } }
+                launch { model.operation.collect { operation ->
+                    (preview?.parent as? LinearLayout)?.let { form ->
+                        for (index in 0 until form.childCount) {
+                            (form.getChildAt(index) as? com.google.android.material.button.MaterialButton)?.isEnabled = !operation.busy
+                        }
+                    }
+                    if (operation.busy) status?.announceStatus(getString(R.string.upload_progress, operation.progress))
+                    operation.error?.let { status?.announceStatus(it.userMessage(requireContext())) }
+                    if (operation.complete) {
+                        findNavController().previousBackStackEntry?.savedStateHandle?.set("characterChanged", true)
+                        findNavController().popBackStack()
+                    }
+                } }
             }
         }
     }

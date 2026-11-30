@@ -39,4 +39,7 @@
     <string name="video_permission_help">Permite cámara y micrófono para grabar hasta 60 segundos. También podrás elegir un vídeo del dispositivo.</string>
     <string name="video_preview">Vista previa del vídeo</string>
     <string name="recording_time">Grabando: %1$d / 60 segundos</string>
+    <string name="video_gallery">Elegir vídeo del dispositivo</string>
+    <string name="send_video">Confirmar y subir vídeo</string>
+    <string name="video_invalid">El vídeo debe ser MP4 válido, de hasta 60 segundos y 60 MiB.</string>
 </resources>

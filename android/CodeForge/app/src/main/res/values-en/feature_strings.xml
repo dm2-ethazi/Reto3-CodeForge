@@ -39,4 +39,7 @@
     <string name="video_permission_help">Allow camera and microphone to record up to 60 seconds. You can also choose a video.</string>
     <string name="video_preview">Video preview</string>
     <string name="recording_time">Recording: %1$d / 60 seconds</string>
+    <string name="video_gallery">Choose a video</string>
+    <string name="send_video">Confirm and upload video</string>
+    <string name="video_invalid">Video must be a valid MP4 up to 60 seconds and 60 MiB.</string>
 </resources>

@@ -39,4 +39,7 @@
     <string name="video_permission_help">Baimendu kamera eta mikrofonoa, gehienez 60 segundo grabatzeko. Bideo bat ere aukeratu ahal duzu.</string>
     <string name="video_preview">Bideoaren aurrebista</string>
     <string name="recording_time">Grabatzen: %1$d / 60 segundo</string>
+    <string name="video_gallery">Aukeratu gailuko bideoa</string>
+    <string name="send_video">Berretsi eta igo bideoa</string>
+    <string name="video_invalid">Bideoak MP4 balioduna izan behar du, gehienez 60 segundo eta 60 MiB.</string>
 </resources>

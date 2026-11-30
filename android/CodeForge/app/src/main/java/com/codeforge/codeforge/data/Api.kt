@@ -42,6 +42,10 @@ data class CharacterPage(
 
 interface AnuarioApi {
     @Multipart
+    @POST("characters/{id}/video")
+    suspend fun uploadVideo(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail
+
+    @Multipart
     @POST("characters/{id}/imagen")
     suspend fun uploadImage(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail
 
