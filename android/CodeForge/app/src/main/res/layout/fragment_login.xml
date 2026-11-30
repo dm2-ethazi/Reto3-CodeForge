@@ -47,8 +47,8 @@
                 android:layout_marginTop="10dp"
                 android:fontFamily="serif"
                 android:text="@string/welcome"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="27sp" />
+                android:textColor="@color/parchment"
+                android:textSize="26sp" />
 
             <View
                 android:layout_width="36dp"
