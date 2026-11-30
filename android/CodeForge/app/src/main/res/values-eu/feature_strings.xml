@@ -33,4 +33,10 @@
     <string name="send_photo">Berretsi eta igo argazkia</string>
     <string name="upload_progress">Bidalketa prozesatzen: %1$d %%</string>
     <string name="photo_gallery">Aukeratu galeriako irudia</string>
+    <string name="recording_limit">Grabaketa mugara iristean gelditu da. Egiaztatu bideoa bidali aurretik.</string>
+    <string name="confirm_video">Berretsi bideoa</string>
+    <string name="record_video">Hasi edo gelditu grabaketa</string>
+    <string name="video_permission_help">Baimendu kamera eta mikrofonoa, gehienez 60 segundo grabatzeko. Bideo bat ere aukeratu ahal duzu.</string>
+    <string name="video_preview">Bideoaren aurrebista</string>
+    <string name="recording_time">Grabatzen: %1$d / 60 segundo</string>
 </resources>

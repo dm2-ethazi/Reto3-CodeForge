@@ -33,4 +33,10 @@
     <string name="send_photo">Confirm and upload photo</string>
     <string name="upload_progress">Processing upload: %1$d %%</string>
     <string name="photo_gallery">Choose image from gallery</string>
+    <string name="recording_limit">Recording stopped at the limit. Review the video before uploading.</string>
+    <string name="confirm_video">Confirm video</string>
+    <string name="record_video">Start or stop recording</string>
+    <string name="video_permission_help">Allow camera and microphone to record up to 60 seconds. You can also choose a video.</string>
+    <string name="video_preview">Video preview</string>
+    <string name="recording_time">Recording: %1$d / 60 seconds</string>
 </resources>

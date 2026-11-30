@@ -33,4 +33,10 @@
     <string name="send_photo">Confirmar y subir fotografía</string>
     <string name="upload_progress">Procesando envío: %1$d %%</string>
     <string name="photo_gallery">Elegir imagen de la galería</string>
+    <string name="recording_limit">La grabación se ha detenido al alcanzar el límite. Revisa el vídeo antes de enviarlo.</string>
+    <string name="confirm_video">Confirmar vídeo</string>
+    <string name="record_video">Iniciar o detener grabación</string>
+    <string name="video_permission_help">Permite cámara y micrófono para grabar hasta 60 segundos. También podrás elegir un vídeo del dispositivo.</string>
+    <string name="video_preview">Vista previa del vídeo</string>
+    <string name="recording_time">Grabando: %1$d / 60 segundos</string>
 </resources>
