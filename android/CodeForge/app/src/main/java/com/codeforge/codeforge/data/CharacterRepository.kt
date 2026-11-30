@@ -8,22 +8,24 @@ import retrofit2.HttpException
 class CharacterRepository(private val api: AnuarioApi, private val cache: AnuCache? = null) {
     suspend fun detail(id: String): CharacterDetail {
         if (cache?.useOffline() == true) return cachedCharacter(cache.offline(), id)
-        return clientResult { api.character(id).also { cache?.online() } }
+        return clientResult { api.character(id).validated(id).also { cache?.online() } }
             .getOrElse { error -> cachedCharacter(fallback(error), id) }
     }
 
     suspend fun page(page: Int, size: Int, query: String?, house: String?): CharacterPage {
         if (cache?.useOffline() == true) return cache.offline().page(page, size, query, house)
         return clientResult {
-                api.characters(page, size, query?.takeIf { it.isNotBlank() }, house).also {
-                    cache?.online()
-                    if (page == 1 && cache != null) {
-                        clientResult { cache.refresh(api) }
-                            .onFailure { error ->
-                                cache.use.value = cache.use.value.copy(warning = error.message)
-                            }
+                api.characters(page, size, query?.takeIf { it.isNotBlank() }, house)
+                    .validated()
+                    .also {
+                        cache?.online()
+                        if (page == 1 && cache != null) {
+                            clientResult { cache.refresh(api) }
+                                .onFailure { error ->
+                                    cache.use.value = cache.use.value.copy(warning = error.message)
+                                }
+                        }
                     }
-                }
             }
             .getOrElse { error -> fallback(error).page(page, size, query, house) }
     }
@@ -45,6 +47,21 @@ class CharacterRepository(private val api: AnuarioApi, private val cache: AnuCac
             throw error
         }
     }
+}
+
+private fun CharacterDetail.validated(requestedId: String): CharacterDetail = apply {
+    require(id == requestedId && !nombre.isNullOrBlank()) { "Incomplete character response" }
+}
+
+private fun CharacterPage.validated(): CharacterPage = apply {
+    require(total >= 0 && pagina >= 1 && paginas >= 0) { "Invalid pagination response" }
+    requireNotNull(elementos) { "Missing character list" }
+        .forEach { entry ->
+            val character = requireNotNull(entry) { "Null character entry" }
+            require(!character.id.isNullOrBlank() && !character.nombre.isNullOrBlank()) {
+                "Incomplete character summary"
+            }
+        }
 }
 
 private val TRANSIENT_SERVER_ERRORS =

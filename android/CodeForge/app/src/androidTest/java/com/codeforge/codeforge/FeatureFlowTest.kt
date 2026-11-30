@@ -99,6 +99,7 @@ class FeatureFlowTest {
             button(R.string.photo_gallery)
             UiDevice.getInstance(instrumentation).waitForIdle()
             UiDevice.getInstance(instrumentation).pressBack()
+            awaitAppResumed()
             button(R.string.back)
             await { currentFragment(scenario) is DetailFragment }
             button(R.string.save_location)
@@ -333,6 +334,20 @@ class FeatureFlowTest {
             .wait(Until.findObject(By.res(Pattern.compile(".*:id/permission_deny_button"))), 5000)
             ?.click()
         device.waitForIdle()
+        awaitAppResumed()
+    }
+
+    private fun awaitAppResumed() {
+        await {
+            var resumed = false
+            instrumentation.runOnMainSync {
+                resumed =
+                    androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                        .any { it is MainActivity }
+            }
+            resumed
+        }
     }
 
     private fun button(title: Int) {

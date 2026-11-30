@@ -42,6 +42,29 @@ class HttpIntegrationTest {
             .setBody(body)
 
     @Test
+    fun incompleteSuccessResponsesAreRejectedBeforeTheyReachTheUi() = runTest {
+        MockWebServer().use { server ->
+            server.start()
+            val repository =
+                CharacterRepository(createApi(server.url("/api/v1/").toString()) { null })
+            for (payload in listOf("{}", """{"id":"other","nombre":"Fixture"}""")) {
+                server.enqueue(json(payload))
+                try {
+                    repository.detail("character")
+                    fail("Incomplete detail accepted")
+                } catch (_: IllegalArgumentException) {}
+            }
+            for (entries in listOf("null", "[null]", """[{"id":"character"}]""")) {
+                server.enqueue(json("""{"total":1,"pagina":1,"paginas":1,"elementos":$entries}"""))
+                try {
+                    repository.page(1, 20, null, null)
+                    fail("Incomplete list accepted")
+                } catch (_: IllegalArgumentException) {}
+            }
+        }
+    }
+
+    @Test
     fun loginSuccessAndRejectionUseTheRealContract() = runTest {
         MockWebServer().use { server ->
             server.start()
