@@ -5,6 +5,7 @@ import com.codeforge.anuario.modelo.ExcepcionConexion;
 import com.codeforge.anuario.modelo.Sesion;
 import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
+import com.codeforge.anuario.modelo.EstadoConexion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
 import javafx.application.Platform;
@@ -52,6 +53,7 @@ public final class LoginControlador {
     @FXML private Button botonEntrar;
     @FXML private ProgressIndicator progreso;
     @FXML private Label servidor;
+    @FXML private Label conexion;
 
     /** Evita lanzar dos peticiones seguidas con la misma pulsación. */
     private boolean entrando;
@@ -80,7 +82,7 @@ public final class LoginControlador {
         clave.setOnAction(evento -> entrar());
         claveVisible.setOnAction(evento -> entrar());
         ocultarAviso();
-        servidor.setText(api.origen());
+        marcarConexion(EstadoConexion.SIN_COMPROBAR);
         Platform.runLater(() -> {
             if (correo.getScene() != null) {
                 correo.getScene().getAccelerators().put(
@@ -186,6 +188,7 @@ public final class LoginControlador {
      */
     private void informar(Throwable causa) {
         if (causa instanceof ErrorApi error) {
+            marcarConexion(EstadoConexion.CONECTADA);
             mostrarAviso(error.getMessage(), meta(error), false);
             if ("NO_AUTENTICADO".equals(error.codigo())) {
                 clave.requestFocus();
@@ -194,6 +197,7 @@ public final class LoginControlador {
             return;
         }
         if (causa instanceof ExcepcionConexion) {
+            marcarConexion(EstadoConexion.SIN_CONEXION);
             mostrarAviso("No se pudo conectar con el servidor.",
                     "Comprueba que la API esté en marcha en " + api.origen() + ".", true);
             return;
@@ -261,6 +265,21 @@ public final class LoginControlador {
         botonEntrar.setText(ocupado ? "Entrando…" : "Entrar");
         botonEntrar.setAccessibleText(ocupado ? "Entrando en el anuario" : "Entrar en el anuario");
         progreso.setVisible(ocupado);
+        if (ocupado) {
+            marcarConexion(EstadoConexion.CONECTANDO);
+        }
+    }
+
+    /**
+     * Pinta el semáforo del pie y su texto: el punto y la frase cambian juntos.
+     *
+     * @param estado estado que se quiere mostrar
+     */
+    private void marcarConexion(EstadoConexion estado) {
+        conexion.getStyleClass().removeIf(clase -> clase.startsWith("conexion--"));
+        conexion.getStyleClass().add(estado.clase());
+        conexion.setAccessibleText(estado.texto());
+        servidor.setText(estado.texto() + " · " + api.origen());
     }
 
     /**

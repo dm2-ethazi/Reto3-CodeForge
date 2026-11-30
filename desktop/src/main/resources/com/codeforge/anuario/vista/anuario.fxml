@@ -8,6 +8,8 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -29,6 +31,12 @@
 
   <top>
     <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="20">
+      <ImageView fitWidth="30" fitHeight="30" preserveRatio="true" opacity="0.85">
+        <image>
+          <Image url="@../marca/sello-noche.png"/>
+        </image>
+      </ImageView>
+
       <VBox styleClass="barra__titulo" spacing="3" minWidth="180" prefWidth="180"
             alignment="CENTER_LEFT">
         <Label styleClass="barra__eyebrow" text="ANUARIO DIGITAL"/>
@@ -228,7 +236,7 @@
 
   <bottom>
     <HBox styleClass="pie-ventana" alignment="CENTER_LEFT" spacing="12">
-      <Label text="●" textFill="#2E5247"/>
+      <Label fx:id="conexion" styleClass="conexion" accessibleText="Estado de la conexión con la API"/>
       <Label fx:id="estado" styleClass="pie__estado" accessibleRole="TEXT"
              accessibleText="Estado del anuario"/>
       <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="12" prefHeight="12"

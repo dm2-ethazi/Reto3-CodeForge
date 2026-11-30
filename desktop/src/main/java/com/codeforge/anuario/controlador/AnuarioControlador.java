@@ -13,6 +13,7 @@ import com.codeforge.anuario.modelo.PersonajeResumen;
 import com.codeforge.anuario.modelo.Sesion;
 import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.navegacion.Navegacion;
+import com.codeforge.anuario.modelo.EstadoConexion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.CacheServicio;
 import com.codeforge.anuario.servicio.DetalleListadoServicio;
@@ -179,6 +180,7 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private Label estado;
     @FXML private ProgressIndicator progreso;
     @FXML private Label origen;
+    @FXML private Label conexion;
     @FXML private Button botonNueva;
     @FXML private Button botonEditar;
     @FXML private Button botonUbicacion;
@@ -223,7 +225,7 @@ public final class AnuarioControlador implements AutoCloseable {
         pistaEscribir = new Tooltip("Necesitas rol de auror o administración.");
         pistaAdmin = new Tooltip("Solo administración puede hacer esto.");
         pistaFila = new Tooltip("Elige una ficha del listado.");
-        origen.setText("API conectada · " + api.origen());
+        marcarConexion(EstadoConexion.CONECTADA);
 
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -1089,11 +1091,24 @@ public final class AnuarioControlador implements AutoCloseable {
     }
 
     /**
+     * Pinta el semáforo del pie y su texto: el punto y la frase cambian juntos.
+     *
+     * @param estado estado que se quiere mostrar
+     */
+    private void marcarConexion(EstadoConexion estado) {
+        conexion.getStyleClass().removeIf(clase -> clase.startsWith("conexion--"));
+        conexion.getStyleClass().add(estado.clase());
+        conexion.setAccessibleText(estado.texto());
+        origen.setText(estado.texto() + " · " + api.origen());
+    }
+
+    /**
      * Activa o desactiva el estado de carga.
      *
      * @param cargando estado deseado
      */
     private void marcarCargando(boolean cargando) {
+        marcarConexion(cargando ? EstadoConexion.CONECTANDO : EstadoConexion.CONECTADA);
         progreso.setVisible(cargando);
         anunciar(cargando ? "Cargando el anuario…" : "");
         if (cargando) {
@@ -1107,6 +1122,7 @@ public final class AnuarioControlador implements AutoCloseable {
      * @param causa excepción recibida
      */
     private void mostrarFallo(Throwable causa) {
+        marcarConexion(EstadoConexion.SIN_CONEXION);
         if (!estado.getStyleClass().contains("pie__estado--mal")) {
             estado.getStyleClass().add("pie__estado--mal");
         }
