@@ -329,8 +329,14 @@
 }
 
 .listado__herramientas {
-    -fx-spacing: 10;
+    -fx-spacing: 8;
     -fx-alignment: center-right;
+}
+
+.listado__herramientas .boton-primario,
+.listado__herramientas .boton-secundario {
+    -fx-min-height: 32;
+    -fx-padding: 0 12 0 12;
 }
 
 .orden {
@@ -546,6 +552,47 @@
     -fx-max-width: 372;
     -fx-border-color: transparent transparent transparent rgba(59, 64, 70, 0.20);
     -fx-border-width: 0 0 0 1;
+}
+
+.ficha__barra {
+    -fx-min-height: 36;
+    -fx-padding: 0 10 0 18;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ficha__rotulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.ficha__cerrar {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.24);
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-pref-width: 28;
+    -fx-pref-height: 28;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-font-family: "Inter";
+    -fx-font-size: 17;
+    -fx-text-fill: #3B4046;
+}
+
+.ficha__cerrar:hover {
+    -fx-background-color: #7A2E33;
+    -fx-border-color: #7A2E33;
+    -fx-text-fill: #F2E8D5;
+}
+
+.ficha__cerrar:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
 }
 
 .ficha-scroll {
@@ -779,6 +826,10 @@
 }
 
 .enlace-pie:hover {
+    -fx-text-fill: #D9B25F;
+}
+
+.enlace-pie--admin {
     -fx-text-fill: #D9B25F;
 }
 

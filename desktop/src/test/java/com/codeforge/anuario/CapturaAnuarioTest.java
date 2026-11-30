@@ -191,6 +191,14 @@ class CapturaAnuarioTest {
                                 raiz.layout();
                                 ImageIO.write(aImagen(escena.snapshot(null)), "png",
                                         destino.resolveSibling("anuario-autorretrato.png").toFile());
+                                // Ficha cerrada: el panel se va y la tabla se queda a lo ancho.
+                                if (raiz.lookup(".table-view") instanceof javafx.scene.control.TableView<?> tabla) {
+                                    tabla.getSelectionModel().clearSelection();
+                                }
+                                raiz.applyCss();
+                                raiz.layout();
+                                ImageIO.write(aImagen(escena.snapshot(null)), "png",
+                                        destino.resolveSibling("anuario-sin-ficha.png").toFile());
                             } catch (Throwable fallo) {
                                 fallos.add(fallo);
                             } finally {
