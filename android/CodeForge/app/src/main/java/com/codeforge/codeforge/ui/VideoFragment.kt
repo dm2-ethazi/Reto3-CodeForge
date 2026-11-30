@@ -74,6 +74,8 @@ class VideoFragment : ApiAccessFragment() {
         status = form.label(getString(R.string.video_permission_help))
         preview =
             PreviewView(requireContext()).also {
+                it.setBackgroundResource(R.drawable.bg_media_frame)
+                it.clipToOutline = true
                 it.layoutParams =
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -322,6 +324,8 @@ private const val TIMER_TICK_MILLIS = 250L
 
 private fun createVideoPlayer(form: LinearLayout, onError: () -> Unit): VideoView =
     VideoView(form.context).also { video ->
+        video.setBackgroundResource(R.drawable.bg_media_frame)
+        video.clipToOutline = true
         video.layoutParams =
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

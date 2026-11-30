@@ -62,6 +62,8 @@ class PhotoFragment : ApiAccessFragment() {
         status = form.label(getString(R.string.camera_permission_help))
         preview =
             PreviewView(requireContext()).also {
+                it.setBackgroundResource(R.drawable.bg_media_frame)
+                it.clipToOutline = true
                 it.layoutParams =
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -72,6 +74,14 @@ class PhotoFragment : ApiAccessFragment() {
             }
         photo =
             ImageView(requireContext()).also {
+                it.setBackgroundResource(R.drawable.bg_media_frame)
+                it.clipToOutline = true
+                it.setPadding(
+                    requireContext().dp(FORM_MARGIN_DP),
+                    requireContext().dp(FIELD_SPACING_DP),
+                    requireContext().dp(FORM_MARGIN_DP),
+                    requireContext().dp(FIELD_SPACING_DP),
+                )
                 it.layoutParams =
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,

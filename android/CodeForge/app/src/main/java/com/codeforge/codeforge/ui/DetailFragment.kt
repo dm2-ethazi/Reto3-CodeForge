@@ -99,6 +99,8 @@ class DetailFragment : ApiAccessFragment() {
             form.label(getString(R.string.video_label), true)
             val video =
                 VideoView(requireContext()).apply {
+                    setBackgroundResource(R.drawable.bg_media_frame)
+                    clipToOutline = true
                     layoutParams =
                         LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -162,6 +164,14 @@ class DetailFragment : ApiAccessFragment() {
         form.label(person.nombre, true)
         val image =
             ImageView(requireContext()).apply {
+                setBackgroundResource(R.drawable.bg_media_frame)
+                clipToOutline = true
+                setPadding(
+                    requireContext().dp(FORM_MARGIN_DP),
+                    requireContext().dp(FIELD_SPACING_DP),
+                    requireContext().dp(FORM_MARGIN_DP),
+                    requireContext().dp(FIELD_SPACING_DP),
+                )
                 layoutParams =
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,

@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
+import com.codeforge.codeforge.R
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -36,9 +38,23 @@ fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView 
         it.setPadding(0, context.dp(FIELD_SPACING_DP), 0, context.dp(FIELD_SPACING_DP))
         if (heading) {
             it.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            it.setTextColor(
+                MaterialColors.getColor(it, com.google.android.material.R.attr.colorSecondary)
+            )
+            it.letterSpacing = 0.01f
             androidx.core.view.ViewCompat.setAccessibilityHeading(it, true)
-        }
+        } else
+            it.setTextColor(
+                MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            )
         addView(it)
+        if (heading)
+            addView(
+                View(context).apply { setBackgroundColor(context.getColor(R.color.bronze)) },
+                LinearLayout.LayoutParams(context.dp(36), context.dp(2)).apply {
+                    bottomMargin = context.dp(FIELD_SPACING_DP)
+                },
+            )
     }
 
 fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
@@ -49,7 +65,8 @@ fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
+            ).apply { bottomMargin = context.dp(4) }
+        it.cornerRadius = context.dp(12)
         it.setOnClickListener { onClick() }
         addView(it)
     }
