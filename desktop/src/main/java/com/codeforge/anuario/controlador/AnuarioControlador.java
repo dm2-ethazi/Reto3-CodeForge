@@ -24,6 +24,7 @@ import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
 import com.codeforge.anuario.utiles.Iconos;
+import com.codeforge.anuario.utiles.Recortes;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -62,6 +63,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import javafx.util.Duration;
@@ -234,7 +236,7 @@ public final class AnuarioControlador implements AutoCloseable {
         estado.setAccessibleRole(AccessibleRole.TEXT);
         prepararTeclado();
         colPersonaje.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
-        colPersonaje.setCellFactory(columna -> new CeldaPersonaje());
+        colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios));
         colCasa.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().casa()));
         colCasa.setCellFactory(columna -> new CeldaCasa());
         colRol.setCellValueFactory(fila -> new ReadOnlyStringWrapper(Formato.oGuion(fila.getValue().rol())));
@@ -1170,21 +1172,48 @@ public final class AnuarioControlador implements AutoCloseable {
     }
 
     /**
-     * Celda del personaje: medallón de la casa, nombre y alias.
+     * Celda del personaje: medallón con retrato, nombre y alias.
+     *
+     * <p>El medallón pinta la miniatura cuando la fila trae retrato y deja las
+     * iniciales de respaldo cuando no la hay o falla la descarga. La referencia
+     * se guarda por celda porque JavaFX recicla las filas al desplazar: una
+     * imagen que llega tarde solo se pinta si sigue siendo la de esta fila.</p>
      */
     private static final class CeldaPersonaje extends TableCell<PersonajeResumen, PersonajeResumen> {
 
+        /** Lado del medallón, en píxeles. */
+        private static final double LADO = 34;
+
+        private final MediosServicio medios;
         private final HBox caja = new HBox(12);
         private final StackPane medallon = new StackPane();
+        private final ImageView foto = new ImageView();
         private final Label iniciales = new Label();
         private final Label nombre = new Label();
         private final Label alias = new Label();
 
-        /** Monta la celda. */
-        private CeldaPersonaje() {
+        /** Retrato de la fila pintada, para descartar imágenes que llegan tarde. */
+        private String referencia;
+
+        /**
+         * Monta la celda.
+         *
+         * @param medios descarga y caché de retratos
+         */
+        private CeldaPersonaje(MediosServicio medios) {
+            this.medios = medios;
             medallon.getStyleClass().add("medallon");
             iniciales.getStyleClass().add("medallon__iniciales");
-            medallon.getChildren().add(iniciales);
+            foto.setFitWidth(LADO);
+            foto.setFitHeight(LADO);
+            foto.setSmooth(true);
+            foto.setVisible(false);
+            foto.setMouseTransparent(true);
+            Rectangle recorte = new Rectangle(LADO, LADO);
+            recorte.setArcWidth(8);
+            recorte.setArcHeight(8);
+            foto.setClip(recorte);
+            medallon.getChildren().addAll(foto, iniciales);
             nombre.getStyleClass().add("celda__nombre");
             alias.getStyleClass().add("celda__alias");
             VBox textos = new VBox(1, nombre, alias);
@@ -1196,6 +1225,10 @@ public final class AnuarioControlador implements AutoCloseable {
         @Override
         protected void updateItem(PersonajeResumen fila, boolean vacia) {
             super.updateItem(fila, vacia);
+            referencia = vacia || fila == null ? null : fila.retrato();
+            foto.setImage(null);
+            foto.setVisible(false);
+            iniciales.setVisible(true);
             if (vacia || fila == null) {
                 setGraphic(null);
                 return;
@@ -1207,7 +1240,38 @@ public final class AnuarioControlador implements AutoCloseable {
             iniciales.setText(Formato.iniciales(fila.nombre()));
             medallon.getStyleClass().removeIf(estilo -> estilo.startsWith("casa--"));
             medallon.getStyleClass().add("casa--" + fila.casa().clave());
+            pedirRetrato();
             setGraphic(caja);
+        }
+
+        /** Pinta la miniatura en caché o la pide al servidor. */
+        private void pedirRetrato() {
+            if (referencia == null || referencia.isBlank()) {
+                return;
+            }
+            Image cache = medios.cacheada(referencia, true);
+            if (cache != null) {
+                pintar(cache);
+                return;
+            }
+            String pedida = referencia;
+            medios.pedir(pedida, true, imagen -> {
+                if (pedida.equals(referencia)) {
+                    pintar(imagen);
+                }
+            }, null);
+        }
+
+        /**
+         * Coloca el retrato recortado en cuadrado.
+         *
+         * @param imagen miniatura recibida
+         */
+        private void pintar(Image imagen) {
+            foto.setViewport(Recortes.centrado(imagen.getWidth(), imagen.getHeight()));
+            foto.setImage(imagen);
+            foto.setVisible(true);
+            iniciales.setVisible(false);
         }
     }
 
