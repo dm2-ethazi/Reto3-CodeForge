@@ -197,9 +197,14 @@
         <HBox styleClass="ficha__barra" alignment="CENTER_LEFT" spacing="8">
           <Label styleClass="ficha__rotulo" text="%ficha.expediente"/>
           <Region HBox.hgrow="ALWAYS"/>
-          <Button fx:id="botonCerrarFicha" styleClass="ficha__cerrar" text="×"
+          <Button fx:id="botonCerrarFicha" styleClass="ficha__cerrar"
                   onAction="#cerrarFicha" accessibleText="%ficha.cerrar"
-                  accessibleHelp="Cierra el expediente y deja el listado a todo el ancho."/>
+                  accessibleHelp="Cierra el expediente y deja el listado a todo el ancho.">
+            <graphic>
+              <SVGPath styleClass="cerrar__aspa" fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.7"
+                       content="M6 6 18 18M18 6 6 18"/>
+            </graphic>
+          </Button>
         </HBox>
         <StackPane VBox.vgrow="ALWAYS">
           <fx:include fx:id="ficha" source="ficha.fxml"/>
@@ -283,8 +288,12 @@
       </StackPane>
       <Label fx:id="fotoPie" styleClass="visor__pie"/>
     </VBox>
-    <Button fx:id="cerrarVisor" styleClass="visor__cerrar" text="×" onAction="#cerrarFoto"
+    <Button fx:id="cerrarVisor" styleClass="visor__cerrar" onAction="#cerrarFoto"
             accessibleText="%ficha.cerrarFoto" StackPane.alignment="TOP_RIGHT">
+      <graphic>
+        <SVGPath styleClass="cerrar__aspa" fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.7"
+                 content="M5 5l14 14M19 5 5 19"/>
+      </graphic>
       <StackPane.margin>
         <Insets top="18" right="22"/>
       </StackPane.margin>
