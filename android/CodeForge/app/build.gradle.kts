@@ -75,3 +75,37 @@ dependencies {
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
+
+val detektCli by configurations.creating
+val jacocoCli by configurations.creating
+dependencies {
+    detektCli("io.gitlab.arturbosch.detekt:detekt-cli:1.23.8")
+    jacocoCli("org.jacoco:org.jacoco.cli:0.8.14:nodeps")
+}
+
+tasks.register<JavaExec>("detekt") {
+    group = "verification"
+    description = "Analyze every handwritten Kotlin source with Detekt defaults."
+    classpath = detektCli
+    mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
+    args("--input", "src", "--build-upon-default-config", "--language-version", "2.2",
+        "--report", "html:build/reports/detekt/detekt.html", "--report", "xml:build/reports/detekt/detekt.xml")
+}
+
+tasks.named("check") { dependsOn("detekt") }
+
+tasks.register<JavaExec>("combinedCoverage") {
+    group = "verification"
+    description = "Combine existing JVM and device coverage without excluding application classes."
+    classpath = jacocoCli
+    mainClass.set("org.jacoco.cli.internal.Main")
+    val reportDirectory = layout.buildDirectory.dir("reports/coverage/combined")
+    doFirst { reportDirectory.get().asFile.mkdirs() }
+    args("report")
+    args(fileTree("build/outputs/unit_test_code_coverage") { include("**/*.exec") }.files.map { it.absolutePath })
+    args(fileTree("build/verification") { include("*-coverage.ec") }.files.map { it.absolutePath })
+    args("--classfiles", "build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes",
+        "--classfiles", "build/intermediates/javac/debug/compileDebugJavaWithJavac/classes",
+        "--sourcefiles", "src/main/java", "--html", "build/reports/coverage/combined",
+        "--xml", "build/reports/coverage/combined/report.xml")
+}
