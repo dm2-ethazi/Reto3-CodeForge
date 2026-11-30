@@ -24,9 +24,11 @@ class AnuCache(private val directory: File, private val serverIdentity: String) 
     private val source get() = File(directory, "anuario.source")
 
     suspend fun read(): AnuSnapshot = withContext(Dispatchers.IO) {
-        if (!file.isFile || !source.isFile || source.readText() != serverIdentity) throw IOException("No hay una caché válida de este servidor")
+        if (!file.isFile || !source.isFile) throw IOException("No hay una caché válida de este servidor")
+        val identity = source.readLines()
+        if (identity.size != 2 || identity[0] != serverIdentity) throw IOException("No hay una caché válida de este servidor")
         if (file.length() > AnuCodec.MAX_BYTES) throw IOException("La caché supera el límite de lectura")
-        AnuCodec.decode(file.readBytes())
+        AnuCodec.decode(file.readBytes(), identity[1])
     }
 
     suspend fun offline(): AnuSnapshot = read().also { snapshot ->
@@ -74,7 +76,13 @@ class AnuCache(private val directory: File, private val serverIdentity: String) 
             try {
                 FileOutputStream(temporary).use { output -> output.write(bytes); output.fd.sync() }
                 Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-                source.writeText(serverIdentity)
+                val metadata = File.createTempFile("anuario-source-", ".tmp", directory)
+                try {
+                    FileOutputStream(metadata).use { output ->
+                        output.write("$serverIdentity\n${sha256(bytes)}".toByteArray(Charsets.UTF_8)); output.fd.sync()
+                    }
+                    Files.move(metadata.toPath(), source.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                } finally { metadata.delete() }
             } finally { temporary.delete() }
             lastCheck = System.currentTimeMillis()
             use.value = CacheUse(generatedAt = snapshot.metadata.generadoEn, stale = snapshot.isStale())

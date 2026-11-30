@@ -6,8 +6,21 @@ import com.codeforge.codeforge.data.createApi
 import com.codeforge.codeforge.data.AnuCache
 import com.codeforge.codeforge.data.CharacterRepository
 import com.codeforge.codeforge.data.sha256
+import kotlinx.coroutines.launch
 
 class AnuarioApplication : Application() {
+    private val applicationScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    val catalogueVersion = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    fun onServerMutation() {
+        catalogueVersion.value += 1
+        val snapshot = cache()
+        val service = api()
+        applicationScope.launch {
+            try { snapshot.refresh(service, true) }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (error: Exception) { snapshot.use.value = snapshot.use.value.copy(warning = error.message) }
+        }
+    }
     val networkRecovered = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override fun onCreate() {
         super.onCreate()

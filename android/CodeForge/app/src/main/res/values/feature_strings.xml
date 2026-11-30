@@ -50,4 +50,6 @@
     <string name="gps_toggle">Iniciar o detener GPS</string>
     <string name="location_help">Usa el GPS o introduce coordenadas manualmente si no hay permiso o señal.</string>
     <string name="location_waiting">Esperando ubicación. Puedes escribir las coordenadas manualmente.</string>
+    <string name="upload_cancelled">Envío cancelado. Comprueba la ficha antes de volver a intentarlo.</string>
+    <string name="cancel_upload">Cancelar envío</string>
 </resources>

@@ -73,12 +73,15 @@ class DetailFragment : ApiAccessFragment() {
         val offline = application.cache().use.value.offline
         if (application.session.canEdit && !offline) {
             form.action(R.string.photo_label) {
+                findNavController().currentBackStackEntry?.savedStateHandle?.set("refreshAfterEdit", true)
                 findNavController().navigate(R.id.photoFragment, Bundle().apply { putString("characterId", person.id) })
             }
             form.action(R.string.video_label) {
+                findNavController().currentBackStackEntry?.savedStateHandle?.set("refreshAfterEdit", true)
                 findNavController().navigate(R.id.videoFragment, Bundle().apply { putString("characterId", person.id) })
             }
             form.action(R.string.save_location) {
+                findNavController().currentBackStackEntry?.savedStateHandle?.set("refreshAfterEdit", true)
                 findNavController().navigate(R.id.locationFragment, Bundle().apply { putString("characterId", person.id) })
             }
         }
@@ -120,5 +123,14 @@ class DetailFragment : ApiAccessFragment() {
         } else field(R.string.video_label, null)
     }
     override fun onStop() { player?.stopPlayback(); super.onStop() }
+    override fun onResume() {
+        super.onResume()
+        val saved = findNavController().currentBackStackEntry?.savedStateHandle
+        val edited = saved?.remove<Boolean>("characterChanged") == true
+        if (saved?.remove<Boolean>("refreshAfterEdit") == true || edited) {
+            application.cache().requestNetworkRetry()
+            model.refresh()
+        }
+    }
     override fun onDestroyView() { player?.stopPlayback(); player = null; content = null; super.onDestroyView() }
 }

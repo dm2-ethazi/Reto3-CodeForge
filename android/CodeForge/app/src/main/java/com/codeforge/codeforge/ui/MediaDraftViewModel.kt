@@ -15,12 +15,17 @@ import com.codeforge.codeforge.AnuarioApplication
 import com.codeforge.codeforge.data.LocalMedia
 import com.codeforge.codeforge.data.MediaPolicy
 
-data class DraftOperation(val busy: Boolean = false, val progress: Int = 0, val complete: Boolean = false, val error: Throwable? = null)
+data class DraftOperation(val busy: Boolean = false, val progress: Int = 0, val complete: Boolean = false, val error: Throwable? = null, val cancelled: Boolean = false)
 
 class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     val characterId: String = requireNotNull(saved["characterId"])
     val selected = saved.getStateFlow<String?>("draft", null)
     val operation = MutableStateFlow(DraftOperation())
+    private var operationJob: kotlinx.coroutines.Job? = null
+    fun cancelOperation() {
+        operationJob?.cancel()
+        operation.value = DraftOperation(cancelled = true)
+    }
     private val directory = File(app.cacheDir, "captures").apply { mkdirs() }
     fun newFile(extension: String): File = File.createTempFile("capture-", ".$extension", directory)
     fun select(file: File) {
@@ -40,7 +45,7 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
     fun importVideo(uri: Uri) { importMedia(uri, true) }
     private fun importMedia(uri: Uri, video: Boolean) {
         if (operation.value.busy) return
-        viewModelScope.launch {
+        operationJob = viewModelScope.launch {
             operation.value = DraftOperation(busy = true)
             try {
                 val file = withContext(Dispatchers.IO) {
@@ -63,7 +68,7 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
     private fun upload(video: Boolean) {
         val file = selected.value?.let(::File) ?: return
         if (operation.value.busy) return
-        viewModelScope.launch {
+        operationJob = viewModelScope.launch {
             operation.value = DraftOperation(busy = true)
             try {
                 val repository = (getApplication<Application>() as AnuarioApplication).mediaRepository()
@@ -71,10 +76,12 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
                     operation.value = DraftOperation(busy = true, progress = it)
                 }
                 if (video) repository.uploadVideo(characterId, file, progress) else repository.uploadImage(characterId, file, progress)
+                (getApplication<Application>() as AnuarioApplication).onServerMutation()
                 clear()
                 operation.value = DraftOperation(complete = true)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { operation.value = DraftOperation(error = error) }
         }
     }
+    override fun onCleared() { operationJob?.cancel(); clear(); super.onCleared() }
 }

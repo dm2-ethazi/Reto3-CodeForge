@@ -79,6 +79,14 @@ class YearbookFragment : ApiAccessFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
+                    application.catalogueVersion.collect { version ->
+                        if (model.observedCatalogueVersion != version) {
+                            model.observedCatalogueVersion = version
+                            characters.refresh()
+                        }
+                    }
+                }
+                launch {
                     application.cache().use.collect { cache ->
                         offlineBanner.isVisible = cache.offline || cache.warning != null
                         offlineBanner.text = if (cache.offline) getString(R.string.offline_label, cache.generatedAt.orEmpty()) +

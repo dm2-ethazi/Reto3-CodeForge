@@ -50,4 +50,6 @@
     <string name="gps_toggle">Hasi edo gelditu GPSa</string>
     <string name="location_help">Erabili GPSa edo idatzi koordenatuak eskuz, baimenik edo seinalerik ez badago.</string>
     <string name="location_waiting">Kokapenaren zain. Koordenatuak eskuz idatz ditzakezu.</string>
+    <string name="upload_cancelled">Bidalketa bertan behera utzi da. Egiaztatu fitxa berriro saiatu aurretik.</string>
+    <string name="cancel_upload">Utzi bidalketa</string>
 </resources>

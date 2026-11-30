@@ -55,6 +55,7 @@ class LocationViewModel(app: Application, private val saved: SavedStateHandle) :
                 val location = MediaPolicy.location(draft.latitude.replace(',', '.').toDoubleOrNull(),
                     draft.longitude.replace(',', '.').toDoubleOrNull(), draft.place)
                 application.mediaRepository().saveLocation(characterId, location)
+                application.onServerMutation()
                 state.value = state.value.copy(busy = false, complete = true)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { state.value = state.value.copy(busy = false, error = error) }

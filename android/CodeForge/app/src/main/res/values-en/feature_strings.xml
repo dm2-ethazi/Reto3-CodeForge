@@ -50,4 +50,6 @@
     <string name="gps_toggle">Start or stop GPS</string>
     <string name="location_help">Use GPS or enter coordinates manually if permission or signal is unavailable.</string>
     <string name="location_waiting">Waiting for location. You can enter coordinates manually.</string>
+    <string name="upload_cancelled">Upload cancelled. Check the character before retrying.</string>
+    <string name="cancel_upload">Cancel upload</string>
 </resources>

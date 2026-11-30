@@ -52,6 +52,7 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class YearbookViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val application = app as AnuarioApplication
+    var observedCatalogueVersion = application.catalogueVersion.value
     val baseUrl = application.session.baseUrl
     private val api = application.api()
     val query = saved.getStateFlow("query", "")

@@ -53,7 +53,7 @@ class VideoFragment : ApiAccessFragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val form = requireContext().form()
-        form.action(R.string.back) { findNavController().popBackStack() }
+        form.action(R.string.back) { model.cancelOperation(); findNavController().popBackStack() }.tag = "cancel"
         form.label(getString(R.string.video_label), true)
         status = form.label(getString(R.string.video_permission_help))
         preview = PreviewView(requireContext()).also {
@@ -79,6 +79,7 @@ class VideoFragment : ApiAccessFragment() {
             discardRecording = true; recording?.stop(); model.clear(); requestCamera()
         }
         form.action(R.string.send_video) { withApiAccess { model.uploadVideo() } }
+        form.action(R.string.cancel_upload) { model.cancelOperation() }.tag = "cancel"
         return requireContext().scroll(form)
     }
 
@@ -97,10 +98,11 @@ class VideoFragment : ApiAccessFragment() {
                 launch { model.operation.collect { operation ->
                     (preview?.parent as? LinearLayout)?.let { form ->
                         for (index in 0 until form.childCount) {
-                            (form.getChildAt(index) as? com.google.android.material.button.MaterialButton)?.isEnabled = !operation.busy
+                            (form.getChildAt(index) as? com.google.android.material.button.MaterialButton)?.let { it.isEnabled = it.tag == "cancel" || !operation.busy }
                         }
                     }
                     if (operation.busy) status?.announceStatus(getString(R.string.upload_progress, operation.progress))
+                    if (operation.cancelled) status?.announceStatus(getString(R.string.upload_cancelled))
                     operation.error?.let { status?.announceStatus(it.userMessage(requireContext())) }
                     if (operation.complete) {
                         findNavController().previousBackStackEntry?.savedStateHandle?.set("characterChanged", true)
