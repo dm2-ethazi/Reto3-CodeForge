@@ -194,6 +194,10 @@ class CapturaAnuarioTest {
                                 ficha.mostrar(sinRetrato());
                                 raiz.applyCss();
                                 raiz.layout();
+                                if (raiz.lookup(".retrato__ampliar") instanceof javafx.scene.control.Button lupa
+                                        && lupa.isVisible()) {
+                                    fallos.add(new AssertionError("Sin foto no debe ofrecerse la ampliación."));
+                                }
                                 ImageIO.write(aImagen(escena.snapshot(null)), "png",
                                         destino.resolveSibling("anuario-sin-retrato.png").toFile());
                                 // Con autorretrato y sin retrato de catálogo: se pinta la foto subida.
@@ -202,6 +206,28 @@ class CapturaAnuarioTest {
                                 raiz.layout();
                                 ImageIO.write(aImagen(escena.snapshot(null)), "png",
                                         destino.resolveSibling("anuario-autorretrato.png").toFile());
+                                // Foto a pantalla completa: se pulsa en cualquier punto del medallón.
+                                if (raiz.lookup(".retrato__ampliar") instanceof javafx.scene.control.Button lupa) {
+                                    if (lupa.getWidth() + 0.5 < 108 || lupa.getHeight() + 0.5 < 108) {
+                                        fallos.add(new AssertionError("El medallón no se puede pulsar entero: "
+                                                + lupa.getWidth() + "×" + lupa.getHeight()));
+                                    }
+                                    lupa.fire();
+                                }
+                                if (raiz.lookup("#visor") instanceof javafx.scene.Node capa) {
+                                    capa.setOpacity(1);
+                                }
+                                raiz.applyCss();
+                                raiz.layout();
+                                ImageIO.write(aImagen(escena.snapshot(null)), "png",
+                                        destino.resolveSibling("ficha-foto.png").toFile());
+                                if (raiz.lookup(".visor__cerrar") instanceof javafx.scene.control.Button cerrar) {
+                                    cerrar.fire();
+                                }
+                                if (raiz.lookup("#visor") instanceof javafx.scene.Node capa) {
+                                    capa.setVisible(false);
+                                    capa.setManaged(false);
+                                }
                                 // Ficha cerrada: el panel se va y la tabla se queda a lo ancho.
                                 if (raiz.lookup(".table-view") instanceof javafx.scene.control.TableView<?> tabla) {
                                     tabla.getSelectionModel().clearSelection();

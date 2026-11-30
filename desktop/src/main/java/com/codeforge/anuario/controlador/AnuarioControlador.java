@@ -28,6 +28,7 @@ import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
 import com.codeforge.anuario.utiles.Iconos;
 import com.codeforge.anuario.utiles.Recortes;
+import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -166,7 +167,14 @@ public final class AnuarioControlador implements AutoCloseable {
     /** Atajos de teclado activos de esta pantalla. */
     private final List<KeyCombination> atajos = new ArrayList<>();
 
+    /** Atajo de Esc mientras la foto está abierta, o {@code null}. */
+    private KeyCombination atajoFoto;
+
     @FXML private BorderPane raiz;
+    @FXML private StackPane visor;
+    @FXML private ImageView fotoGrande;
+    @FXML private Label fotoPie;
+    @FXML private Button cerrarVisor;
     @FXML private VBox panelFicha;
     @FXML private Label cuenta;
     @FXML private Label chipRol;
@@ -238,6 +246,9 @@ public final class AnuarioControlador implements AutoCloseable {
         pistaFila = new Tooltip(I18n.t("tooltip.fila"));
         marcarConexion(EstadoConexion.CONECTADA);
         marcarIdioma();
+        ficha.setAmpliar(this::mostrarFoto);
+        visor.widthProperty().addListener((observable, viejo, nuevo) -> ajustarFoto());
+        visor.heightProperty().addListener((observable, viejo, nuevo) -> ajustarFoto());
 
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -281,6 +292,66 @@ public final class AnuarioControlador implements AutoCloseable {
 
         cargarCasas();
         cargarPagina(1);
+    }
+
+    // --- Foto del retrato ----------------------------------------------------
+
+    /**
+     * Enseña el retrato a pantalla completa sobre la ventana.
+     *
+     * @param foto retrato con el nombre y la casa del personaje
+     */
+    void mostrarFoto(FichaControlador.Foto foto) {
+        if (foto == null || foto.imagen() == null) {
+            return;
+        }
+        fotoGrande.setImage(foto.imagen());
+        fotoPie.setText(foto.casa() == null || foto.casa().isBlank()
+                ? foto.nombre() : foto.nombre() + " · " + foto.casa());
+        ajustarFoto();
+        visor.setVisible(true);
+        visor.setManaged(true);
+        visor.setOpacity(0);
+        FadeTransition fundido = new FadeTransition(Duration.millis(120), visor);
+        fundido.setToValue(1);
+        fundido.play();
+        if (escena != null && atajoFoto == null) {
+            atajoFoto = new KeyCodeCombination(KeyCode.ESCAPE);
+            escena.getAccelerators().put(atajoFoto, this::cerrarFoto);
+        }
+        cerrarVisor.requestFocus();
+    }
+
+    /** Cierra la foto y devuelve el foco al retrato. */
+    @FXML
+    private void cerrarFoto() {
+        if (!visor.isVisible()) {
+            return;
+        }
+        FadeTransition fundido = new FadeTransition(Duration.millis(120), visor);
+        fundido.setToValue(0);
+        fundido.setOnFinished(evento -> {
+            visor.setVisible(false);
+            visor.setManaged(false);
+            fotoGrande.setImage(null);
+        });
+        fundido.play();
+        if (escena != null && atajoFoto != null) {
+            escena.getAccelerators().remove(atajoFoto);
+            atajoFoto = null;
+        }
+        ficha.enfocarRetrato();
+    }
+
+    /** Encaja la foto en el 80 % de la ventana sin recortarla. */
+    private void ajustarFoto() {
+        if (!visor.isVisible()) {
+            return;
+        }
+        double ancho = visor.getWidth() > 0 ? visor.getWidth() : raiz.getWidth();
+        double alto = visor.getHeight() > 0 ? visor.getHeight() : raiz.getHeight();
+        fotoGrande.setFitWidth(Math.max(160, ancho * 0.8));
+        fotoGrande.setFitHeight(Math.max(160, alto * 0.78));
     }
 
     // --- Accesibilidad ------------------------------------------------------
@@ -339,6 +410,10 @@ public final class AnuarioControlador implements AutoCloseable {
     /** Quita los atajos de la escena antes de cambiar de pantalla. */
     private void retirarAtajos() {
         if (escena != null) {
+            if (atajoFoto != null) {
+                escena.getAccelerators().remove(atajoFoto);
+                atajoFoto = null;
+            }
             atajos.forEach(atajo -> escena.getAccelerators().remove(atajo));
         }
         atajos.clear();
