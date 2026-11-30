@@ -52,4 +52,8 @@
     <string name="location_waiting">Kokapenaren zain. Koordenatuak eskuz idatz ditzakezu.</string>
     <string name="upload_cancelled">Bidalketa bertan behera utzi da. Egiaztatu fitxa berriro saiatu aurretik.</string>
     <string name="cancel_upload">Utzi bidalketa</string>
+    <string name="theme_light">Modu argia</string>
+    <string name="appearance">Itxura</string>
+    <string name="theme_dark">Modu iluna</string>
+    <string name="theme_system">Sistemaren arabera</string>
 </resources>

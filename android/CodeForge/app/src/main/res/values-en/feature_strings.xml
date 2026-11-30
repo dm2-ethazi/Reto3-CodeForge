@@ -52,4 +52,8 @@
     <string name="location_waiting">Waiting for location. You can enter coordinates manually.</string>
     <string name="upload_cancelled">Upload cancelled. Check the character before retrying.</string>
     <string name="cancel_upload">Cancel upload</string>
+    <string name="theme_light">Light mode</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_dark">Dark mode</string>
+    <string name="theme_system">System default</string>
 </resources>

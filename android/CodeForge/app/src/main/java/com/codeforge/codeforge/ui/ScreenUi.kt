@@ -56,5 +56,5 @@ fun LinearLayout.input(title: Int, type: Int = android.text.InputType.TYPE_CLASS
 
 fun View.announceStatus(value: CharSequence) {
     accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-    if (this is TextView) text = value
+    if (this is TextView && text.toString() != value.toString()) text = value
 }

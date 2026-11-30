@@ -24,6 +24,9 @@ class AnuarioApplication : Application() {
     val networkRecovered = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override fun onCreate() {
         super.onCreate()
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+            getSharedPreferences("appearance", MODE_PRIVATE).getInt("night_mode", androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
+        )
         val connectivity = getSystemService(android.net.ConnectivityManager::class.java)
         connectivity.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) { networkRecovered.tryEmit(Unit) }

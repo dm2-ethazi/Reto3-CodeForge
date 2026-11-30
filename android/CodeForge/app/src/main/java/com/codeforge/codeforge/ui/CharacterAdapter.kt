@@ -27,6 +27,7 @@ class CharacterAdapter(private val baseUrl: String, private val onClick: (String
         val ui = holder.ui
         ui.root.setOnClickListener { onClick(character.id) }
         ui.root.isFocusable = true
+        androidx.core.view.ViewCompat.setScreenReaderFocusable(ui.root, true)
         ui.name.text = character.nombre
         ui.house.text = if (character.casa == "SinCasa") ui.root.context.getString(R.string.no_house) else character.casa
         ui.role.text = character.rol ?: ui.root.context.getString(R.string.role_unknown)

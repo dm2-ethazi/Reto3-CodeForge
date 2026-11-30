@@ -3,22 +3,22 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/night"
+    android:background="?android:colorBackground"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/night"
+        android:background="?android:colorBackground"
         android:paddingHorizontal="4dp"
         app:title="@string/app_name"
-        app:titleTextColor="@color/parchment" />
+        app:titleTextColor="?attr/colorOnSurface" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/green"
+        android:background="@color/green" android:theme="@style/ThemeOverlay.CodeForge.Header"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="20dp">
@@ -50,7 +50,7 @@
             android:layout_marginTop="8dp"
             android:fontFamily="serif"
             android:text="@string/yearbook_title"
-            android:textColor="@color/parchment"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="28sp" />
 
         <TextView
@@ -84,7 +84,7 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:textColor="@color/parchment" />
+            android:textColor="?attr/colorOnSurface" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <HorizontalScrollView
@@ -111,7 +111,7 @@
         android:letterSpacing="0.08"
         android:paddingHorizontal="16dp"
         android:paddingBottom="8dp"
-        android:textColor="@color/gold"
+        android:textColor="?attr/colorSecondary"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -154,7 +154,7 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="@color/parchment"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -167,7 +167,7 @@
             android:layout_marginTop="8dp"
             android:minHeight="48dp"
             android:text="@string/retry"
-            android:textColor="@color/parchment"
+            android:textColor="?attr/colorOnSurface"
             app:strokeColor="@color/parchment" />
     </LinearLayout>
 
@@ -179,7 +179,7 @@
         android:gravity="center"
         android:padding="24dp"
         android:text="@string/empty"
-        android:textColor="@color/parchment_muted"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView

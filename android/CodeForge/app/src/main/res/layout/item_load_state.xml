@@ -20,7 +20,7 @@
         android:layout_marginTop="8dp"
         android:accessibilityLiveRegion="polite"
         android:gravity="center"
-        android:textColor="@color/parchment_muted"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp" />
 
     <com.google.android.material.button.MaterialButton

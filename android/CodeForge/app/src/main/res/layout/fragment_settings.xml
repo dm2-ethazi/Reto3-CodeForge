@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/night"
+    android:background="?android:colorBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -14,7 +14,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/green"
+            android:background="@color/green" android:theme="@style/ThemeOverlay.CodeForge.Header"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
             android:paddingTop="4dp"
@@ -41,7 +41,7 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="serif"
                 android:text="@string/settings"
-                android:textColor="@color/parchment"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="26sp" />
 
             <View
@@ -71,7 +71,7 @@
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
                     android:inputType="none"
-                    android:textColor="@color/parchment" />
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -89,7 +89,7 @@
                     android:importantForAutofill="no"
                     android:inputType="textUri"
                     android:maxLines="3"
-                    android:textColor="@color/parchment" />
+                    android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView

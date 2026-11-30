@@ -36,6 +36,23 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
         setUpLanguagePicker(ui)
+        (ui.save.parent as ViewGroup).let { parent ->
+            parent.addView(MaterialButton(requireContext()).apply {
+                setText(R.string.appearance)
+                setOnClickListener {
+                    val preferences = requireContext().getSharedPreferences("appearance", Context.MODE_PRIVATE)
+                    val modes = intArrayOf(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES)
+                    val labels = arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark))
+                    val current = modes.indexOf(preferences.getInt("night_mode", AppCompatDelegate.MODE_NIGHT_YES)).coerceAtLeast(0)
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.appearance)
+                        .setSingleChoiceItems(labels, current) { dialog, index ->
+                            preferences.edit().putInt("night_mode", modes[index]).apply()
+                            dialog.dismiss()
+                            AppCompatDelegate.setDefaultNightMode(modes[index])
+                        }.show()
+                }
+            })
+        }
         val status = TextView(requireContext()).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         val check = MaterialButton(requireContext()).apply {
             text = getString(R.string.check_server)

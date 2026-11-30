@@ -46,11 +46,11 @@ fun Chip.applyHouseAccent(colorRes: Int) {
     chipStrokeColor = ColorStateList.valueOf(accent.background)
     chipBackgroundColor = ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(accent.background, ContextCompat.getColor(context, R.color.night)),
+        intArrayOf(accent.background, com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface)),
     )
     setTextColor(ColorStateList(
         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-        intArrayOf(accent.foreground, ContextCompat.getColor(context, R.color.parchment)),
+        intArrayOf(accent.foreground, com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)),
     ))
 }
 
