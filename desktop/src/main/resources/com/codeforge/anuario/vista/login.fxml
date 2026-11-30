@@ -47,14 +47,14 @@
                   minHeight="30" prefHeight="30" maxHeight="30"/>
           <VBox spacing="5">
             <Label styleClass="lockup__word" text="CODEFORGE"/>
-            <Label styleClass="lockup__sub" text="ANUARIO DIGITAL DE HOGWARTS"/>
+            <Label styleClass="lockup__sub" text="%login.marca"/>
           </VBox>
         </HBox>
 
         <Region VBox.vgrow="ALWAYS"/>
 
         <Label styleClass="acceso__rotulo" text="RETO 3 · CLIENTE 1.0"/>
-        <Label styleClass="acceso__titulo" text="Entra al&#10;anuario">
+        <Label styleClass="acceso__titulo" text="%login.entrada">
           <VBox.margin>
             <Insets top="12"/>
           </VBox.margin>
@@ -66,19 +66,19 @@
           </VBox.margin>
         </Region>
         <Label styleClass="acceso__lema" wrapText="true" maxWidth="300"
-               text="Cada ficha, un retrato. Cada casa, una historia. Los permisos vienen dados por tu rol."/>
+               text="%login.leyenda"/>
 
         <Region VBox.vgrow="ALWAYS"/>
 
         <Label styleClass="acceso__colofon" wrapText="true"
-               text="Cliente 1.0 · API 1.0.0&#10;Windows y Linux · un solo JAR"/>
+               text="%login.pie"/>
       </VBox>
 
       <VBox styleClass="acceso__form" HBox.hgrow="ALWAYS" alignment="CENTER">
         <VBox styleClass="certificado" maxWidth="372" prefWidth="372">
           <VBox styleClass="certificado__interior">
-            <Label styleClass="formulario__eyebrow" text="ACCESO AL ANUARIO"/>
-            <Label styleClass="formulario__titulo" text="Identifícate">
+            <Label styleClass="formulario__eyebrow" text="%login.acceso"/>
+            <Label styleClass="formulario__titulo" text="%login.titular">
               <VBox.margin>
                 <Insets top="8" bottom="20"/>
               </VBox.margin>
@@ -86,19 +86,19 @@
 
             <VBox spacing="14">
               <VBox spacing="6">
-                <Label styleClass="campo__etiqueta" text="_Correo" labelFor="$correo" mnemonicParsing="true"/>
-                <TextField fx:id="correo" styleClass="entrada" promptText="nombre@anuario.local"
-                           accessibleText="Correo"
+                <Label styleClass="campo__etiqueta" text="%login.mnemoCorreo" labelFor="$correo" mnemonicParsing="true"/>
+                <TextField fx:id="correo" styleClass="entrada" promptText="%login.correoPlaceholder"
+                           accessibleText="%login.correo"
                            accessibleHelp="La cuenta que te entregó el equipo del anuario."/>
               </VBox>
 
               <VBox spacing="6">
-                <Label styleClass="campo__etiqueta" text="_Contraseña" labelFor="$clave" mnemonicParsing="true"/>
+                <Label styleClass="campo__etiqueta" text="%login.mnemoContrasena" labelFor="$clave" mnemonicParsing="true"/>
                 <StackPane styleClass="con-ojo" minHeight="40" maxHeight="40">
-                  <PasswordField fx:id="clave" styleClass="entrada" promptText="Tu contraseña"
-                                 accessibleText="Contraseña"
+                  <PasswordField fx:id="clave" styleClass="entrada" promptText="%login.passwordPlaceholder"
+                                 accessibleText="%login.contrasena"
                                  accessibleHelp="La contraseña no se guarda: la sesión vive solo en memoria."/>
-                  <TextField fx:id="claveVisible" styleClass="entrada" promptText="Tu contraseña"
+                  <TextField fx:id="claveVisible" styleClass="entrada" promptText="%login.passwordPlaceholder"
                              visible="false" managed="false" accessibleText="Contraseña visible"
                              accessibleHelp="Contraseña visible; el botón del ojo vuelve a ocultarla."/>
                   <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
@@ -136,7 +136,7 @@
               </VBox>
             </HBox>
 
-            <Button fx:id="botonEntrar" styleClass="boton-primario" text="_Entrar" mnemonicParsing="true"
+            <Button fx:id="botonEntrar" styleClass="boton-primario" text="%login.mnemoEntrar" mnemonicParsing="true"
                     onAction="#entrar" maxWidth="Infinity" minHeight="42" defaultButton="true"
                     accessibleText="Entrar en el anuario"
                     accessibleHelp="Alt+E también entra; Intro lo hace desde cualquier campo.">
@@ -150,13 +150,13 @@
             </Button>
 
             <HBox styleClass="atajos" spacing="10">
-              <Label text="INTRO PARA ENTRAR"/>
+              <Label text="%login.ayudaIntro"/>
               <Region HBox.hgrow="ALWAYS"/>
-              <Label text="F1 · AYUDA"/>
+              <Label text="%login.ayuda"/>
             </HBox>
 
             <Label styleClass="formulario__nota" wrapText="true" maxWidth="292"
-                   text="La contraseña no se guarda en el equipo: el token de sesión vive en memoria y caduca a los 30 minutos."/>
+                   text="%login.nota"/>
           </VBox>
         </VBox>
       </VBox>
@@ -167,10 +167,10 @@
     <Label fx:id="conexion" styleClass="conexion" accessibleText="Estado de la conexión"/>
     <Label fx:id="servidor" styleClass="aviso__meta" text=""/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="enlace-pie" text="Ajustes del servidor" onAction="#abrirAjustes"
-            accessibleText="Ajustes del servidor"
+    <Button styleClass="enlace-pie" text="%login.servidor" onAction="#abrirAjustes"
+            accessibleText="%login.servidor"
             accessibleHelp="Cambia la dirección de la API; se aplica al reiniciar."/>
-    <Button styleClass="enlace-pie" text="F1 · Ayuda" onAction="#abrirAyuda"
+    <Button styleClass="enlace-pie" text="%barra.ayuda.atajo" onAction="#abrirAyuda"
             accessibleText="Abrir la ayuda"/>
   </HBox>
 </VBox>

@@ -1,5 +1,6 @@
 package com.codeforge.anuario.navegacion;
 
+import com.codeforge.anuario.utiles.I18n;
 import com.codeforge.anuario.utiles.Tipografia;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -59,6 +60,7 @@ public final class Dialogos {
         }
         FXMLLoader cargador = new FXMLLoader(vista);
         cargador.setControllerFactory(tipo -> controlador);
+        cargador.setResources(I18n.bundle());
         try {
             Stage ventana = new Stage();
             Parent contenido = cargador.load();
@@ -105,7 +107,7 @@ public final class Dialogos {
             }
         }
 
-        Label eyebrow = new Label("ANUARIO · CODEFORGE");
+        Label eyebrow = new Label(I18n.t("app.anuario") + " · CODEFORGE");
         eyebrow.getStyleClass().add("dialogo__eyebrow");
         Label nombre = new Label(titulo);
         nombre.getStyleClass().add("dialogo__titulo");
@@ -117,7 +119,7 @@ public final class Dialogos {
         cerrar.getStyleClass().add("dialogo__cerrar");
         cerrar.setGraphic(iconoCerrar());
         cerrar.setCancelButton(true);
-        cerrar.setAccessibleText("Cerrar");
+        cerrar.setAccessibleText(I18n.t("comun.cerrar"));
         cerrar.setOnAction(evento -> ventana.close());
 
         HBox cabecera = new HBox(12, textos, cerrar);

@@ -25,7 +25,7 @@
   <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
       <Label fx:id="titulo" styleClass="dialogo__titulo"/>
-      <Label styleClass="dialogo__subtitulo" text="Los campos con asterisco son obligatorios"/>
+      <Label styleClass="dialogo__subtitulo" text="%editor.obligatorios"/>
     </VBox>
     <Button styleClass="dialogo__cerrar" onAction="#cancelar" cancelButton="true"
             accessibleText="Cerrar sin guardar">
@@ -38,54 +38,54 @@
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
     <VBox spacing="4">
-      <Label styleClass="campo__etiqueta" text="Nombre *" labelFor="$nombre"/>
+      <Label styleClass="campo__etiqueta" text="%editor.nombre" labelFor="$nombre"/>
       <TextField fx:id="nombre" styleClass="entrada" promptText="Nymphadora Tonks"
                  accessibleText="Nombre" accessibleHelp="Obligatorio. Es el nombre que se verá en el anuario."/>
     </VBox>
 
     <HBox spacing="16">
       <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="Casa" labelFor="$casa"/>
-        <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity" accessibleText="Casa"
+        <Label styleClass="campo__etiqueta" text="%editor.campoCasa" labelFor="$casa"/>
+        <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity" accessibleText="%editor.campoCasa"
                   accessibleHelp="Casa de Hogwarts a la que pertenece la ficha."/>
       </VBox>
       <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="Rol" labelFor="$rol"/>
-        <TextField fx:id="rol" styleClass="entrada" promptText="Auror" accessibleText="Rol"/>
+        <Label styleClass="campo__etiqueta" text="%editor.campoRol" labelFor="$rol"/>
+        <TextField fx:id="rol" styleClass="entrada" promptText="Auror" accessibleText="%editor.campoRol"/>
       </VBox>
     </HBox>
 
     <VBox fx:id="cajaSlug" spacing="4">
-      <Label styleClass="campo__etiqueta" text="Slug"/>
+      <Label styleClass="campo__etiqueta" text="%editorial.slug"/>
       <TextField fx:id="slug" styleClass="slug" editable="false" focusTraversable="false"
-                 accessibleText="Slug"
+                 accessibleText="%editorial.slug"
                  accessibleHelp="Se genera a partir del nombre y no se edita."/>
     </VBox>
 
     <VBox spacing="6">
-      <Label styleClass="campo__etiqueta" text="Alias (máximo 10)"/>
+      <Label styleClass="campo__etiqueta" text="%editor.alias"/>
       <VBox styleClass="etiquetas" spacing="6">
         <FlowPane fx:id="etiquetasAlias" hgap="6" vgap="6" accessibleText="Alias de la ficha"/>
-        <TextField fx:id="alias" styleClass="entrada-etiqueta" promptText="Añadir alias y pulsar Intro"
+        <TextField fx:id="alias" styleClass="entrada-etiqueta" promptText="%editor.aliasPlaceholder"
                    accessibleText="Añadir alias"
                    accessibleHelp="Escribe un alias y pulsa Intro; se añade como etiqueta."/>
       </VBox>
     </VBox>
 
-    <Label styleClass="dialogo__seccion" text="VARITA"/>
+    <Label styleClass="dialogo__seccion" text="%ficha.varita"/>
 
     <HBox spacing="16">
       <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="Madera" labelFor="$madera"/>
+        <Label styleClass="campo__etiqueta" text="%editor.madera" labelFor="$madera"/>
         <TextField fx:id="madera" styleClass="entrada" promptText="Sauco" accessibleText="Madera de la varita"/>
       </VBox>
       <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="Núcleo" labelFor="$nucleo"/>
+        <Label styleClass="campo__etiqueta" text="%editor.nucleo" labelFor="$nucleo"/>
         <TextField fx:id="nucleo" styleClass="entrada" promptText="Pluma de fénix"
                    accessibleText="Núcleo de la varita"/>
       </VBox>
       <VBox spacing="4" prefWidth="130">
-        <Label styleClass="campo__etiqueta" text="Longitud (cm)" labelFor="$varitaLongitud"/>
+        <Label styleClass="campo__etiqueta" text="%editor.longitud" labelFor="$varitaLongitud"/>
         <TextField fx:id="varitaLongitud" styleClass="entrada" promptText="38"
                    accessibleText="Longitud de la varita en centímetros"
                    accessibleHelp="Entre 1 y 50 centímetros; admite coma decimal."/>
@@ -93,9 +93,9 @@
     </HBox>
 
     <VBox spacing="4">
-      <Label styleClass="campo__etiqueta" text="Descripción" labelFor="$descripcion"/>
+      <Label styleClass="campo__etiqueta" text="%editor.descripcion" labelFor="$descripcion"/>
       <TextArea fx:id="descripcion" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="Una o dos frases sobre el personaje" accessibleText="Descripción"
+                promptText="%editor.descripcionPlaceholder" accessibleText="%editor.descripcion"
                 accessibleHelp="Hasta 4000 caracteres."/>
     </VBox>
 
@@ -107,13 +107,13 @@
 
   <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
     <Label styleClass="dialogo__nota" wrapText="true"
-           text="El cambio se publica al instante para el resto de clientes."/>
+           text="%editorial.publica"/>
     <Region HBox.hgrow="ALWAYS"/>
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
-    <Button styleClass="boton-secundario" text="Cancelar" onAction="#cancelar" cancelButton="true"
+    <Button styleClass="boton-secundario" text="%comun.cancelar" onAction="#cancelar" cancelButton="true"
             accessibleText="Cancelar y cerrar sin guardar"/>
-    <Button fx:id="guardar" styleClass="boton-primario" text="Guardar ficha"
+    <Button fx:id="guardar" styleClass="boton-primario" text="%editor.guardar"
             onAction="#guardarFicha" defaultButton="true" accessibleText="Guardar la ficha"/>
   </HBox>
 </VBox>

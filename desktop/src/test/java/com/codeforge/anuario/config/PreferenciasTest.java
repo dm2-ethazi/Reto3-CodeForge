@@ -1,5 +1,6 @@
 package com.codeforge.anuario.config;
 
+import com.codeforge.anuario.modelo.Idioma;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,28 @@ class PreferenciasTest {
     @AfterEach
     void limpiar() {
         Preferencias.borrarServidor();
+        Preferencias.borrarIdioma();
+    }
+
+    @Test
+    void guardaYLeeElIdioma() {
+        Preferencias.guardarIdioma(Idioma.EU);
+
+        assertEquals(Idioma.EU, Preferencias.idioma());
+    }
+
+    @Test
+    void sinIdiomaGuardadoVuelveAlDelSistema() {
+        Preferencias.borrarIdioma();
+
+        Idioma esperado = Idioma.porDefecto();
+
+        assertEquals(esperado, Preferencias.idioma());
+    }
+
+    @Test
+    void avisaSiNoSeIndicaIdioma() {
+        assertThrows(IllegalArgumentException.class, () -> Preferencias.guardarIdioma(null));
     }
 
     @Test

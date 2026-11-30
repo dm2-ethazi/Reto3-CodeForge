@@ -7,6 +7,7 @@ import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.CacheServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
+import com.codeforge.anuario.utiles.I18n;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -85,12 +86,12 @@ public final class AjustesControlador {
     private void probarConexion() {
         String base = normalizar(direccion.getText());
         if (base == null) {
-            resultado.setText("La dirección no es válida.");
+            resultado.setText(I18n.t("aviso.direccion"));
             return;
         }
         probar.setDisable(true);
         progreso.setVisible(true);
-        resultado.setText("Probando…");
+        resultado.setText(I18n.t("aviso.probando"));
         Task<Long> tarea = new Task<>() {
             @Override
             protected Long call() throws Exception {
@@ -112,13 +113,13 @@ public final class AjustesControlador {
         };
         tarea.setOnSucceeded(evento -> {
             terminarPrueba();
-            resultado.setText("Conectado · " + tarea.getValue() + " ms");
+            resultado.setText(I18n.t("ajustes.conectado", tarea.getValue()));
         });
         tarea.setOnFailed(evento -> {
             terminarPrueba();
             Throwable causa = tarea.getException();
             REGISTRO.log(System.Logger.Level.DEBUG, "Fallo al probar la conexión", causa);
-            resultado.setText("Sin respuesta · " + (causa == null ? "error" : causa.getMessage()));
+            resultado.setText(I18n.t("ajustes.sinRespuesta", causa == null ? "error" : causa.getMessage()));
         });
         Thread hilo = new Thread(tarea, "ajustes-conexion");
         hilo.setDaemon(true);
@@ -130,7 +131,7 @@ public final class AjustesControlador {
     private void guardar() {
         String base = normalizar(direccion.getText());
         if (base == null) {
-            resultado.setText("La dirección no es válida: usa http o https.");
+            resultado.setText(I18n.t("aviso.direccionHttp"));
             direccion.requestFocus();
             return;
         }
@@ -138,15 +139,15 @@ public final class AjustesControlador {
         direccion.setText(base);
         cambiada = !base.equals(original);
         resultado.setText(cambiada
-                ? "Guardada. Reinicia la aplicación para usarla."
-                : "Guardada. Es la dirección que ya estaba en uso.");
+                ? I18n.t("ajustes.guardadaReinicia")
+                : I18n.t("ajustes.guardadaYaUsada"));
     }
 
     /** Abre el sobre de caché con el cliente actual. */
     @FXML
     private void abrirCache() {
         CacheControlador dialogo = new CacheControlador(new CacheServicio(api), api.origen());
-        Dialogos.abrir("cache.fxml", dialogo, "Caché del anuario", 680, 600, ventana());
+        Dialogos.abrir("cache.fxml", dialogo, I18n.t("cache.dialogo"), 680, 600, ventana());
     }
 
     /** Cierra el diálogo. */

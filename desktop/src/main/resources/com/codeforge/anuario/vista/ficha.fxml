@@ -24,7 +24,7 @@
 
   <VBox styleClass="ficha">
     <Label fx:id="vacio" styleClass="ficha__vacio" wrapText="true"
-           text="Selecciona una ficha del listado para ver su expediente."/>
+           text="%listado.vacio"/>
 
     <VBox fx:id="contenido" spacing="18" visible="false" managed="false">
       <HBox styleClass="ficha__cabeza" spacing="16" alignment="TOP_LEFT">
@@ -35,7 +35,7 @@
                        visible="false" accessibleText="Retrato del personaje"/>
             <Label fx:id="avatarIniciales" styleClass="retrato__iniciales"/>
           </StackPane>
-          <Label fx:id="avatarSello" styleClass="retrato__sello" text="RETRATO" StackPane.alignment="BOTTOM_CENTER"
+          <Label fx:id="avatarSello" styleClass="retrato__sello" text="%ficha.retrato" StackPane.alignment="BOTTOM_CENTER"
                  maxWidth="Infinity"/>
         </StackPane>
         <VBox styleClass="ficha__identidad" spacing="6" HBox.hgrow="ALWAYS">
@@ -56,19 +56,19 @@
           <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
 
-        <Label styleClass="dato__etiqueta" text="ALIAS" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <Label styleClass="dato__etiqueta" text="%ficha.alias" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <Label fx:id="datosAlias" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label styleClass="dato__etiqueta" text="VARITA" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <Label styleClass="dato__etiqueta" text="%ficha.varita" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <Label fx:id="varita" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-        <Label styleClass="dato__etiqueta" text="LUGAR" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <Label styleClass="dato__etiqueta" text="%ficha.lugar" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
         <Label fx:id="ubicacion" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-        <Label styleClass="dato__etiqueta" text="SLUG" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <Label styleClass="dato__etiqueta" text="%ficha.slug" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
         <Label fx:id="slug" styleClass="dato__valor dato__valor--mono" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="3"/>
       </GridPane>
@@ -76,10 +76,10 @@
       <Label fx:id="descripcion" styleClass="ficha__desc" wrapText="true"/>
 
       <VBox spacing="8">
-        <Label styleClass="ficha__seccion" text="FICHA EDITORIAL · BASEX"/>
+        <Label styleClass="ficha__seccion" text="%editorial.seccion"/>
         <FlowPane fx:id="etiquetas" hgap="6" vgap="6" accessibleText="Etiquetas editoriales"/>
         <Label fx:id="editorialVacio" styleClass="ficha__vacio-corto"
-               text="Citas y curiosidades viven solo en la base XML."/>
+               text="%ficha.notaXml"/>
       </VBox>
     </VBox>
   </VBox>

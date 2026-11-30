@@ -20,44 +20,44 @@
       styleClass="dialogo" spacing="10" prefWidth="720" prefHeight="640">
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__eyebrow" text="ANUARIO · XML EDITORIAL"/>
-    <Label fx:id="titulo" styleClass="dialogo__titulo" text="Editorial"/>
+    <Label styleClass="dialogo__eyebrow" text="%editorial.titulo"/>
+    <Label fx:id="titulo" styleClass="dialogo__titulo" text="%editorial.etiqueta"/>
     <HBox spacing="10" alignment="CENTER_LEFT">
-      <Label fx:id="documento" styleClass="dialogo__nota" text="Documento XML"/>
+      <Label fx:id="documento" styleClass="dialogo__nota" text="%cache.documento"/>
       <Region HBox.hgrow="ALWAYS"/>
       <Label fx:id="revision" styleClass="dialogo__nota"/>
     </HBox>
   </VBox>
 
   <Label styleClass="dialogo__nota" wrapText="true"
-         text="Este texto vive en BaseX, no en la base de datos. Escribe un párrafo por línea; las etiquetas van separadas por comas."/>
+         text="%editorial.nota"/>
 
   <VBox spacing="3" VBox.vgrow="ALWAYS">
-    <Label styleClass="campo__etiqueta" text="Biografía" labelFor="$biografia"/>
+    <Label styleClass="campo__etiqueta" text="%editorial.biografia" labelFor="$biografia"/>
     <TextArea fx:id="biografia" styleClass="entrada" prefRowCount="4" wrapText="true"
-              promptText="Un párrafo por línea" VBox.vgrow="ALWAYS" accessibleText="Biografía"
+              promptText="%editorial.parrafoPlaceholder" VBox.vgrow="ALWAYS" accessibleText="%editorial.biografia"
               accessibleHelp="Escribe un párrafo por línea."/>
   </VBox>
 
   <HBox spacing="12">
     <VBox spacing="3" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Citas" labelFor="$citas"/>
+      <Label styleClass="campo__etiqueta" text="%ficha.citas" labelFor="$citas"/>
       <TextArea fx:id="citas" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="Una cita por línea" accessibleText="Citas"
+                promptText="%editorial.citaPlaceholder" accessibleText="%ficha.citas"
                 accessibleHelp="Una cita por línea."/>
     </VBox>
     <VBox spacing="3" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Curiosidades" labelFor="$curiosidades"/>
+      <Label styleClass="campo__etiqueta" text="%ficha.curiosidades" labelFor="$curiosidades"/>
       <TextArea fx:id="curiosidades" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="Un dato por línea" accessibleText="Curiosidades"
+                promptText="%editorial.datoPlaceholder" accessibleText="%ficha.curiosidades"
                 accessibleHelp="Un dato curioso por línea."/>
     </VBox>
   </HBox>
 
   <VBox spacing="3">
-    <Label styleClass="campo__etiqueta" text="Etiquetas" labelFor="$etiquetas"/>
+    <Label styleClass="campo__etiqueta" text="%ficha.etiquetas" labelFor="$etiquetas"/>
     <TextField fx:id="etiquetas" styleClass="entrada" promptText="gryffindor, profesor, varita de saúco"
-               accessibleText="Etiquetas" accessibleHelp="Separa las etiquetas con comas."/>
+               accessibleText="%ficha.etiquetas" accessibleHelp="Separa las etiquetas con comas."/>
   </VBox>
 
   <Label fx:id="estado" styleClass="dialogo__nota" wrapText="true" accessibleRole="TEXT"/>
@@ -68,9 +68,9 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button fx:id="guardar" styleClass="boton-primario" text="Guardar editorial"
+    <Button fx:id="guardar" styleClass="boton-primario" text="%editorial.guardar"
             accessibleText="Guardar el editorial" onAction="#guardarEditorial"/>
-    <Button styleClass="boton-texto" text="Cancelar" onAction="#cerrarVentana" cancelButton="true"
+    <Button styleClass="boton-texto" text="%comun.cancelar" onAction="#cerrarVentana" cancelButton="true"
             accessibleText="Cancelar y cerrar sin guardar"/>
   </HBox>
 </VBox>

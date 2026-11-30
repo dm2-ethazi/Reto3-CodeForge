@@ -14,17 +14,33 @@ import java.util.Locale;
  */
 public final class Formato {
 
-    /** Configuración regional de la interfaz. */
-    private static final Locale ESPANOL = Locale.forLanguageTag("es-ES");
+    /**
+     * Configuración regional del idioma activo.
+     *
+     * <p>Antes era fija en castellano; ahora sigue al idioma de la interfaz,
+     * así que las fechas cambian de {@code 26 nov 2026} a {@code 26 Nov 2026}
+     * al pasar al inglés.</p>
+     *
+     * @return locale con el que se formatean fechas y números
+     */
+    private static Locale locale() {
+        return I18n.idioma().locale();
+    }
 
-    /** Fecha corta: {@code 26 nov 2026}. */
-    private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d MMM yyyy", ESPANOL);
+    /** Fecha corta del idioma activo. */
+    private static DateTimeFormatter fecha() {
+        return DateTimeFormatter.ofPattern("d MMM yyyy", locale());
+    }
 
-    /** Fecha y hora: {@code 26 nov 2026 · 12:03}. */
-    private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", ESPANOL);
+    /** Fecha y hora del idioma activo. */
+    private static DateTimeFormatter fechaHora() {
+        return DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", locale());
+    }
 
-    /** Hora suelta: {@code 12:03}. */
-    private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm", ESPANOL);
+    /** Hora del idioma activo. */
+    private static DateTimeFormatter hora() {
+        return DateTimeFormatter.ofPattern("HH:mm", locale());
+    }
 
     /** Zona del equipo, que es la que espera quien usa la aplicación. */
     private static final ZoneId ZONA = ZoneId.systemDefault();
@@ -40,7 +56,7 @@ public final class Formato {
      * @return fecha legible o un guion
      */
     public static String fecha(Instant cuando) {
-        return cuando == null ? "—" : FECHA.format(cuando.atZone(ZONA));
+        return cuando == null ? "—" : fecha().format(cuando.atZone(ZONA));
     }
 
     /**
@@ -50,7 +66,7 @@ public final class Formato {
      * @return fecha y hora legibles o un guion
      */
     public static String fechaHora(Instant cuando) {
-        return cuando == null ? "—" : FECHA_HORA.format(cuando.atZone(ZONA));
+        return cuando == null ? "—" : fechaHora().format(cuando.atZone(ZONA));
     }
 
     /**
@@ -60,7 +76,7 @@ public final class Formato {
      * @return hora con minutos o un guion
      */
     public static String hora(Instant cuando) {
-        return cuando == null ? "—" : HORA.format(cuando.atZone(ZONA));
+        return cuando == null ? "—" : hora().format(cuando.atZone(ZONA));
     }
 
     /**
@@ -75,7 +91,7 @@ public final class Formato {
         }
         String numero = centimetros == Math.rint(centimetros)
                 ? String.valueOf(centimetros.intValue())
-                : String.format(ESPANOL, "%.1f", centimetros);
+                : String.format(locale(), "%.1f", centimetros);
         return numero + " cm";
     }
 
@@ -86,7 +102,7 @@ public final class Formato {
      * @return texto como {@code 40,416800}
      */
     public static String coordenada(double grados) {
-        return String.format(ESPANOL, "%.6f", grados);
+        return String.format(locale(), "%.6f", grados);
     }
 
     /**
@@ -96,7 +112,7 @@ public final class Formato {
      * @return texto como {@code 1 ficha} o {@code 6 fichas}
      */
     public static String fichas(int total) {
-        return total + (total == 1 ? " ficha" : " fichas");
+        return I18n.t(total == 1 ? "formato.ficha" : "formato.fichas", total);
     }
 
     /**

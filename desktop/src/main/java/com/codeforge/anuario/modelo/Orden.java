@@ -1,5 +1,7 @@
 package com.codeforge.anuario.modelo;
 
+import com.codeforge.anuario.utiles.I18n;
+
 /**
  * Criterios de ordenación que acepta {@code GET /characters}.
  *
@@ -10,22 +12,22 @@ package com.codeforge.anuario.modelo;
 public enum Orden {
 
     /** Alfabético ascendente. */
-    NOMBRE("nombre", "Nombre · A–Z"),
+    NOMBRE("nombre", "orden.nombre"),
 
     /** Alfabético descendente. */
-    NOMBRE_DESCENDENTE("-nombre", "Nombre · Z–A"),
+    NOMBRE_DESCENDENTE("-nombre", "orden.nombreDesc"),
 
     /** Agrupado por casa, ascendente. */
-    CASA("casa", "Casa · A–Z"),
+    CASA("casa", "orden.casa"),
 
     /** Agrupado por casa, descendente. */
-    CASA_DESCENDENTE("-casa", "Casa · Z–A"),
+    CASA_DESCENDENTE("-casa", "orden.casaDesc"),
 
     /** Última modificación, de más antigua a más reciente. */
-    ACTUALIZADO("actualizado", "Actualizado · antiguo primero"),
+    ACTUALIZADO("actualizado", "orden.antiguo"),
 
     /** Última modificación, de más reciente a más antigua. */
-    RECIENTE("reciente", "Actualizado · reciente primero");
+    RECIENTE("reciente", "orden.reciente");
 
     private final String parametro;
     private final String etiqueta;
@@ -47,19 +49,19 @@ public enum Orden {
     /**
      * Texto del desplegable.
      *
-     * @return etiqueta en castellano
+     * @return etiqueta en el idioma activo
      */
     public String etiqueta() {
-        return etiqueta;
+        return I18n.t(etiqueta);
     }
 
     /**
      * Representación en el desplegable.
      *
-     * @return etiqueta legible
+     * @return etiqueta legible en el idioma activo
      */
     @Override
     public String toString() {
-        return etiqueta;
+        return etiqueta();
     }
 }

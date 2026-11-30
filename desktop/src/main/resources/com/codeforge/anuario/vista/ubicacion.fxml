@@ -16,31 +16,31 @@
       styleClass="dialogo" spacing="14" prefWidth="480" prefHeight="330">
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__eyebrow" text="ANUARIO · UBICACIÓN"/>
+    <Label styleClass="dialogo__eyebrow" text="%ubicacion.titulo"/>
     <Label fx:id="subtitulo" styleClass="dialogo__titulo"/>
   </VBox>
 
   <VBox spacing="4">
-    <Label styleClass="campo__etiqueta" text="Lugar" labelFor="$lugarNombre"/>
+    <Label styleClass="campo__etiqueta" text="%ubicacion.campoLugar" labelFor="$lugarNombre"/>
     <TextField fx:id="lugarNombre" styleClass="entrada" promptText="Mould-on-the-Wold"
                accessibleText="Lugar muggle" accessibleHelp="Obligatorio: el sitio tal y como se diría en una conversación."/>
   </VBox>
 
   <HBox spacing="14">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Latitud" labelFor="$latitud"/>
+      <Label styleClass="campo__etiqueta" text="%ubicacion.latitud" labelFor="$latitud"/>
       <TextField fx:id="latitud" styleClass="entrada" promptText="40,4168"
-                 accessibleText="Latitud" accessibleHelp="De -90 a 90; admite coma decimal."/>
+                 accessibleText="%ubicacion.latitud" accessibleHelp="De -90 a 90; admite coma decimal."/>
     </VBox>
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Longitud" labelFor="$longitud"/>
+      <Label styleClass="campo__etiqueta" text="%ubicacion.longitud" labelFor="$longitud"/>
       <TextField fx:id="longitud" styleClass="entrada" promptText="-3,7038"
-                 accessibleText="Longitud" accessibleHelp="De -180 a 180; admite coma decimal."/>
+                 accessibleText="%ubicacion.longitud" accessibleHelp="De -180 a 180; admite coma decimal."/>
     </VBox>
   </HBox>
 
   <Label styleClass="dialogo__nota" wrapText="true"
-         text="Coordenadas decimales (WGS 84) del lugar muggle más cercano. La latitud va de -90 a 90 y la longitud de -180 a 180."/>
+         text="%ubicacion.nota"/>
 
   <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
          accessibleRole="TEXT" accessibleText="Error del formulario"/>
@@ -51,9 +51,9 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-texto" text="Cancelar" onAction="#cancelar" cancelButton="true"
+    <Button styleClass="boton-texto" text="%comun.cancelar" onAction="#cancelar" cancelButton="true"
             accessibleText="Cancelar y cerrar sin guardar"/>
-    <Button fx:id="guardar" styleClass="boton-primario" text="Guardar"
+    <Button fx:id="guardar" styleClass="boton-primario" text="%comun.guardar"
             onAction="#guardarUbicacion" defaultButton="true" accessibleText="Guardar la ubicación"/>
   </HBox>
 </VBox>

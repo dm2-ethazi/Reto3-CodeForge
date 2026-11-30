@@ -1,5 +1,7 @@
 package com.codeforge.anuario.modelo;
 
+import com.codeforge.anuario.utiles.I18n;
+
 /**
  * Estado del semáforo de conexión que se muestra en el pie de ventana.
  *
@@ -10,16 +12,16 @@ package com.codeforge.anuario.modelo;
 public enum EstadoConexion {
 
     /** Todavía no se ha hablado con la API. */
-    SIN_COMPROBAR("conexion--sin", "Servidor sin comprobar"),
+    SIN_COMPROBAR("conexion--sin", "conexion.sinComprobar"),
 
     /** La última petición respondió. */
-    CONECTADA("conexion--bien", "API conectada"),
+    CONECTADA("conexion--bien", "conexion.conectada"),
 
     /** Hay una petición en vuelo. */
-    CONECTANDO("conexion--espera", "Conectando con la API"),
+    CONECTANDO("conexion--espera", "conexion.conectando"),
 
     /** La última petición no llegó al servidor. */
-    SIN_CONEXION("conexion--mal", "Sin conexión con la API");
+    SIN_CONEXION("conexion--mal", "conexion.sinConexion");
 
     private final String clase;
     private final String texto;
@@ -41,14 +43,14 @@ public enum EstadoConexion {
     /**
      * Frase que acompaña al punto.
      *
-     * @return texto del estado
+     * @return texto del estado en el idioma activo
      */
     public String texto() {
-        return texto;
+        return I18n.t(texto);
     }
 
     @Override
     public String toString() {
-        return texto;
+        return texto();
     }
 }

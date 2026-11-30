@@ -20,8 +20,8 @@
 
   <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="dialogo__titulo" text="Ajustes"/>
-      <Label styleClass="dialogo__subtitulo" text="Servidor, sesión y caché local"/>
+      <Label styleClass="dialogo__titulo" text="%barra.ajustes"/>
+      <Label styleClass="dialogo__subtitulo" text="%ajustes.subtitulo"/>
     </VBox>
     <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
             accessibleText="Cerrar los ajustes">
@@ -34,16 +34,16 @@
 
   <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
     <VBox spacing="6">
-      <Label styleClass="campo__etiqueta" text="Dirección del servidor" labelFor="$direccion"/>
+      <Label styleClass="campo__etiqueta" text="%ajustes.servidor" labelFor="$direccion"/>
       <TextField fx:id="direccion" styleClass="entrada" promptText="https://host/api/v1"
-                 accessibleText="Dirección del servidor"
+                 accessibleText="%ajustes.servidor"
                  accessibleHelp="Dirección base de la API, por ejemplo https://host/api/v1."/>
       <Label styleClass="dialogo__nota" wrapText="true"
-             text="Se guarda en las preferencias del usuario, no en el repositorio. El cambio se aplica al reiniciar la aplicación."/>
+             text="%ajustes.servidor.nota"/>
     </VBox>
 
     <HBox spacing="12" alignment="CENTER_LEFT">
-      <Button fx:id="probar" styleClass="boton-secundario" text="Probar conexión" onAction="#probarConexion"
+      <Button fx:id="probar" styleClass="boton-secundario" text="%ajustes.probar" onAction="#probarConexion"
               accessibleText="Probar la conexión con el servidor escrito"/>
       <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14" visible="false"/>
       <Label fx:id="resultado" styleClass="estado-linea" accessibleRole="TEXT"/>
@@ -51,32 +51,32 @@
 
     <VBox spacing="0">
       <HBox styleClass="dato-fila">
-        <Label styleClass="rotulo" text="Usuario"/>
+        <Label styleClass="rotulo" text="%ajustes.usuario"/>
         <Label fx:id="usuario" styleClass="valor"/>
       </HBox>
       <HBox styleClass="dato-fila">
-        <Label styleClass="rotulo" text="Token"/>
+        <Label styleClass="rotulo" text="%ajustes.token"/>
         <Label fx:id="token" styleClass="valor"/>
       </HBox>
       <HBox styleClass="dato-fila">
-        <Label styleClass="rotulo" text="Caché"/>
+        <Label styleClass="rotulo" text="%ajustes.cache"/>
         <Label fx:id="cache" styleClass="valor" wrapText="true"/>
       </HBox>
     </VBox>
 
     <VBox spacing="10">
-      <Label styleClass="dialogo__seccion" text="CACHÉ SIN CONEXIÓN"/>
+      <Label styleClass="dialogo__seccion" text="%ajustes.cache.seccion"/>
       <Label styleClass="dialogo__nota" wrapText="true"
-             text="El sobre .anu guarda el catálogo completo y su huella SHA-256 para consultarlo sin red."/>
-      <Button styleClass="boton-secundario" text="Abrir la caché .anu" onAction="#abrirCache"
+             text="%ajustes.cache.nota"/>
+      <Button styleClass="boton-secundario" text="%ajustes.cache.abrir" onAction="#abrirCache"
               accessibleText="Abrir el sobre de caché"/>
     </VBox>
   </VBox>
 
   <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
     <Label styleClass="dialogo__nota" wrapText="true"
-           text="Los ajustes se guardan en este equipo; la contraseña, nunca."/>
+           text="%ajustes.pie"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-primario" text="Guardar ajustes" onAction="#guardar"/>
+    <Button styleClass="boton-primario" text="%ajustes.guardar" onAction="#guardar"/>
   </HBox>
 </VBox>
