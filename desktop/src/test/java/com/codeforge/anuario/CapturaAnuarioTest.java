@@ -185,6 +185,12 @@ class CapturaAnuarioTest {
                                 raiz.layout();
                                 ImageIO.write(aImagen(escena.snapshot(null)), "png",
                                         destino.resolveSibling("anuario-sin-retrato.png").toFile());
+                                // Con autorretrato y sin retrato de catálogo: se pinta la foto subida.
+                                ficha.mostrar(conAutorretrato());
+                                raiz.applyCss();
+                                raiz.layout();
+                                ImageIO.write(aImagen(escena.snapshot(null)), "png",
+                                        destino.resolveSibling("anuario-autorretrato.png").toFile());
                             } catch (Throwable fallo) {
                                 fallos.add(fallo);
                             } finally {
@@ -414,6 +420,19 @@ class CapturaAnuarioTest {
      * @param imagen imagen renderizada
      * @return imagen equivalente en AWT
      */
+    /**
+     * Ficha con la foto subida a mano y sin retrato de catálogo.
+     *
+     * @return personaje que solo tiene autorretrato
+     */
+    private static Personaje conAutorretrato() {
+        return new Personaje(UUID.fromString("66666666-6666-6666-6666-666666666666"),
+                "ivan", "Iván", Casa.SIN_CASA, "Practicante", List.of(),
+                null, null, "Autorretrato subido desde Medios.",
+                new Medios(null, null, "/media/retrato-demo"),
+                Instant.parse("2026-11-27T10:00:00Z"), Instant.parse("2026-11-27T10:00:00Z"), null);
+    }
+
     /**
      * Ficha mínima sin retrato, para dibujar el estado de respaldo.
      *

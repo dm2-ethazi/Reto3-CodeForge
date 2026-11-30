@@ -187,7 +187,11 @@ public final class FichaControlador implements AutoCloseable {
         avatarIniciales.setText(Formato.iniciales(personaje.nombre()));
         avatarIniciales.setVisible(true);
         String retrato = personaje.medios().retrato();
-        if (retrato == null) {
+        if (retrato == null || retrato.isBlank()) {
+            // Sin retrato de catálogo se enseña la foto subida a mano.
+            retrato = personaje.medios().autorretrato();
+        }
+        if (retrato == null || retrato.isBlank()) {
             return;
         }
         UUID esperado = personaje.id();
