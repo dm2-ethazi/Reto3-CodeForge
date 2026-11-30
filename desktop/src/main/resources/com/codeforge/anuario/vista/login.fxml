@@ -27,10 +27,11 @@
       styleClass="acceso-ventana" prefWidth="900" prefHeight="560">
 
   <StackPane styleClass="acceso" VBox.vgrow="ALWAYS" minHeight="0">
-    <ImageView styleClass="acceso__sello" fitWidth="620" fitHeight="620" preserveRatio="true"
-               mouseTransparent="true" StackPane.alignment="CENTER_LEFT" translateX="-110">
+    <ImageView styleClass="acceso__sello" fitWidth="470" fitHeight="470" preserveRatio="true"
+               smooth="true" mouseTransparent="true" StackPane.alignment="CENTER_LEFT"
+               translateX="34">
       <image>
-        <Image url="@../marca/sello-noche.png"/>
+        <Image url="@../marca/sello-agua.png"/>
       </image>
     </ImageView>
 
