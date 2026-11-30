@@ -1,0 +1,121 @@
+package com.codeforge.codeforge.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import coil.load
+import com.codeforge.codeforge.R
+import kotlinx.coroutines.launch
+
+class PhotoFragment : ApiAccessFragment() {
+    private val model: MediaDraftViewModel by viewModels()
+    private var provider: ProcessCameraProvider? = null
+    private var capture: ImageCapture? = null
+    private var preview: PreviewView? = null
+    private var status: TextView? = null
+    private var photo: ImageView? = null
+    private var shooting = false
+    private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startCamera() else status?.announceStatus(getString(R.string.camera_permission_help))
+    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
+        val form = requireContext().form()
+        form.action(R.string.back) { findNavController().popBackStack() }
+        form.label(getString(R.string.photo_label), true)
+        status = form.label(getString(R.string.camera_permission_help))
+        preview = PreviewView(requireContext()).also {
+            it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, requireContext().dp(300))
+            it.contentDescription = getString(R.string.camera_preview)
+            form.addView(it)
+        }
+        photo = ImageView(requireContext()).also {
+            it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, requireContext().dp(300))
+            it.scaleType = ImageView.ScaleType.FIT_CENTER
+            it.contentDescription = getString(R.string.photo_preview)
+            form.addView(it)
+        }
+        form.action(R.string.camera_start) { requestCamera() }
+        form.action(R.string.photo_capture) { takePhoto() }
+        form.action(R.string.retake) { model.clear(); requestCamera() }
+        form.action(R.string.confirm_photo) {
+            model.selected.value?.let {
+                findNavController().previousBackStackEntry?.savedStateHandle?.set("photoDraft", it)
+                findNavController().popBackStack()
+            }
+        }
+        return requireContext().scroll(form)
+    }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                model.selected.collect { path ->
+                    photo?.isVisible = path != null
+                    preview?.isVisible = path == null
+                    if (path != null) { provider?.unbindAll(); photo?.load(java.io.File(path)); status?.announceStatus(getString(R.string.photo_preview)) }
+                }
+            }
+        }
+    }
+    private fun requestCamera() {
+        if (!application.session.canEdit || application.cache().use.value.offline) {
+            status?.announceStatus(getString(R.string.edit_unavailable)); return
+        }
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera()
+        else cameraPermission.launch(Manifest.permission.CAMERA)
+    }
+    private fun startCamera() {
+        if (view == null) return
+        val future = ProcessCameraProvider.getInstance(requireContext())
+        future.addListener({
+            if (view == null || !viewLifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@addListener
+            try {
+                val cameraProvider = future.get().also { provider = it }
+                cameraProvider.unbindAll()
+                val live = Preview.Builder().build().also { it.setSurfaceProvider(preview?.surfaceProvider) }
+                capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+                cameraProvider.bindToLifecycle(viewLifecycleOwner, CameraSelector.DEFAULT_FRONT_CAMERA, live, capture)
+                preview?.isVisible = true; photo?.isVisible = false
+                status?.announceStatus(getString(R.string.camera_ready))
+            } catch (error: Exception) { status?.announceStatus(getString(R.string.camera_unavailable)) }
+        }, ContextCompat.getMainExecutor(requireContext()))
+    }
+    private fun takePhoto() {
+        val imageCapture = capture ?: return
+        if (shooting || model.selected.value != null) return
+        shooting = true
+        val output = model.newFile("jpg")
+        imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(output).build(), ContextCompat.getMainExecutor(requireContext()),
+            object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(result: ImageCapture.OutputFileResults) {
+                    shooting = false
+                    if (view == null) output.delete() else model.select(output)
+                }
+                override fun onError(exception: ImageCaptureException) {
+                    shooting = false; output.delete()
+                    if (view != null) status?.announceStatus(getString(R.string.camera_unavailable))
+                }
+            })
+    }
+    override fun onStop() { provider?.unbindAll(); capture = null; super.onStop() }
+    override fun onDestroyView() { preview = null; photo = null; status = null; super.onDestroyView() }
+}

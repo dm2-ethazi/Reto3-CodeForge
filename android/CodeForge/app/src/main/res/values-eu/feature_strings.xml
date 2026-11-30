@@ -18,4 +18,15 @@
     <string name="cache_stale">Oharra: kopiak 24 ordu baino gehiago ditu.</string>
     <string name="cache_warning">Ezin izan da konexiorik gabeko kopia eguneratu.</string>
     <string name="offline_label">Konexiorik gabe · %1$s datuak</string>
+    <string name="edit_unavailable">Edizio saioa eta zerbitzariarekiko konexioa behar dira.</string>
+    <string name="photo_preview">Argazkiaren aurrebista</string>
+    <string name="camera_ready">Kamera prest</string>
+    <string name="camera_unavailable">Kamera ez dago erabilgarri.</string>
+    <string name="camera_start">Aktibatu aurreko kamera</string>
+    <string name="retake">Atera berriro</string>
+    <string name="photo_label">Muggle autoerretratua</string>
+    <string name="camera_permission_help">Baimendu kamera autoerretratua ateratzeko. Bestela, erabili galeria.</string>
+    <string name="photo_capture">Atera argazkia</string>
+    <string name="camera_preview">Aurreko kameraren aurrebista</string>
+    <string name="confirm_photo">Berretsi argazkia</string>
 </resources>

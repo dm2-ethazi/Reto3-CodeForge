@@ -18,4 +18,15 @@
     <string name="cache_stale">Aviso: la copia tiene más de 24 horas.</string>
     <string name="cache_warning">No se pudo actualizar la copia sin conexión.</string>
     <string name="offline_label">Sin conexión · Datos de %1$s</string>
+    <string name="edit_unavailable">Necesitas una sesión de edición y conexión con el servidor.</string>
+    <string name="photo_preview">Vista previa de la fotografía</string>
+    <string name="camera_ready">Cámara preparada</string>
+    <string name="camera_unavailable">No se pudo utilizar la cámara.</string>
+    <string name="camera_start">Activar cámara frontal</string>
+    <string name="retake">Repetir captura</string>
+    <string name="photo_label">Autorretrato muggle</string>
+    <string name="camera_permission_help">Permite usar la cámara para capturar tu autorretrato. Si se deniega, puedes usar la galería.</string>
+    <string name="photo_capture">Capturar fotografía</string>
+    <string name="camera_preview">Vista previa de la cámara frontal</string>
+    <string name="confirm_photo">Confirmar fotografía</string>
 </resources>
