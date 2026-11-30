@@ -579,16 +579,15 @@
     -fx-pref-height: 28;
     -fx-padding: 0;
     -fx-cursor: hand;
-    -fx-font-family: "Inter";
-    -fx-font-size: 17;
-    -fx-text-fill: #3B4046;
+    -fx-content-display: graphic-only;
+    -fx-alignment: center;
 }
 
 .ficha__cerrar:hover {
     -fx-background-color: #7A2E33;
     -fx-border-color: #7A2E33;
-    -fx-text-fill: #F2E8D5;
 }
+.ficha__cerrar:hover .cerrar__aspa { -fx-stroke: #F2E8D5; }
 
 .ficha__cerrar:focused {
     -fx-border-color: #D9B25F;
@@ -1711,10 +1710,10 @@
   -fx-min-height: 32;
   -fx-pref-width: 32;
   -fx-pref-height: 32;
-  -fx-text-fill: #F2E8D5;
-  -fx-font-size: 1.35em;
   -fx-padding: 0;
   -fx-cursor: hand;
+  -fx-content-display: graphic-only;
+  -fx-alignment: center;
 }
 .visor__cerrar:hover { -fx-background-color: rgba(184, 135, 74, 0.5); }
 .visor__cerrar:focused {
