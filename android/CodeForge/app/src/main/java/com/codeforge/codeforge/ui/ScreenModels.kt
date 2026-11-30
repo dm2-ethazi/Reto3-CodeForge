@@ -60,7 +60,7 @@ class YearbookViewModel(app: Application, private val saved: SavedStateHandle) :
         .distinctUntilChanged()
         .flatMapLatest { (query, house) ->
             Pager(PagingConfig(pageSize = CharacterPagingSource.PAGE_SIZE, initialLoadSize = CharacterPagingSource.PAGE_SIZE,
-                prefetchDistance = 4, enablePlaceholders = false)) { CharacterPagingSource(api, query, house) }.flow
+                prefetchDistance = 4, enablePlaceholders = false)) { CharacterPagingSource(application.repository(), query, house) }.flow
         }.cachedIn(viewModelScope)
 
     fun search(value: String) { saved["query"] = value }

@@ -10,6 +10,10 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 import retrofit2.http.Path
+import retrofit2.http.Header
+import retrofit2.http.Streaming
+import retrofit2.Response
+import okhttp3.ResponseBody
 import java.util.concurrent.TimeUnit
 
 data class Credentials(val correo: String, val clave: String)
@@ -34,6 +38,13 @@ data class CharacterPage(
 )
 
 interface AnuarioApi {
+    @GET("cache/anu/estado")
+    suspend fun cacheStatus(): CacheMetadata
+
+    @Streaming
+    @GET("cache/anu")
+    suspend fun snapshot(@Header("If-None-Match") etag: String?): Response<ResponseBody>
+
     @GET("characters/{id}")
     suspend fun character(@Path("id") id: String): CharacterDetail
 

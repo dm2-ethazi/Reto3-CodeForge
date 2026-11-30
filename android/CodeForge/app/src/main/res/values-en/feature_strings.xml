@@ -15,4 +15,7 @@
     <string name="updated_label">Updated</string>
     <string name="video_label">Introduction video</string>
     <string name="wand_label">Wand</string>
+    <string name="cache_stale">Warning: this copy is more than 24 hours old.</string>
+    <string name="cache_warning">Could not update the offline copy.</string>
+    <string name="offline_label">Offline · Data from %1$s</string>
 </resources>

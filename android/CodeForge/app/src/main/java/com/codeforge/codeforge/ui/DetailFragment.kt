@@ -38,7 +38,7 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
         viewModelScope.launch {
             state.value = state.value.copy(loading = true, error = null)
             try {
-                state.value = ScreenState(data = CharacterRepository(application.api()).detail(characterId))
+                state.value = ScreenState(data = application.repository().detail(characterId))
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) { state.value = state.value.copy(loading = false, error = error) }
         }
@@ -70,6 +70,8 @@ class DetailFragment : ApiAccessFragment() {
         state.error?.let { error -> form.label(error.userMessage(requireContext())).announceStatus(error.userMessage(requireContext())) }
         form.action(R.string.refresh) { withApiAccess { model.refresh() } }.isEnabled = !state.loading
         val person = state.data ?: return
+        val offline = application.cache().use.value.offline
+        if (offline) form.label(getString(R.string.offline_label, application.cache().use.value.generatedAt.orEmpty()))
         form.label(person.nombre, true)
         val image = ImageView(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(240))
@@ -77,7 +79,7 @@ class DetailFragment : ApiAccessFragment() {
             contentDescription = getString(R.string.portrait_description, person.nombre)
         }
         form.addView(image)
-        image.load(mediaUrl(application.session.baseUrl, person.medios?.autorretrato ?: person.medios?.retrato)) {
+        image.load(if (offline) null else mediaUrl(application.session.baseUrl, person.medios?.autorretrato ?: person.medios?.retrato)) {
             placeholder(R.drawable.portrait_placeholder); error(R.drawable.portrait_placeholder); fallback(R.drawable.portrait_placeholder)
         }
         fun field(title: Int, value: String?) { form.label("${getString(title)}: ${value?.takeIf { it.isNotBlank() } ?: getString(R.string.not_available)}") }
@@ -93,7 +95,7 @@ class DetailFragment : ApiAccessFragment() {
         field(R.string.place_label, person.ubicacionMuggle?.nombreLugar)
         person.ubicacionMuggle?.let { field(R.string.coordinates_label, "${it.latitud}, ${it.longitud}") }
         val url = mediaUrl(application.session.baseUrl, person.medios?.video)
-        if (url != null) {
+        if (url != null && !offline) {
             form.label(getString(R.string.video_label), true)
             val video = VideoView(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(240))

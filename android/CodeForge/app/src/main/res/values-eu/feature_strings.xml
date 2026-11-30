@@ -15,4 +15,7 @@
     <string name="updated_label">Eguneratua</string>
     <string name="video_label">Aurkezpen bideoa</string>
     <string name="wand_label">Makila</string>
+    <string name="cache_stale">Oharra: kopiak 24 ordu baino gehiago ditu.</string>
+    <string name="cache_warning">Ezin izan da konexiorik gabeko kopia eguneratu.</string>
+    <string name="offline_label">Konexiorik gabe · %1$s datuak</string>
 </resources>

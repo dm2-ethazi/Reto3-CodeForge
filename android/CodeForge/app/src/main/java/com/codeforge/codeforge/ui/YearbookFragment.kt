@@ -19,6 +19,7 @@ import com.codeforge.codeforge.databinding.FragmentYearbookBinding
 import com.google.android.material.chip.Chip
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import retrofit2.HttpException
 
 class YearbookFragment : ApiAccessFragment() {
@@ -41,12 +42,20 @@ class YearbookFragment : ApiAccessFragment() {
         }.apply { isSpanIndexCacheEnabled = false }
         ui.characters.layoutManager = grid
         ui.characters.adapter = characters.withLoadStateFooter(CharacterLoadAdapter { characters.retry() })
+        val offlineBanner = android.widget.TextView(requireContext()).apply {
+            setPadding(context.dp(20), context.dp(8), context.dp(20), context.dp(8))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            isVisible = false
+        }
+        (ui.count.parent as ViewGroup).let { it.addView(offlineBanner, it.indexOfChild(ui.count)) }
         ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
         ui.toolbar.title = getString(R.string.app_name)
         ui.toolbar.menu.add(R.string.settings).setOnMenuItemClickListener {
             findNavController().navigate(R.id.settingsFragment); true
         }
-        ui.toolbar.menu.add(R.string.refresh).setOnMenuItemClickListener { withApiAccess { characters.refresh() }; true }
+        ui.toolbar.menu.add(R.string.refresh).setOnMenuItemClickListener {
+            withApiAccess { application.cache().requestNetworkRetry(); characters.refresh() }; true
+        }
         ui.toolbar.menu.add(if (application.session.hasSession) R.string.sign_out else R.string.sign_in)
             .setOnMenuItemClickListener {
                 application.session.clearSession()
@@ -69,6 +78,29 @@ class YearbookFragment : ApiAccessFragment() {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    application.cache().use.collect { cache ->
+                        offlineBanner.isVisible = cache.offline || cache.warning != null
+                        offlineBanner.text = if (cache.offline) getString(R.string.offline_label, cache.generatedAt.orEmpty()) +
+                            if (cache.stale) "\n${getString(R.string.cache_stale)}" else ""
+                            else getString(R.string.cache_warning)
+                    }
+                }
+                launch {
+                    application.networkRecovered.collect {
+                        if (application.cache().use.value.offline) {
+                            application.cache().requestNetworkRetry(); characters.refresh()
+                        }
+                    }
+                }
+                launch {
+                    while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                        kotlinx.coroutines.delay(15_000)
+                        if (application.cache().use.value.offline) {
+                            application.cache().requestNetworkRetry(); characters.refresh()
+                        }
+                    }
+                }
                 launch { model.characters.collectLatest { characters.submitData(it) } }
                 launch {
                     characters.loadStateFlow.collectLatest { state ->

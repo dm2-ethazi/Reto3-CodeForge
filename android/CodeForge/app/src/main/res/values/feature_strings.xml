@@ -15,4 +15,7 @@
     <string name="updated_label">Actualizado</string>
     <string name="video_label">Vídeo de presentación</string>
     <string name="wand_label">Varita</string>
+    <string name="cache_stale">Aviso: la copia tiene más de 24 horas.</string>
+    <string name="cache_warning">No se pudo actualizar la copia sin conexión.</string>
+    <string name="offline_label">Sin conexión · Datos de %1$s</string>
 </resources>
