@@ -24,10 +24,11 @@
   392, y pie de 34. La ficha es un FXML incluido con su propio controlador; sus
   acciones viven en el panel fijo de la derecha.
 -->
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:id="raiz"
-            fx:controller="com.codeforge.anuario.controlador.AnuarioControlador"
-            styleClass="anuario" prefWidth="1280" prefHeight="800">
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.codeforge.anuario.controlador.AnuarioControlador"
+           styleClass="anuario-raiz" prefWidth="1280" prefHeight="800">
+
+  <BorderPane fx:id="raiz" styleClass="anuario">
 
   <top>
     <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="20">
@@ -272,4 +273,21 @@
       </HBox>
     </HBox>
   </bottom>
-</BorderPane>
+  </BorderPane>
+
+  <StackPane fx:id="visor" styleClass="visor" visible="false" managed="false">
+    <Region styleClass="visor__velo" onMouseClicked="#cerrarFoto"/>
+    <VBox alignment="CENTER" spacing="12" maxWidth="-Infinity" maxHeight="-Infinity">
+      <StackPane styleClass="visor__marco">
+        <ImageView fx:id="fotoGrande" preserveRatio="true" smooth="true" accessibleText="%ficha.ampliarRetrato"/>
+      </StackPane>
+      <Label fx:id="fotoPie" styleClass="visor__pie"/>
+    </VBox>
+    <Button fx:id="cerrarVisor" styleClass="visor__cerrar" text="×" onAction="#cerrarFoto"
+            accessibleText="%ficha.cerrarFoto" StackPane.alignment="TOP_RIGHT">
+      <StackPane.margin>
+        <Insets top="18" right="22"/>
+      </StackPane.margin>
+    </Button>
+  </StackPane>
+</StackPane>

@@ -1668,3 +1668,57 @@
 .barra__filete { -fx-background-color: rgba(242, 232, 213, 0.18); }
 
 
+
+/* --- Foto del retrato ----------------------------------------------------- */
+.retrato__ampliar {
+  -fx-background-color: transparent;
+  -fx-background-radius: 8;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+  -fx-cursor: hand;
+}
+.retrato__ampliar:hover {
+  -fx-background-color: rgba(184, 135, 74, 0.16);
+  -fx-border-color: rgba(184, 135, 74, 0.9);
+  -fx-border-radius: 8;
+  -fx-border-width: 1;
+}
+.retrato__ampliar:focused {
+  -fx-background-color: transparent;
+  -fx-border-color: #D9B25F;
+  -fx-border-radius: 8;
+  -fx-border-width: 2;
+}
+.anuario-raiz { -fx-background-color: #F2E8D5; }
+.visor__velo { -fx-background-color: rgba(12, 21, 36, 0.86); }
+.visor__marco {
+  -fx-background-color: #0C1520;
+  -fx-border-color: rgba(184, 135, 74, 0.7);
+  -fx-border-width: 1;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 34, 0.25, 0, 12);
+}
+.visor__pie {
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 0.78em;
+  -fx-text-fill: #F2E8D5;
+  -fx-background-color: rgba(22, 35, 58, 0.92);
+  -fx-padding: 5 10 5 10;
+}
+.visor__cerrar {
+  -fx-background-color: rgba(242, 232, 213, 0.12);
+  -fx-background-radius: 16;
+  -fx-min-width: 32;
+  -fx-min-height: 32;
+  -fx-pref-width: 32;
+  -fx-pref-height: 32;
+  -fx-text-fill: #F2E8D5;
+  -fx-font-size: 1.35em;
+  -fx-padding: 0;
+  -fx-cursor: hand;
+}
+.visor__cerrar:hover { -fx-background-color: rgba(184, 135, 74, 0.5); }
+.visor__cerrar:focused {
+  -fx-border-color: #D9B25F;
+  -fx-border-radius: 16;
+  -fx-border-width: 2;
+}

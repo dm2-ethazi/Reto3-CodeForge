@@ -10,6 +10,7 @@ import com.codeforge.anuario.utiles.Formato;
 import com.codeforge.anuario.utiles.Recortes;
 import javafx.fxml.FXML;
 import javafx.scene.AccessibleAttribute;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -19,6 +20,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Controlador de la ficha lateral.
@@ -30,7 +32,20 @@ import java.util.UUID;
  */
 public final class FichaControlador implements AutoCloseable {
 
+    /**
+     * Retrato listo para ampliar.
+     *
+     * @param imagen  foto descargada, sin recortar
+     * @param nombre  nombre del personaje
+     * @param casa    etiqueta de su casa, puede ser vacía
+     */
+    public record Foto(Image imagen, String nombre, String casa) {
+    }
+
     private final MediosServicio medios;
+
+    /** Aviso al anuario para enseñar la foto a pantalla completa. */
+    private Consumer<Foto> alAmpliar;
 
     /** Personaje pintado, para descartar imágenes que llegan tarde. */
     private Personaje actual;
@@ -41,6 +56,7 @@ public final class FichaControlador implements AutoCloseable {
     @FXML private ImageView avatarImagen;
     @FXML private Label avatarIniciales;
     @FXML private Label avatarSello;
+    @FXML private Button ampliar;
     @FXML private Label nombre;
     @FXML private Label chipCasa;
     @FXML private Label rol;
@@ -60,6 +76,32 @@ public final class FichaControlador implements AutoCloseable {
      */
     public FichaControlador(MediosServicio medios) {
         this.medios = medios;
+    }
+
+    /**
+     * Apunta quién enseña la foto al pulsar el retrato.
+     *
+     * @param alAmpliar aviso con la foto lista, puede ser nulo
+     */
+    public void setAmpliar(Consumer<Foto> alAmpliar) {
+        this.alAmpliar = alAmpliar;
+    }
+
+    /** Abre la foto del retrato a pantalla completa. */
+    @FXML
+    private void ampliarRetrato() {
+        Image imagen = avatarImagen.getImage();
+        if (actual == null || imagen == null || alAmpliar == null) {
+            return;
+        }
+        alAmpliar.accept(new Foto(imagen, actual.nombre(), chipCasa.getText()));
+    }
+
+    /** Devuelve el foco al retrato al cerrar la foto. */
+    public void enfocarRetrato() {
+        if (ampliar.isVisible()) {
+            ampliar.requestFocus();
+        }
     }
 
     /** Deja la ficha en su estado vacío. */
@@ -184,6 +226,8 @@ public final class FichaControlador implements AutoCloseable {
         avatarImagen.setImage(null);
         avatarImagen.setVisible(false);
         avatarSello.setVisible(true);
+        ampliar.setVisible(false);
+        ampliar.setManaged(false);
         avatarIniciales.setText(Formato.iniciales(personaje.nombre()));
         avatarIniciales.setVisible(true);
         String retrato = personaje.medios().retrato();
@@ -222,6 +266,8 @@ public final class FichaControlador implements AutoCloseable {
         avatarImagen.setVisible(true);
         avatarIniciales.setVisible(false);
         avatarSello.setVisible(false);
+        ampliar.setVisible(true);
+        ampliar.setManaged(true);
     }
 
     // --- Datos ---------------------------------------------------------------
