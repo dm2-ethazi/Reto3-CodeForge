@@ -124,8 +124,13 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.0</version>
         <configuration>
-          <!-- @{argLine} lo rellena JaCoCo; el resto fija la codificación. -->
-          <argLine>@{argLine} -Dfile.encoding=UTF-8</argLine>
+          <!--
+            @{argLine} lo rellena JaCoCo; el resto fija la codificación y el
+            idioma. Los textos de la interfaz siguen al idioma del sistema, así
+            que sin fijarlo una máquina en inglés cambiaría las etiquetas que
+            comparan las pruebas y el resultado dependería del runner.
+          -->
+          <argLine>@{argLine} -Dfile.encoding=UTF-8 -Duser.language=es -Duser.country=ES</argLine>
         </configuration>
       </plugin>
 

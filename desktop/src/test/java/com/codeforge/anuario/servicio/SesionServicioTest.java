@@ -1,8 +1,10 @@
 package com.codeforge.anuario.servicio;
 
 import com.codeforge.anuario.modelo.ErrorApi;
+import com.codeforge.anuario.modelo.Idioma;
 import com.codeforge.anuario.modelo.Rol;
 import com.codeforge.anuario.modelo.Sesion;
+import com.codeforge.anuario.utiles.I18n;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -54,6 +56,9 @@ class SesionServicioTest {
      */
     @Test
     void elVisitanteNoEscribe() throws Exception {
+        // El idioma de la máquina decide la etiqueta: la prueba fija el suyo.
+        Idioma previo = I18n.idioma();
+        I18n.fijar(Idioma.ES);
         try (SoporteHttp servidor = new SoporteHttp()) {
             servidor.responder(200, """
                     {"access_token":"jwt.visitante","token_type":"bearer","expires_in":1800,
@@ -65,6 +70,8 @@ class SesionServicioTest {
             assertFalse(sesion.puedeEscribir());
             assertFalse(sesion.esAdmin());
             assertEquals("Visitante", sesion.rol().etiqueta());
+        } finally {
+            I18n.fijar(previo);
         }
     }
 
