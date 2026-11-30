@@ -29,4 +29,8 @@
     <string name="photo_capture">Capturar fotografía</string>
     <string name="camera_preview">Vista previa de la cámara frontal</string>
     <string name="confirm_photo">Confirmar fotografía</string>
+    <string name="image_invalid">La imagen debe ser JPEG, PNG o WebP válida y no superar 5 MiB.</string>
+    <string name="send_photo">Confirmar y subir fotografía</string>
+    <string name="upload_progress">Procesando envío: %1$d %%</string>
+    <string name="photo_gallery">Elegir imagen de la galería</string>
 </resources>

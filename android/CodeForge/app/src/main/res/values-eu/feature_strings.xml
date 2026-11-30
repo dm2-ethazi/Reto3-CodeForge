@@ -29,4 +29,8 @@
     <string name="photo_capture">Atera argazkia</string>
     <string name="camera_preview">Aurreko kameraren aurrebista</string>
     <string name="confirm_photo">Berretsi argazkia</string>
+    <string name="image_invalid">Irudiak JPEG, PNG edo WebP balioduna izan behar du, gehienez 5 MiB.</string>
+    <string name="send_photo">Berretsi eta igo argazkia</string>
+    <string name="upload_progress">Bidalketa prozesatzen: %1$d %%</string>
+    <string name="photo_gallery">Aukeratu galeriako irudia</string>
 </resources>

@@ -12,6 +12,9 @@ import retrofit2.http.Query
 import retrofit2.http.Path
 import retrofit2.http.Header
 import retrofit2.http.Streaming
+import retrofit2.http.Multipart
+import retrofit2.http.Part
+import okhttp3.MultipartBody
 import retrofit2.Response
 import okhttp3.ResponseBody
 import java.util.concurrent.TimeUnit
@@ -38,6 +41,10 @@ data class CharacterPage(
 )
 
 interface AnuarioApi {
+    @Multipart
+    @POST("characters/{id}/imagen")
+    suspend fun uploadImage(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail
+
     @GET("cache/anu/estado")
     suspend fun cacheStatus(): CacheMetadata
 
@@ -88,7 +95,7 @@ fun createApi(baseUrl: String, onUnauthorized: () -> Unit = {}, token: () -> Str
     val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(120, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             val request = chain.request()
             val sameServer = request.url.scheme == endpoint.scheme && request.url.host == endpoint.host &&

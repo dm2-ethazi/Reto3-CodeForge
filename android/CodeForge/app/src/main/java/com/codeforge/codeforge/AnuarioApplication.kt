@@ -25,6 +25,9 @@ class AnuarioApplication : Application() {
         ).also { cachedSnapshot = endpoint to it }
     }
     fun repository() = CharacterRepository(api(), cache())
+    fun mediaRepository() = com.codeforge.codeforge.data.MediaRepository(api(), {
+        session.canEdit && !cache().use.value.offline
+    })
     private var cachedApi: Pair<String, com.codeforge.codeforge.data.AnuarioApi>? = null
     @Synchronized fun api(): com.codeforge.codeforge.data.AnuarioApi {
         val endpoint = session.baseUrl

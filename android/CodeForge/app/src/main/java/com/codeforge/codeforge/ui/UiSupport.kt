@@ -63,6 +63,11 @@ fun Fragment.resetNavigation(destination: Int) {
 }
 
 fun Throwable.userMessage(context: Context): String {
+    if (this is com.codeforge.codeforge.data.MediaRejected) return context.getString(when (issue) {
+        com.codeforge.codeforge.data.MediaIssue.IMAGE -> R.string.image_invalid
+        com.codeforge.codeforge.data.MediaIssue.PERMISSION -> R.string.edit_unavailable
+        else -> R.string.generic_error
+    })
     if (this is HttpException) {
         val problem = parseApiProblem(runCatching { response()?.errorBody()?.source()?.peek()?.readUtf8() }.getOrNull())
         return problem?.message ?: context.getString(if (code() == 401) R.string.unauthorized else R.string.http_error, code())

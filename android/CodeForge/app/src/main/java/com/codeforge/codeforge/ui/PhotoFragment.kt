@@ -35,6 +35,9 @@ class PhotoFragment : ApiAccessFragment() {
     private var status: TextView? = null
     private var photo: ImageView? = null
     private var shooting = false
+    private val gallery = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) model.importImage(uri)
+    }
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startCamera() else status?.announceStatus(getString(R.string.camera_permission_help))
     }
@@ -56,23 +59,35 @@ class PhotoFragment : ApiAccessFragment() {
         }
         form.action(R.string.camera_start) { requestCamera() }
         form.action(R.string.photo_capture) { takePhoto() }
-        form.action(R.string.retake) { model.clear(); requestCamera() }
-        form.action(R.string.confirm_photo) {
-            model.selected.value?.let {
-                findNavController().previousBackStackEntry?.savedStateHandle?.set("photoDraft", it)
-                findNavController().popBackStack()
-            }
+        form.action(R.string.photo_gallery) {
+            provider?.unbindAll(); capture = null
+            gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        form.action(R.string.retake) { model.clear(); requestCamera() }
+        form.action(R.string.send_photo) { withApiAccess { model.uploadImage() } }
         return requireContext().scroll(form)
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                model.selected.collect { path ->
+                launch { model.selected.collect { path ->
                     photo?.isVisible = path != null
                     preview?.isVisible = path == null
                     if (path != null) { provider?.unbindAll(); photo?.load(java.io.File(path)); status?.announceStatus(getString(R.string.photo_preview)) }
-                }
+                } }
+                launch { model.operation.collect { operation ->
+                    (preview?.parent as? LinearLayout)?.let { form ->
+                        for (index in 0 until form.childCount) {
+                            (form.getChildAt(index) as? com.google.android.material.button.MaterialButton)?.isEnabled = !operation.busy
+                        }
+                    }
+                    if (operation.busy) status?.announceStatus(getString(R.string.upload_progress, operation.progress))
+                    operation.error?.let { status?.announceStatus(it.userMessage(requireContext())) }
+                    if (operation.complete) {
+                        findNavController().previousBackStackEntry?.savedStateHandle?.set("characterChanged", true)
+                        findNavController().popBackStack()
+                    }
+                } }
             }
         }
     }
