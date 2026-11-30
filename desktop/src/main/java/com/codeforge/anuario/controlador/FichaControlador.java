@@ -40,6 +40,7 @@ public final class FichaControlador implements AutoCloseable {
     @FXML private StackPane avatar;
     @FXML private ImageView avatarImagen;
     @FXML private Label avatarIniciales;
+    @FXML private Label avatarSello;
     @FXML private Label nombre;
     @FXML private Label chipCasa;
     @FXML private Label rol;
@@ -182,6 +183,7 @@ public final class FichaControlador implements AutoCloseable {
     private void pintarAvatar(Personaje personaje) {
         avatarImagen.setImage(null);
         avatarImagen.setVisible(false);
+        avatarSello.setVisible(true);
         avatarIniciales.setText(Formato.iniciales(personaje.nombre()));
         avatarIniciales.setVisible(true);
         String retrato = personaje.medios().retrato();
@@ -215,6 +217,7 @@ public final class FichaControlador implements AutoCloseable {
         avatarImagen.setImage(imagen);
         avatarImagen.setVisible(true);
         avatarIniciales.setVisible(false);
+        avatarSello.setVisible(false);
     }
 
     // --- Datos ---------------------------------------------------------------

@@ -7,6 +7,8 @@ import com.codeforge.anuario.controlador.EditorialControlador;
 import com.codeforge.anuario.controlador.FichaControlador;
 import com.codeforge.anuario.controlador.ImportarControlador;
 import com.codeforge.anuario.controlador.MediosControlador;
+import com.codeforge.anuario.modelo.Casa;
+import com.codeforge.anuario.modelo.Medios;
 import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
@@ -47,6 +49,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -175,6 +179,12 @@ class CapturaAnuarioTest {
                                     ImageIO.write(aImagen(escena.snapshot(null)), "png",
                                             destino.resolveSibling("anuario-editorial.png").toFile());
                                 }
+                                // Sin retrato: iniciales y sello, el respaldo de la ficha.
+                                ficha.mostrar(sinRetrato());
+                                raiz.applyCss();
+                                raiz.layout();
+                                ImageIO.write(aImagen(escena.snapshot(null)), "png",
+                                        destino.resolveSibling("anuario-sin-retrato.png").toFile());
                             } catch (Throwable fallo) {
                                 fallos.add(fallo);
                             } finally {
@@ -404,6 +414,20 @@ class CapturaAnuarioTest {
      * @param imagen imagen renderizada
      * @return imagen equivalente en AWT
      */
+    /**
+     * Ficha mínima sin retrato, para dibujar el estado de respaldo.
+     *
+     * @return personaje con iniciales en lugar de foto
+     */
+    private static Personaje sinRetrato() {
+        return new Personaje(UUID.fromString("11111111-1111-1111-1111-111111111111"),
+                "minerva-mcgonagall", "Minerva McGonagall", Casa.GRYFFINDOR,
+                "Profesora de Transformaciones", List.of("McGonagall"),
+                null, null, "Profesora de Transformaciones en Hogwarts.",
+                new Medios(null, null, null),
+                Instant.parse("2026-11-24T10:00:00Z"), Instant.parse("2026-11-24T10:00:00Z"), null);
+    }
+
     /**
      * Comprueba si algún medallón del listado ya pinta una foto, maquetando antes
      * para que JavaFX cree las celdas de las filas.

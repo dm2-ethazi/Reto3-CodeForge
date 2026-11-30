@@ -35,7 +35,7 @@
                        visible="false" accessibleText="Retrato del personaje"/>
             <Label fx:id="avatarIniciales" styleClass="retrato__iniciales"/>
           </StackPane>
-          <Label styleClass="retrato__sello" text="RETRATO" StackPane.alignment="BOTTOM_CENTER"
+          <Label fx:id="avatarSello" styleClass="retrato__sello" text="RETRATO" StackPane.alignment="BOTTOM_CENTER"
                  maxWidth="Infinity"/>
         </StackPane>
         <VBox styleClass="ficha__identidad" spacing="6" HBox.hgrow="ALWAYS">
