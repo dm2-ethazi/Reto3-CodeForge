@@ -23,8 +23,10 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -150,9 +153,14 @@ class CapturaAnuarioTest {
                     raiz.layout();
                     Thread espera = new Thread(() -> {
                         try {
-                            Thread.sleep(2500);
+                            // Las celdas nacen al maquetar y la foto llega después: se espera de verdad.
+                            for (int intento = 0; intento < 120 && !fotoEnMedallon(raiz); intento++) {
+                                Thread.sleep(100);
+                            }
                         } catch (InterruptedException interrumpido) {
                             Thread.currentThread().interrupt();
+                        } catch (Exception fallo) {
+                            fallos.add(fallo);
                         }
                         Platform.runLater(() -> {
                             try {
@@ -396,6 +404,34 @@ class CapturaAnuarioTest {
      * @param imagen imagen renderizada
      * @return imagen equivalente en AWT
      */
+    /**
+     * Comprueba si algún medallón del listado ya pinta una foto, maquetando antes
+     * para que JavaFX cree las celdas de las filas.
+     *
+     * @param raiz raíz de la vista
+     * @return {@code true} cuando al menos un medallón muestra imagen
+     * @throws Exception si el motor gráfico no responde
+     */
+    private static boolean fotoEnMedallon(Parent raiz) throws Exception {
+        CompletableFuture<Boolean> listo = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            raiz.applyCss();
+            raiz.layout();
+            boolean hay = false;
+            for (Node nodo : raiz.lookupAll(".medallon")) {
+                if (nodo instanceof Parent medallon) {
+                    for (Node hijo : medallon.getChildrenUnmodifiable()) {
+                        if (hijo instanceof ImageView vista && vista.isVisible() && vista.getImage() != null) {
+                            hay = true;
+                        }
+                    }
+                }
+            }
+            listo.complete(hay);
+        });
+        return listo.get(10, TimeUnit.SECONDS);
+    }
+
     private static BufferedImage aImagen(WritableImage imagen) {
         int ancho = (int) imagen.getWidth();
         int alto = (int) imagen.getHeight();

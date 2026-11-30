@@ -7,6 +7,7 @@ import com.codeforge.anuario.modelo.UbicacionMuggle;
 import com.codeforge.anuario.modelo.Varita;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.utiles.Formato;
+import com.codeforge.anuario.utiles.Recortes;
 import javafx.fxml.FXML;
 import javafx.scene.AccessibleAttribute;
 import javafx.scene.control.Label;
@@ -187,13 +188,17 @@ public final class FichaControlador implements AutoCloseable {
         if (retrato == null) {
             return;
         }
-        Image cache = medios.cacheada(retrato, true);
-        if (cache != null) {
-            pintarAvatar(cache);
+        UUID esperado = personaje.id();
+        Image miniatura = medios.cacheada(retrato, true);
+        if (miniatura != null) {
+            pintarAvatar(miniatura);
+        }
+        Image completa = medios.cacheada(retrato, false);
+        if (completa != null) {
+            pintarAvatar(completa);
             return;
         }
-        UUID esperado = personaje.id();
-        medios.pedir(retrato, true, imagen -> {
+        medios.pedir(retrato, false, imagen -> {
             if (actual != null && esperado.equals(actual.id())) {
                 pintarAvatar(imagen);
             }
@@ -206,6 +211,7 @@ public final class FichaControlador implements AutoCloseable {
      * @param imagen retrato descargado
      */
     private void pintarAvatar(Image imagen) {
+        avatarImagen.setViewport(Recortes.centrado(imagen.getWidth(), imagen.getHeight()));
         avatarImagen.setImage(imagen);
         avatarImagen.setVisible(true);
         avatarIniciales.setVisible(false);
