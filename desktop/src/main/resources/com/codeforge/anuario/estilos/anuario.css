@@ -827,9 +827,15 @@
 
 .enlace-pie:hover {
     -fx-text-fill: #D9B25F;
+    -fx-background-color: transparent;
 }
 
-.enlace-pie--admin {
+.pie-ventana .enlace-pie:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 1;
+    -fx-border-radius: 3;
+    -fx-padding: 1 4 1 4;
     -fx-text-fill: #D9B25F;
 }
 

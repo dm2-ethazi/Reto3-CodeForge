@@ -170,6 +170,11 @@ class CapturaAnuarioTest {
                             try {
                                 raiz.applyCss();
                                 raiz.layout();
+                                if (raiz.lookup("#botonNueva") instanceof javafx.scene.control.Button boton
+                                        && boton.getWidth() + 0.5 < boton.prefWidth(-1)) {
+                                    fallos.add(new AssertionError("Nueva ficha se recorta: "
+                                            + boton.getWidth() + " < " + boton.prefWidth(-1)));
+                                }
                                 WritableImage imagen = escena.snapshot(null);
                                 ImageIO.write(aImagen(imagen), "png", destino.toFile());
                                 if (raiz.lookup(".ficha-scroll") instanceof javafx.scene.control.ScrollPane scroll) {
