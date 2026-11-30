@@ -1,0 +1,71 @@
+package com.codeforge.codeforge.ui
+
+import android.content.Context
+import android.content.res.ColorStateList
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.navOptions
+import com.codeforge.codeforge.AnuarioApplication
+import com.codeforge.codeforge.R
+import com.google.android.material.chip.Chip
+import com.google.gson.JsonParser
+import com.codeforge.codeforge.data.parseApiProblem
+import retrofit2.HttpException
+import java.io.IOException
+
+val Fragment.application: AnuarioApplication get() = requireActivity().application as AnuarioApplication
+
+/** Un par de colores legible: acento de casa sobre el que se puede escribir. */
+class Accent(val background: Int, val foreground: Int)
+
+fun houseAccentColor(house: String?): Int = when (house) {
+    "Gryffindor" -> R.color.gryffindor
+    "Slytherin" -> R.color.slytherin
+    "Ravenclaw" -> R.color.ravenclaw
+    "Hufflepuff" -> R.color.hufflepuff
+    else -> R.color.ash
+}
+
+fun houseAccent(context: Context, house: String?): Accent =
+    readableAccent(context, houseAccentColor(house))
+
+/** Elige Pergamino o Azul Noche como texto según el contraste real del acento. */
+fun readableAccent(context: Context, colorRes: Int): Accent {
+    val background = ContextCompat.getColor(context, colorRes)
+    val onParchment = ColorUtils.calculateContrast(ContextCompat.getColor(context, R.color.parchment), background)
+    val onNight = ColorUtils.calculateContrast(ContextCompat.getColor(context, R.color.night), background)
+    return Accent(background, if (onParchment >= onNight) ContextCompat.getColor(context, R.color.parchment)
+        else ContextCompat.getColor(context, R.color.night))
+}
+
+/** Chip de filtro con el acento de la casa, sin depender solo del color. */
+fun Chip.applyHouseAccent(colorRes: Int) {
+    val accent = readableAccent(context, colorRes)
+    chipStrokeColor = ColorStateList.valueOf(accent.background)
+    chipBackgroundColor = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(accent.background, ContextCompat.getColor(context, R.color.night)),
+    )
+    setTextColor(ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(accent.foreground, ContextCompat.getColor(context, R.color.parchment)),
+    ))
+}
+
+fun Fragment.resetNavigation(destination: Int) {
+    val controller = findNavController()
+    controller.navigate(destination, null, navOptions {
+        popUpTo(controller.graph.id) { inclusive = true }
+        launchSingleTop = true
+    })
+}
+
+fun Throwable.userMessage(context: Context): String {
+    if (this is HttpException) {
+        val problem = parseApiProblem(runCatching { response()?.errorBody()?.source()?.peek()?.readUtf8() }.getOrNull())
+        return problem?.message ?: context.getString(if (code() == 401) R.string.unauthorized else R.string.http_error, code())
+    }
+    return context.getString(if (this is IOException) R.string.network_error else R.string.generic_error)
+}

@@ -1,0 +1,35 @@
+package com.codeforge.codeforge.data
+
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+import kotlinx.coroutines.CancellationException
+
+class CharacterPagingSource(
+    private val api: AnuarioApi,
+    private val query: String?,
+    private val house: String?,
+) : PagingSource<Int, CharacterSummary>() {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, CharacterSummary> {
+        val page = params.key ?: 1
+        return try {
+            // A fixed size keeps page offsets stable, including refreshes and retries.
+            val response = api.characters(page, PAGE_SIZE, query?.takeIf { it.isNotBlank() }, house)
+            LoadResult.Page(
+                data = response.elementos,
+                prevKey = if (page == 1) null else page - 1,
+                nextKey = if (page >= response.paginas || response.elementos.isEmpty()) null else page + 1,
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            LoadResult.Error(error)
+        }
+    }
+
+    override fun getRefreshKey(state: PagingState<Int, CharacterSummary>): Int? =
+        state.anchorPosition?.let { anchor ->
+            state.closestPageToPosition(anchor)?.let { page -> page.prevKey?.plus(1) ?: page.nextKey?.minus(1) }
+        }
+
+    companion object { const val PAGE_SIZE = 20 }
+}

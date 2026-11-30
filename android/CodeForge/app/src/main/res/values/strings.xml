@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anuario de Hogwarts</string>
+    <string name="brand">HOGWARTS · CODEFORGE</string>
+    <string name="welcome">El anuario,\nsiempre contigo.</string>
+    <string name="sign_in">Iniciar sesión</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="guest">Consultar como visitante</string>
+    <string name="settings">Configuración</string>
+    <string name="language">Idioma</string>
+    <string name="language_es">Español</string>
+    <string name="language_en">English</string>
+    <string name="language_eu">Euskara</string>
+    <string name="server">Servidor de la API</string>
+    <string name="server_help">Servidor por defecto: https://anuario-api.tailcfa8c2.ts.net/api/v1/\nDocumentación: https://anuario-api.tailcfa8c2.ts.net/docs\nPara otro servidor, usa su dirección HTTPS.</string>
+    <string name="server_hint">https://anuario-api.tailcfa8c2.ts.net/api/v1/</string>
+    <string name="server_note">Puedes introducir solo la dirección y el puerto; añadiremos /api/v1/. Al cambiar de servidor se cerrará la sesión.</string>
+    <string name="save">Guardar servidor</string>
+    <string name="server_invalid">Introduce una URL HTTP o HTTPS válida, sin credenciales, parámetros ni fragmentos.</string>
+    <string name="server_saved">Servidor guardado. Ya puedes iniciar sesión.</string>
+    <string name="back">Volver</string>
+    <string name="yearbook_eyebrow">Anuario digital</string>
+    <string name="yearbook_title">Nuestro mundo mágico</string>
+    <string name="yearbook_subtitle">Personajes, historias y casas</string>
+    <string name="search">Buscar en el anuario</string>
+    <string name="all_houses">Todas</string>
+    <string name="no_house">Sin casa</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="refresh">Actualizar anuario</string>
+    <string name="loading">Cargando anuario…</string>
+    <string name="loading_more">Cargando más personajes…</string>
+    <string name="retry">Reintentar</string>
+    <string name="empty">No hay personajes para esta búsqueda.</string>
+    <string name="network_error">No se pudo conectar con la API. Comprueba la dirección del servidor y la conexión.</string>
+    <string name="generic_error">No se pudo completar la operación. Vuelve a intentarlo.</string>
+    <string name="http_error">La API ha devuelto un error (%1$d). Vuelve a intentarlo.</string>
+    <string name="unauthorized">La sesión ha caducado o las credenciales no son válidas. Inicia sesión de nuevo.</string>
+    <string name="required">Este campo es obligatorio.</string>
+    <string name="email_invalid">Introduce un correo válido.</string>
+    <string name="portrait_description">Retrato de %1$s</string>
+    <string name="role_unknown">Rol sin indicar</string>
+    <string name="session_expired">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+    <string name="local_network_denied">Para conectar con la API de tu ordenador, permite el acceso a la red local en los ajustes de Android. También puedes configurar un servidor remoto.</string>
+    <string name="android_settings">Ajustes de Android</string>
+    <plurals name="displayed_count">
+        <item quantity="one">%1$d personaje cargado</item>
+        <item quantity="other">%1$d personajes cargados</item>
+    </plurals>
+    <string name="check_server">Comprobar servidor</string>
+</resources>

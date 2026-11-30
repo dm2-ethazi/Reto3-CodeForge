@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.CodeForge" parent="Base.Theme.CodeForge" />
+</resources>

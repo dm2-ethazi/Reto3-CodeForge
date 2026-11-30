@@ -1,0 +1,107 @@
+package com.codeforge.codeforge.ui
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
+import androidx.paging.LoadState
+import androidx.recyclerview.widget.GridLayoutManager
+import com.codeforge.codeforge.R
+import com.codeforge.codeforge.databinding.FragmentYearbookBinding
+import com.google.android.material.chip.Chip
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
+
+class YearbookFragment : ApiAccessFragment() {
+    private var binding: FragmentYearbookBinding? = null
+    private val model: YearbookViewModel by viewModels()
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
+        FragmentYearbookBinding.inflate(inflater, container, false).also { binding = it }.root
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        val ui = requireNotNull(binding)
+        val characters = CharacterAdapter(model.baseUrl)
+        val columns = resources.getInteger(R.integer.yearbook_columns)
+        val grid = GridLayoutManager(requireContext(), columns)
+        grid.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            // The load-state footer always takes the full row, whatever the column count.
+            override fun getSpanSize(position: Int): Int = if (position < characters.itemCount) 1 else columns
+        }.apply { isSpanIndexCacheEnabled = false }
+        ui.characters.layoutManager = grid
+        ui.characters.adapter = characters.withLoadStateFooter(CharacterLoadAdapter { characters.retry() })
+        ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
+        ui.toolbar.title = getString(R.string.app_name)
+        ui.toolbar.menu.add(R.string.settings).setOnMenuItemClickListener {
+            findNavController().navigate(R.id.settingsFragment); true
+        }
+        ui.toolbar.menu.add(R.string.refresh).setOnMenuItemClickListener { withApiAccess { characters.refresh() }; true }
+        ui.toolbar.menu.add(if (application.session.hasSession) R.string.sign_out else R.string.sign_in)
+            .setOnMenuItemClickListener {
+                application.session.clearSession()
+                resetNavigation(R.id.loginFragment)
+                true
+            }
+        ui.search.setText(model.query.value)
+        ui.search.doAfterTextChanged { model.search(it?.toString().orEmpty()) }
+        val houses = listOf(null, "Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff", "SinCasa")
+        houses.forEach { house ->
+            val chip = Chip(requireContext()).apply {
+                id = View.generateViewId()
+                text = when (house) { null -> getString(R.string.all_houses); "SinCasa" -> getString(R.string.no_house); else -> house }
+                isCheckable = true
+                isChecked = model.house.value == house
+                setOnClickListener { model.filter(house) }
+                applyHouseAccent(if (house == null) R.color.gold else houseAccentColor(house))
+            }
+            ui.houses.addView(chip)
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { model.characters.collectLatest { characters.submitData(it) } }
+                launch {
+                    characters.loadStateFlow.collectLatest { state ->
+                        val error = (state.refresh as? LoadState.Error)?.error
+                        val appendError = (state.append as? LoadState.Error)?.error
+                        if ((error as? HttpException)?.code() == 401 || (appendError as? HttpException)?.code() == 401) {
+                            expireSession()
+                            return@collectLatest
+                        }
+                        ui.progress.isVisible = state.refresh is LoadState.Loading
+                        ui.errorPanel.isVisible = error != null
+                        ui.error.text = error?.userMessage(requireContext())
+                        ui.empty.isVisible = state.refresh is LoadState.NotLoading && error == null && characters.itemCount == 0
+                        ui.count.text = resources.getQuantityString(R.plurals.displayed_count, characters.itemCount, characters.itemCount)
+                    }
+                }
+            }
+        }
+        withApiAccess { characters.retry() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (application.session.email.isNotEmpty() && !application.session.hasSession) expireSession()
+    }
+
+    private fun expireSession() {
+        application.session.clearSession()
+        Toast.makeText(requireContext(), R.string.session_expired, Toast.LENGTH_LONG).show()
+        resetNavigation(R.id.loginFragment)
+    }
+
+    override fun onDestroyView() {
+        binding?.characters?.adapter = null
+        binding = null
+        super.onDestroyView()
+    }
+}

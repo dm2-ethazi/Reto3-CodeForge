@@ -1,0 +1,20 @@
+<resources>
+    <!-- Paleta del contrato (apartado 9.1). No se usan colores fuera de la tabla. -->
+    <color name="night">#16233A</color>
+    <color name="green">#2E5247</color>
+    <color name="bronze">#B8874A</color>
+    <color name="gold">#D9B25F</color>
+    <color name="parchment">#F2E8D5</color>
+    <color name="garnet">#7A2E33</color>
+    <color name="ash">#3B4046</color>
+
+    <!-- Acentos de casa (apartado 9.1). Nunca sustituyen a la paleta. -->
+    <color name="gryffindor">#7A2E33</color>
+    <color name="slytherin">#2E5247</color>
+    <color name="ravenclaw">#2C3E63</color>
+    <color name="hufflepuff">#C9A227</color>
+
+    <!-- Variantes de opacidad de los mismos colores para jerarquía y estados. -->
+    <color name="parchment_muted">#CCF2E8D5</color>
+    <color name="parchment_faint">#66F2E8D5</color>
+</resources>
