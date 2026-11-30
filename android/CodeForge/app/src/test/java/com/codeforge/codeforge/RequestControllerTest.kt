@@ -1,0 +1,54 @@
+package com.codeforge.codeforge
+
+import com.codeforge.codeforge.data.RequestController
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class RequestControllerTest {
+    @Test fun loadingSuccessAndErrorKeepPreviousData() = runTest {
+        val controller = RequestController<String>(backgroundScope)
+        assertNull(controller.state.value.data)
+        controller.load { "loaded" }
+        assertTrue(controller.state.value.loading)
+        runCurrent()
+        assertEquals("loaded", controller.state.value.data)
+        assertFalse(controller.state.value.loading)
+        controller.load { throw IOException("network") }
+        runCurrent()
+        assertEquals("loaded", controller.state.value.data)
+        assertTrue(controller.state.value.error is IOException)
+        assertFalse(controller.state.value.loading)
+    }
+
+    @Test fun duplicateRefreshesDoNotStartDuplicateRequests() = runTest {
+        val controller = RequestController<String>(backgroundScope)
+        val response = CompletableDeferred<String>()
+        var calls = 0
+        controller.load { calls++; response.await() }
+        controller.load { calls++; "duplicate" }
+        runCurrent()
+        assertEquals(1, calls)
+        response.complete("result")
+        runCurrent()
+        assertEquals("result", controller.state.value.data)
+    }
+
+    @Test fun cancelledRequestCannotReplaceANewerSearch() = runTest {
+        val controller = RequestController<String>(backgroundScope)
+        val response = CompletableDeferred<String>()
+        controller.load { response.await() }
+        runCurrent()
+        controller.cancel()
+        controller.load { "new" }
+        response.complete("obsolete")
+        runCurrent()
+        assertEquals("new", controller.state.value.data)
+        assertNull(controller.state.value.error)
+    }
+}

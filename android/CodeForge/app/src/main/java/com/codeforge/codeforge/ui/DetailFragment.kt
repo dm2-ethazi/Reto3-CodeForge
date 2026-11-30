@@ -31,17 +31,11 @@ import kotlinx.coroutines.launch
 class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
     val characterId: String = requireNotNull(saved["characterId"])
     private val application = app as AnuarioApplication
-    val state = MutableStateFlow(ScreenState<CharacterDetail>())
+    private val request = com.codeforge.codeforge.data.RequestController<CharacterDetail>(viewModelScope)
+    val state = request.state
     init { refresh() }
     fun refresh() {
-        if (state.value.loading) return
-        viewModelScope.launch {
-            state.value = state.value.copy(loading = true, error = null)
-            try {
-                state.value = ScreenState(data = application.repository().detail(characterId))
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { state.value = state.value.copy(loading = false, error = error) }
-        }
+        request.load { application.repository().detail(characterId) }
     }
 }
 

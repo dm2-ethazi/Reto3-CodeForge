@@ -31,6 +31,10 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
 
     fun login(email: String, password: String) {
         if (state.value.loading) return
+        if (!com.codeforge.codeforge.data.validCredentials(email, password)) {
+            mutableState.value = LoginState(error = IllegalArgumentException())
+            return
+        }
         mutableState.value = LoginState(loading = true)
         val endpoint = application.session.baseUrl
         val api = application.api()

@@ -1,0 +1,31 @@
+package com.codeforge.codeforge
+
+import com.codeforge.codeforge.data.AnuCodec
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.IOException
+
+class OfflineQueryTest {
+    private val people = """[
+        {"id":"b","nombre":"Zelda","casa":"Ravenclaw","alias":["Luna"],"descripcion":"Astronomía"},
+        {"id":"a","nombre":"Álvaro","casa":"Gryffindor","alias":null,"medios":{"retrato":null}}
+    ]"""
+    @Test fun offlineSearchSupportsAccentsAliasesDescriptionsAndHouseFilters() {
+        val snapshot = AnuCodec.decode(snapshotFixture(people))
+        assertEquals(listOf("a", "b"), snapshot.page(1, 20, null, null).elementos.map { it.id })
+        assertEquals("a", snapshot.page(1, 20, "ALVARO", null).elementos.single().id)
+        assertEquals("b", snapshot.page(1, 20, "luna", null).elementos.single().id)
+        assertEquals("b", snapshot.page(1, 20, "astronomia", null).elementos.single().id)
+        assertTrue(snapshot.page(1, 20, "Luna", "Gryffindor").elementos.isEmpty())
+        assertEquals("a", snapshot.page(1, 1, null, null).elementos.single().id)
+        assertEquals("b", snapshot.page(2, 1, null, null).elementos.single().id)
+        assertTrue(snapshot.page(3, 1, null, null).elementos.isEmpty())
+        assertThrows(IllegalArgumentException::class.java) { snapshot.page(0, 1, null, null) }
+    }
+    @Test fun versionCountRequiredFieldsAndDuplicateIdsAreVerified() {
+        assertThrows(IOException::class.java) { AnuCodec.decode(snapshotFixture(people, version = 2)) }
+        assertThrows(IOException::class.java) { AnuCodec.decode(snapshotFixture(people, total = 3)) }
+        assertThrows(IOException::class.java) { AnuCodec.decode(snapshotFixture("""[{"id":"a","nombre":"A"},{"id":"a","nombre":"B"}]""")) }
+        assertThrows(IOException::class.java) { AnuCodec.decode(snapshotFixture("""[{"id":"a"}]""")) }
+    }
+}
