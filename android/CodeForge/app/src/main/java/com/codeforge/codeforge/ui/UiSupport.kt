@@ -67,6 +67,7 @@ fun Throwable.userMessage(context: Context): String {
         com.codeforge.codeforge.data.MediaIssue.IMAGE -> R.string.image_invalid
         com.codeforge.codeforge.data.MediaIssue.PERMISSION -> R.string.edit_unavailable
         com.codeforge.codeforge.data.MediaIssue.VIDEO -> R.string.video_invalid
+        com.codeforge.codeforge.data.MediaIssue.LOCATION -> R.string.location_invalid
         else -> R.string.generic_error
     })
     if (this is HttpException) {

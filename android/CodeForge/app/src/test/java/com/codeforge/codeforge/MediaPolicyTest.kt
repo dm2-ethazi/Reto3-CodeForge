@@ -26,4 +26,17 @@ class MediaPolicyTest {
         assertThrows(MediaRejected::class.java) { MediaPolicy.video("video/mp4", 100, 0, 1, 1) }
         assertThrows(MediaRejected::class.java) { MediaPolicy.video("video/mp4", 100, 1, 0, 0) }
     }
+    @Test fun coordinatesRejectOutOfRangeNonFiniteAndMissingValues() {
+        MediaPolicy.location(-90.0, -180.0, " South ")
+        MediaPolicy.location(90.0, 180.0, "North")
+        listOf(-90.01, 90.01, Double.NaN, Double.POSITIVE_INFINITY).forEach { latitude ->
+            assertThrows(MediaRejected::class.java) { MediaPolicy.location(latitude, 0.0, "Place") }
+        }
+        listOf(-180.01, 180.01, Double.NaN, Double.NEGATIVE_INFINITY).forEach { longitude ->
+            assertThrows(MediaRejected::class.java) { MediaPolicy.location(0.0, longitude, "Place") }
+        }
+        assertThrows(MediaRejected::class.java) { MediaPolicy.location(null, 0.0, "Place") }
+        assertThrows(MediaRejected::class.java) { MediaPolicy.location(0.0, 0.0, " ") }
+        assertThrows(MediaRejected::class.java) { MediaPolicy.location(0.0, 0.0, "a".repeat(101)) }
+    }
 }

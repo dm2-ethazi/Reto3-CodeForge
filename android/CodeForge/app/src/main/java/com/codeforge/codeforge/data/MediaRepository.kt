@@ -12,6 +12,13 @@ class MediaRepository(
     private val inspectImage: (File) -> String = LocalMedia::imageMime,
     private val inspectVideo: (File) -> VideoMetadata = LocalMedia::videoMetadata,
 ) {
+    suspend fun saveLocation(id: String, location: MuggleLocation): CharacterDetail {
+        val checked = MediaPolicy.location(location.latitud, location.longitud, location.nombreLugar)
+        if (!canWrite()) throw MediaRejected(MediaIssue.PERMISSION)
+        require(api.health().estado == "ok")
+        if (!canWrite()) throw MediaRejected(MediaIssue.PERMISSION)
+        return api.saveLocation(id, checked)
+    }
     suspend fun uploadImage(id: String, file: File, progress: (Int) -> Unit): CharacterDetail = withContext(Dispatchers.IO) {
         if (!canWrite()) throw MediaRejected(MediaIssue.PERMISSION)
         val mime = inspectImage(file)

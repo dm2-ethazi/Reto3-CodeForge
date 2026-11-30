@@ -14,6 +14,7 @@ import retrofit2.http.Header
 import retrofit2.http.Streaming
 import retrofit2.http.Multipart
 import retrofit2.http.Part
+import retrofit2.http.PUT
 import okhttp3.MultipartBody
 import retrofit2.Response
 import okhttp3.ResponseBody
@@ -41,6 +42,9 @@ data class CharacterPage(
 )
 
 interface AnuarioApi {
+    @PUT("characters/{id}/ubicacion")
+    suspend fun saveLocation(@Path("id") id: String, @Body location: MuggleLocation): CharacterDetail
+
     @Multipart
     @POST("characters/{id}/video")
     suspend fun uploadVideo(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail

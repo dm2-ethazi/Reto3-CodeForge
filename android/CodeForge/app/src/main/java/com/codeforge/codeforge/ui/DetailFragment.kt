@@ -78,6 +78,9 @@ class DetailFragment : ApiAccessFragment() {
             form.action(R.string.video_label) {
                 findNavController().navigate(R.id.videoFragment, Bundle().apply { putString("characterId", person.id) })
             }
+            form.action(R.string.save_location) {
+                findNavController().navigate(R.id.locationFragment, Bundle().apply { putString("characterId", person.id) })
+            }
         }
         if (offline) form.label(getString(R.string.offline_label, application.cache().use.value.generatedAt.orEmpty()))
         form.label(person.nombre, true)

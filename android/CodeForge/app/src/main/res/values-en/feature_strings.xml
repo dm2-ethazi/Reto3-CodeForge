@@ -42,4 +42,12 @@
     <string name="video_gallery">Choose a video</string>
     <string name="send_video">Confirm and upload video</string>
     <string name="video_invalid">Video must be a valid MP4 up to 60 seconds and 60 MiB.</string>
+    <string name="latitude_label">Latitude</string>
+    <string name="location_accuracy">Accuracy: %1$.1f metres</string>
+    <string name="longitude_label">Longitude</string>
+    <string name="save_location">Save muggle place</string>
+    <string name="location_invalid">Latitude -90 to 90, longitude -180 to 180 and a place name of 1 to 100 characters.</string>
+    <string name="gps_toggle">Start or stop GPS</string>
+    <string name="location_help">Use GPS or enter coordinates manually if permission or signal is unavailable.</string>
+    <string name="location_waiting">Waiting for location. You can enter coordinates manually.</string>
 </resources>

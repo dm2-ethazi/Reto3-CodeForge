@@ -42,4 +42,12 @@
     <string name="video_gallery">Elegir vídeo del dispositivo</string>
     <string name="send_video">Confirmar y subir vídeo</string>
     <string name="video_invalid">El vídeo debe ser MP4 válido, de hasta 60 segundos y 60 MiB.</string>
+    <string name="latitude_label">Latitud</string>
+    <string name="location_accuracy">Precisión: %1$.1f metros</string>
+    <string name="longitude_label">Longitud</string>
+    <string name="save_location">Guardar lugar muggle</string>
+    <string name="location_invalid">Latitud entre -90 y 90, longitud entre -180 y 180 y nombre de 1 a 100 caracteres.</string>
+    <string name="gps_toggle">Iniciar o detener GPS</string>
+    <string name="location_help">Usa el GPS o introduce coordenadas manualmente si no hay permiso o señal.</string>
+    <string name="location_waiting">Esperando ubicación. Puedes escribir las coordenadas manualmente.</string>
 </resources>
