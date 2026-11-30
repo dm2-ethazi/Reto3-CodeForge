@@ -9,6 +9,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
 
 data class Credentials(val correo: String, val clave: String)
@@ -33,6 +34,9 @@ data class CharacterPage(
 )
 
 interface AnuarioApi {
+    @GET("characters/{id}")
+    suspend fun character(@Path("id") id: String): CharacterDetail
+
     @GET("/health")
     suspend fun health(): HealthStatus
 

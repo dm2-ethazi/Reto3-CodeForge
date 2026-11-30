@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alias_label">Aliases</string>
+    <string name="biography_label">Biography</string>
+    <string name="character_detail">Character details</string>
+    <string name="coordinates_label">Coordinates</string>
+    <string name="facts_label">Facts</string>
+    <string name="house_label">House</string>
+    <string name="media_error">Could not play media.</string>
+    <string name="not_available">Not available</string>
+    <string name="place_label">Favourite muggle place</string>
+    <string name="quotes_label">Quotes</string>
+    <string name="role_label">Role</string>
+    <string name="tags_label">Tags</string>
+    <string name="updated_label">Updated</string>
+    <string name="video_label">Introduction video</string>
+    <string name="wand_label">Wand</string>
+</resources>

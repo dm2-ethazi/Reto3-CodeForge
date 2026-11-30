@@ -17,7 +17,7 @@ import com.codeforge.codeforge.data.thumbnailUrl
 import com.codeforge.codeforge.databinding.ItemCharacterBinding
 import com.codeforge.codeforge.databinding.ItemLoadStateBinding
 
-class CharacterAdapter(private val baseUrl: String) : PagingDataAdapter<CharacterSummary, CharacterAdapter.Holder>(Diff) {
+class CharacterAdapter(private val baseUrl: String, private val onClick: (String) -> Unit = {}) : PagingDataAdapter<CharacterSummary, CharacterAdapter.Holder>(Diff) {
     class Holder(val ui: ItemCharacterBinding) : RecyclerView.ViewHolder(ui.root)
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         Holder(ItemCharacterBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -25,6 +25,8 @@ class CharacterAdapter(private val baseUrl: String) : PagingDataAdapter<Characte
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val character = getItem(position) ?: return
         val ui = holder.ui
+        ui.root.setOnClickListener { onClick(character.id) }
+        ui.root.isFocusable = true
         ui.name.text = character.nombre
         ui.house.text = if (character.casa == "SinCasa") ui.root.context.getString(R.string.no_house) else character.casa
         ui.role.text = character.rol ?: ui.root.context.getString(R.string.role_unknown)

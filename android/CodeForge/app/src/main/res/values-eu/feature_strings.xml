@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alias_label">Ezizenak</string>
+    <string name="biography_label">Biografia</string>
+    <string name="character_detail">Pertsonaiaren fitxa</string>
+    <string name="coordinates_label">Koordenatuak</string>
+    <string name="facts_label">Bitxikeriak</string>
+    <string name="house_label">Etxea</string>
+    <string name="media_error">Ezin izan da multimedia erreproduzitu.</string>
+    <string name="not_available">Informaziorik ez</string>
+    <string name="place_label">Muggle leku gogokoena</string>
+    <string name="quotes_label">Aipuak</string>
+    <string name="role_label">Rola</string>
+    <string name="tags_label">Etiketak</string>
+    <string name="updated_label">Eguneratua</string>
+    <string name="video_label">Aurkezpen bideoa</string>
+    <string name="wand_label">Makila</string>
+</resources>

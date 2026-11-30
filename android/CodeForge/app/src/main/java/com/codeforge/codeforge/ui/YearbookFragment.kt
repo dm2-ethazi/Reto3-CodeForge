@@ -30,7 +30,9 @@ class YearbookFragment : ApiAccessFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
-        val characters = CharacterAdapter(model.baseUrl)
+        val characters = CharacterAdapter(model.baseUrl) { id ->
+            findNavController().navigate(R.id.detailFragment, androidx.core.os.bundleOf("characterId" to id))
+        }
         val columns = resources.getInteger(R.integer.yearbook_columns)
         val grid = GridLayoutManager(requireContext(), columns)
         grid.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
