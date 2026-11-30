@@ -67,7 +67,7 @@ fun isLocalApi(baseUrl: String): Boolean {
         host.contains(':') && (host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80"))
 }
 
-fun createApi(baseUrl: String, token: () -> String?): AnuarioApi {
+fun createApi(baseUrl: String, onUnauthorized: () -> Unit = {}, token: () -> String?): AnuarioApi {
     val endpoint = requireNotNull(baseUrl.toHttpUrlOrNull())
     val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -78,10 +78,12 @@ fun createApi(baseUrl: String, token: () -> String?): AnuarioApi {
             val sameServer = request.url.scheme == endpoint.scheme && request.url.host == endpoint.host &&
                 request.url.port == endpoint.port && request.url.encodedPath.startsWith(endpoint.encodedPath)
             val bearer = if (sameServer && !request.url.encodedPath.endsWith("/auth/token")) token() else null
-            chain.proceed(request.newBuilder().apply {
+            val response = chain.proceed(request.newBuilder().apply {
                 header("Accept", "application/json")
                 if (!bearer.isNullOrBlank()) header("Authorization", "Bearer $bearer")
             }.build())
+            if (response.code == 401 && !request.url.encodedPath.endsWith("/auth/token")) onUnauthorized()
+            response
         }
         .build()
     return Retrofit.Builder().baseUrl(endpoint).client(client)

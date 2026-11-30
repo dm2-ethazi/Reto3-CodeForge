@@ -9,7 +9,9 @@ class AnuarioApplication : Application() {
     private var cachedApi: Pair<String, com.codeforge.codeforge.data.AnuarioApi>? = null
     @Synchronized fun api(): com.codeforge.codeforge.data.AnuarioApi {
         val endpoint = session.baseUrl
-        return cachedApi?.takeIf { it.first == endpoint }?.second ?: createApi(endpoint) {
+        return cachedApi?.takeIf { it.first == endpoint }?.second ?: createApi(endpoint, onUnauthorized = {
+            if (session.baseUrl == endpoint) session.clearSession()
+        }) {
             if (session.baseUrl == endpoint) session.token else null
         }.also { cachedApi = endpoint to it }
     }

@@ -28,6 +28,8 @@ class SessionStorage(context: Context) {
         encrypted.getString("token", null) else null
     val hasSession: Boolean get() = !token.isNullOrBlank()
     val email: String get() = encrypted.getString("email", "") ?: ""
+    val role: AccountRole get() = AccountRole.fromApi(encrypted.getString("role", null))
+    val canEdit: Boolean get() = hasSession && role.canEdit
 
     fun saveSession(response: LoginResponse) {
         require(response.accessToken.isNotBlank() && response.expiresIn > 0)
