@@ -3,14 +3,18 @@ package com.codeforge.codeforge
 import com.codeforge.codeforge.data.StreamingFileBody
 import okhttp3.MediaType.Companion.toMediaType
 import okio.Buffer
-import org.junit.Assert.*
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class StreamingFileBodyTest {
     @get:Rule val temporary = TemporaryFolder()
-    @Test fun uploadStreamsExactBytesWithMonotonicProgressAndCannotBeReplayed() {
+
+    @Test
+    fun uploadStreamsExactBytesWithMonotonicProgressAndCannotBeReplayed() {
         val bytes = ByteArray(50_000) { (it % 251).toByte() }
         val file = temporary.newFile().apply { writeBytes(bytes) }
         val progress = mutableListOf<Int>()

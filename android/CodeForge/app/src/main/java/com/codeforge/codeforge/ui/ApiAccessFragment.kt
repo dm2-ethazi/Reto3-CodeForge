@@ -16,23 +16,37 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /** Android 17 requires an explicit grant to connect to a development server on the LAN. */
 abstract class ApiAccessFragment : Fragment() {
     private var pendingAccess: (() -> Unit)? = null
-    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        val action = pendingAccess
-        pendingAccess = null
-        if (view == null) return@registerForActivityResult
-        if (granted) action?.invoke() else {
-            MaterialAlertDialogBuilder(requireContext())
-                .setMessage(R.string.local_network_denied)
-                .setNegativeButton(R.string.back, null)
-                .setPositiveButton(R.string.android_settings) { _, _ ->
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${requireContext().packageName}")))
-                }.show()
+    private val localNetworkPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val action = pendingAccess
+            pendingAccess = null
+            if (view == null) return@registerForActivityResult
+            if (granted) action?.invoke()
+            else {
+                MaterialAlertDialogBuilder(requireContext())
+                    .setMessage(R.string.local_network_denied)
+                    .setNegativeButton(R.string.back, null)
+                    .setPositiveButton(R.string.android_settings) { _, _ ->
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:${requireContext().packageName}"),
+                            )
+                        )
+                    }
+                    .show()
+            }
         }
-    }
 
     protected fun withApiAccess(action: () -> Unit) {
-        if (Build.VERSION.SDK_INT >= 37 && isLocalApi(application.session.baseUrl) &&
-            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED) {
+        if (
+            Build.VERSION.SDK_INT >= LOCAL_NETWORK_PERMISSION_API &&
+                isLocalApi(application.session.baseUrl) &&
+                ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.ACCESS_LOCAL_NETWORK,
+                ) != PackageManager.PERMISSION_GRANTED
+        ) {
             pendingAccess = action
             localNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         } else action()
@@ -43,3 +57,5 @@ abstract class ApiAccessFragment : Fragment() {
         super.onDestroyView()
     }
 }
+
+private const val LOCAL_NETWORK_PERMISSION_API = 37

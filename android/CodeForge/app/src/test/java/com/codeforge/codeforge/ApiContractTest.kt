@@ -4,101 +4,175 @@ import androidx.paging.PagingSource
 import com.codeforge.codeforge.data.CharacterPagingSource
 import com.codeforge.codeforge.data.Credentials
 import com.codeforge.codeforge.data.createApi
-import com.codeforge.codeforge.data.normalizeApiUrl
 import com.codeforge.codeforge.data.isLocalApi
+import com.codeforge.codeforge.data.normalizeApiUrl
 import com.codeforge.codeforge.data.thumbnailUrl
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 
 class ApiContractTest {
     private lateinit var server: MockWebServer
-    @Before fun setUp() { server = MockWebServer(); server.start() }
-    @After fun tearDown() { server.shutdown() }
 
-    @Test fun `server addresses are normalized and unsafe URL components rejected`() {
-        assertEquals("http://10.0.2.2:8000/api/v1/", normalizeApiUrl(" http://10.0.2.2:8000 "))
-        assertEquals("https://example.org/prefix/api/v1/", normalizeApiUrl("https://example.org/prefix/api/v1"))
-        assertEquals("https://example.org/api/v1/", normalizeApiUrl("https://example.org/api/v1/"))
-        listOf("", "not a url", "ftp://example.org", "https://user:pass@example.org", "https://example.org?q=1", "https://example.org#token").forEach {
-            assertNull(it, normalizeApiUrl(it))
-        }
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
     }
 
-    @Test fun `login follows real API contract and does not send a previous token`() = runTest {
-        server.enqueue(json("""{"access_token":"jwt-test","expires_in":3600,"correo":"reader@example.org","rol":"AUROR"}"""))
-        val result = createApi(server.url("/api/v1/").toString()) { "old-token" }.login(Credentials("reader@example.org", "secret"))
+    @After
+    fun tearDown() {
+        server.shutdown()
+    }
+
+    @Test
+    fun `server addresses are normalized and unsafe URL components rejected`() {
+        assertEquals("http://10.0.2.2:8000/api/v1/", normalizeApiUrl(" http://10.0.2.2:8000 "))
+        assertEquals(
+            "https://example.org/prefix/api/v1/",
+            normalizeApiUrl("https://example.org/prefix/api/v1"),
+        )
+        assertEquals("https://example.org/api/v1/", normalizeApiUrl("https://example.org/api/v1/"))
+        listOf(
+                "",
+                "not a url",
+                "ftp://example.org",
+                "https://user:pass@example.org",
+                "https://example.org?q=1",
+                "https://example.org#token",
+            )
+            .forEach { assertNull(it, normalizeApiUrl(it)) }
+    }
+
+    @Test
+    fun `login follows real API contract and does not send a previous token`() = runTest {
+        server.enqueue(
+            json(
+                """{"access_token":"jwt-test","expires_in":3600,"correo":"reader@example.org","rol":"AUROR"}"""
+            )
+        )
+        val result =
+            createApi(server.url("/api/v1/").toString()) { "old-token" }
+                .login(Credentials("reader@example.org", "secret"))
         assertEquals("jwt-test", result.accessToken)
         assertEquals(3600L, result.expiresIn)
         val request = server.takeRequest()
         assertEquals("/api/v1/auth/token", request.path)
         assertEquals("POST", request.method)
         assertNull(request.getHeader("Authorization"))
-        assertEquals("""{"correo":"reader@example.org","clave":"secret"}""", request.body.readUtf8())
+        assertEquals(
+            """{"correo":"reader@example.org","clave":"secret"}""",
+            request.body.readUtf8(),
+        )
     }
 
-    @Test fun `paging uses page and fixed size with encoded filters and stops at the last page`() = runTest {
-        val api = createApi(server.url("/api/v1/").toString()) { "jwt-test" }
-        val source = CharacterPagingSource(api, "Luna & alias", "Ravenclaw")
-        server.enqueue(json(page(1, 2, "one")))
-        val first = source.load(PagingSource.LoadParams.Refresh(null, 60, false)) as PagingSource.LoadResult.Page
-        assertNull(first.prevKey)
-        assertEquals(2, first.nextKey)
-        assertEquals("one", first.data.single().id)
-        val request = server.takeRequest()
-        assertEquals("1", request.requestUrl?.queryParameter("page"))
-        assertEquals("20", request.requestUrl?.queryParameter("tamano"))
-        assertEquals("Luna & alias", request.requestUrl?.queryParameter("q"))
-        assertEquals("Ravenclaw", request.requestUrl?.queryParameter("casa"))
-        assertEquals("Bearer jwt-test", request.getHeader("Authorization"))
-        server.enqueue(json(page(2, 2, "two")))
-        val last = source.load(PagingSource.LoadParams.Append(2, 20, false)) as PagingSource.LoadResult.Page
-        assertEquals(1, last.prevKey)
-        assertNull(last.nextKey)
-        assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
-    }
+    @Test
+    fun `paging uses page and fixed size with encoded filters and stops at the last page`() =
+        runTest {
+            val api = createApi(server.url("/api/v1/").toString()) { "jwt-test" }
+            val source = CharacterPagingSource(api, "Luna & alias", "Ravenclaw")
+            server.enqueue(json(page(1, 2, "one")))
+            val first =
+                source.load(PagingSource.LoadParams.Refresh(null, 60, false))
+                    as PagingSource.LoadResult.Page
+            assertNull(first.prevKey)
+            assertEquals(2, first.nextKey)
+            assertEquals("one", first.data.single().id)
+            val request = server.takeRequest()
+            assertEquals("1", request.requestUrl?.queryParameter("page"))
+            assertEquals("20", request.requestUrl?.queryParameter("tamano"))
+            assertEquals("Luna & alias", request.requestUrl?.queryParameter("q"))
+            assertEquals("Ravenclaw", request.requestUrl?.queryParameter("casa"))
+            assertEquals("Bearer jwt-test", request.getHeader("Authorization"))
+            server.enqueue(json(page(2, 2, "two")))
+            val last =
+                source.load(PagingSource.LoadParams.Append(2, 20, false))
+                    as PagingSource.LoadResult.Page
+            assertEquals(1, last.prevKey)
+            assertNull(last.nextKey)
+            assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
+        }
 
-    @Test fun `failed append can retry the same page without skipping results`() = runTest {
-        val source = CharacterPagingSource(createApi(server.url("/api/v1/").toString()) { null }, null, null)
+    @Test
+    fun `failed append can retry the same page without skipping results`() = runTest {
+        val source =
+            CharacterPagingSource(createApi(server.url("/api/v1/").toString()) { null }, null, null)
         server.enqueue(MockResponse().setResponseCode(503))
-        val failed = source.load(PagingSource.LoadParams.Append(2, 20, false)) as PagingSource.LoadResult.Error
+        val failed =
+            source.load(PagingSource.LoadParams.Append(2, 20, false))
+                as PagingSource.LoadResult.Error
         assertEquals(503, (failed.throwable as HttpException).code())
         assertNull(server.takeRequest().getHeader("Authorization"))
         server.enqueue(json(page(2, 2, "recovered")))
-        val recovered = source.load(PagingSource.LoadParams.Append(2, 20, false)) as PagingSource.LoadResult.Page
+        val recovered =
+            source.load(PagingSource.LoadParams.Append(2, 20, false))
+                as PagingSource.LoadResult.Page
         assertEquals("recovered", recovered.data.single().id)
         assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
     }
 
-    @Test fun `an empty page terminates pagination even if server reports more pages`() = runTest {
+    @Test
+    fun `an empty page terminates pagination even if server reports more pages`() = runTest {
         server.enqueue(json("""{"total":10,"pagina":1,"paginas":5,"elementos":[]}"""))
-        val source = CharacterPagingSource(createApi(server.url("/api/v1/").toString()) { null }, "", null)
-        val result = source.load(PagingSource.LoadParams.Refresh(null, 20, false)) as PagingSource.LoadResult.Page
+        val source =
+            CharacterPagingSource(createApi(server.url("/api/v1/").toString()) { null }, "", null)
+        val result =
+            source.load(PagingSource.LoadParams.Refresh(null, 20, false))
+                as PagingSource.LoadResult.Page
         assertNull(result.nextKey)
         assertNull(server.takeRequest().requestUrl?.queryParameter("q"))
     }
 
-    @Test fun `thumbnail URLs stay on configured API and missing portraits use a placeholder`() {
+    @Test
+    fun `thumbnail URLs stay on configured API and missing portraits use a placeholder`() {
         val hash = "a".repeat(64)
-        assertEquals("https://example.org/api/v1/media/$hash/miniatura", thumbnailUrl("https://example.org/api/v1/", hash))
+        assertEquals(
+            "https://example.org/api/v1/media/$hash/miniatura",
+            thumbnailUrl("https://example.org/api/v1/", hash),
+        )
         assertNull(thumbnailUrl("https://example.org/", null))
         assertNull(thumbnailUrl("https://example.org/", "https://untrusted.example/portrait.jpg"))
     }
 
-    @Test fun `local network permission is needed for LAN servers but not public or loopback servers`() {
-        listOf("http://10.0.2.2:8000/", "http://192.168.1.9/", "http://172.16.0.1/", "http://server.local/", "http://[fd00::1]/").forEach {
-            assertTrue(it, isLocalApi(it))
-        }
-        listOf("https://example.org/", "http://127.0.0.1/", "http://localhost/", "http://172.32.0.1/").forEach {
-            assertFalse(it, isLocalApi(it))
-        }
+    @Test
+    fun `local network permission is needed for LAN servers but not public or loopback servers`() {
+        listOf(
+                "http://10.0.2.2:8000/",
+                "http://192.168.1.9/",
+                "http://172.16.0.1/",
+                "http://server.local/",
+                "http://[fd00::1]/",
+            )
+            .forEach { assertTrue(it, isLocalApi(it)) }
+        listOf(
+                "https://example.org/",
+                "http://127.0.0.1/",
+                "http://localhost/",
+                "http://172.32.0.1/",
+            )
+            .forEach { assertFalse(it, isLocalApi(it)) }
     }
 
-    private fun json(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
-    private fun page(page: Int, pages: Int, id: String) = """{"total":40,"pagina":$page,"paginas":$pages,"elementos":[{"id":"$id","nombre":"Luna","casa":"Ravenclaw","rol":null,"retrato":null}]}"""
+    private fun json(body: String) =
+        MockResponse().setHeader("Content-Type", "application/json").setBody(body)
+
+    private fun page(page: Int, pages: Int, id: String) =
+        """
+                    {"total":40,
+                    "pagina":$page,
+                    "paginas":$pages,
+                    "elementos":[{"id":"$id",
+                    "nombre":"Luna",
+                    "casa":"Ravenclaw",
+                    "rol":null,
+                    "retrato":null}]}
+                    """
 }

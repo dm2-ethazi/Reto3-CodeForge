@@ -8,18 +8,46 @@ import java.io.IOException
 
 object LocalMedia {
     fun videoMetadata(file: File): VideoMetadata {
-        if (!file.isFile || file.length() !in 1..MediaPolicy.VIDEO_MAX_BYTES) throw MediaRejected(MediaIssue.VIDEO)
+        if (!file.isFile || file.length() !in 1..MediaPolicy.VIDEO_MAX_BYTES)
+            throw MediaRejected(MediaIssue.VIDEO)
         val retriever = android.media.MediaMetadataRetriever()
         try {
-            retriever.setDataSource(file.absolutePath)
-            val duration = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
-            val width = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-            val height = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-            val mime = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
-            MediaPolicy.video(mime, file.length(), duration, width, height)
-            return VideoMetadata(requireNotNull(mime), requireNotNull(duration), width, height)
-        } catch (error: Exception) { throw MediaRejected(MediaIssue.VIDEO) }
-        finally { retriever.release() }
+            clientResult {
+                    retriever.setDataSource(file.absolutePath)
+                    val duration =
+                        retriever
+                            .extractMetadata(
+                                android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
+                            )
+                            ?.toLongOrNull()
+                    val width =
+                        retriever
+                            .extractMetadata(
+                                android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+                            )
+                            ?.toIntOrNull() ?: 0
+                    val height =
+                        retriever
+                            .extractMetadata(
+                                android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+                            )
+                            ?.toIntOrNull() ?: 0
+                    val mime =
+                        retriever.extractMetadata(
+                            android.media.MediaMetadataRetriever.METADATA_KEY_MIMETYPE
+                        )
+                    MediaPolicy.video(mime, file.length(), duration, width, height)
+                    return VideoMetadata(
+                        requireNotNull(mime),
+                        requireNotNull(duration),
+                        width,
+                        height,
+                    )
+                }
+                .getOrElse { error -> throw MediaRejected(MediaIssue.VIDEO, error) }
+        } finally {
+            retriever.release()
+        }
     }
 
     fun imageMime(file: File): String {
@@ -33,21 +61,34 @@ object LocalMedia {
         require(uri.scheme == "content") { "Only content URIs are accepted" }
         val directory = File(context.cacheDir, "captures").apply { mkdirs() }
         val output = File.createTempFile("picked-", ".bin", directory)
-        try {
-            val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Unreadable content")
-            input.use { source -> output.outputStream().use { target ->
-                val buffer = ByteArray(8192)
-                var total = 0L
-                var count = source.read(buffer)
-                while (count >= 0) {
-                    total += count
-                    if (total > maxBytes) throw MediaRejected(if (maxBytes == MediaPolicy.IMAGE_MAX_BYTES) MediaIssue.IMAGE else MediaIssue.VIDEO)
-                    target.write(buffer, 0, count)
-                    count = source.read(buffer)
+        return clientResult {
+                val input =
+                    context.contentResolver.openInputStream(uri)
+                        ?: throw IOException("Unreadable content")
+                input.use { source ->
+                    output.outputStream().use { target -> copyBounded(source, target, maxBytes) }
                 }
-                if (total == 0L) throw IOException("Empty content")
-            } }
-            return output
-        } catch (error: Exception) { output.delete(); throw error }
+                output
+            }
+            .getOrElse { error ->
+                output.delete()
+                throw error
+            }
     }
+}
+
+private fun copyBounded(source: java.io.InputStream, target: java.io.OutputStream, maxBytes: Long) {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var total = 0L
+    var count = source.read(buffer)
+    while (count >= 0) {
+        total += count
+        if (total > maxBytes)
+            throw MediaRejected(
+                if (maxBytes == MediaPolicy.IMAGE_MAX_BYTES) MediaIssue.IMAGE else MediaIssue.VIDEO
+            )
+        target.write(buffer, 0, count)
+        count = source.read(buffer)
+    }
+    if (total == 0L) throw IOException("Empty content")
 }

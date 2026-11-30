@@ -1,17 +1,20 @@
 package com.codeforge.codeforge
 
 import com.codeforge.codeforge.data.RequestController
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RequestControllerTest {
-    @Test fun loadingSuccessAndErrorKeepPreviousData() = runTest {
+    @Test
+    fun loadingSuccessAndErrorKeepPreviousData() = runTest {
         val controller = RequestController<String>(backgroundScope)
         assertNull(controller.state.value.data)
         controller.load { "loaded" }
@@ -26,12 +29,19 @@ class RequestControllerTest {
         assertFalse(controller.state.value.loading)
     }
 
-    @Test fun duplicateRefreshesDoNotStartDuplicateRequests() = runTest {
+    @Test
+    fun duplicateRefreshesDoNotStartDuplicateRequests() = runTest {
         val controller = RequestController<String>(backgroundScope)
         val response = CompletableDeferred<String>()
         var calls = 0
-        controller.load { calls++; response.await() }
-        controller.load { calls++; "duplicate" }
+        controller.load {
+            calls++
+            response.await()
+        }
+        controller.load {
+            calls++
+            "duplicate"
+        }
         runCurrent()
         assertEquals(1, calls)
         response.complete("result")
@@ -39,7 +49,8 @@ class RequestControllerTest {
         assertEquals("result", controller.state.value.data)
     }
 
-    @Test fun cancelledRequestCannotReplaceANewerSearch() = runTest {
+    @Test
+    fun cancelledRequestCannotReplaceANewerSearch() = runTest {
         val controller = RequestController<String>(backgroundScope)
         val response = CompletableDeferred<String>()
         controller.load { response.await() }

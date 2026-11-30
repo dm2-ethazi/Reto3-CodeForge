@@ -20,19 +20,25 @@ class RequestController<T>(private val scope: CoroutineScope) {
         if (state.value.loading) return
         val current = ++generation
         mutable.value = state.value.copy(loading = true, error = null)
-        job = scope.launch {
-            try {
-                val data = request()
-                currentCoroutineContext().ensureActive()
-                if (current == generation) mutable.value = ScreenState(data = data)
-            } catch (cancelled: CancellationException) {
-                if (current == generation) mutable.value = state.value.copy(loading = false)
-                throw cancelled
-            } catch (error: Exception) {
-                if (current == generation) mutable.value = state.value.copy(loading = false, error = error)
+        job =
+            scope.launch {
+                try {
+                    clientResult {
+                            val data = request()
+                            currentCoroutineContext().ensureActive()
+                            if (current == generation) mutable.value = ScreenState(data = data)
+                        }
+                        .getOrElse { error ->
+                            if (current == generation)
+                                mutable.value = state.value.copy(loading = false, error = error)
+                        }
+                } catch (cancelled: CancellationException) {
+                    if (current == generation) mutable.value = state.value.copy(loading = false)
+                    throw cancelled
+                }
             }
-        }
     }
+
     fun cancel() {
         generation++
         job?.cancel()

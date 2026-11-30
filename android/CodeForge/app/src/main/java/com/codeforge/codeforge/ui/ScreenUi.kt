@@ -12,43 +12,63 @@ import com.google.android.material.textfield.TextInputLayout
 
 fun Context.dp(value: Int): Int = (resources.displayMetrics.density * value).toInt()
 
-fun Context.form(): LinearLayout = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    setPadding(dp(20), dp(12), dp(20), dp(24))
-    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-}
-
-fun Context.scroll(content: LinearLayout): NestedScrollView = NestedScrollView(this).apply {
-    isFillViewport = true
-    addView(content)
-}
-
-fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView = TextView(context).also {
-    it.text = value
-    it.textSize = if (heading) 22f else 16f
-    it.setPadding(0, context.dp(8), 0, context.dp(8))
-    if (heading) {
-        it.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
-        androidx.core.view.ViewCompat.setAccessibilityHeading(it, true)
+fun Context.form(): LinearLayout =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(FORM_MARGIN_DP), dp(FORM_TOP_DP), dp(FORM_MARGIN_DP), dp(FORM_BOTTOM_DP))
+        layoutParams =
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
     }
-    addView(it)
-}
 
-fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton = MaterialButton(context).also {
-    it.setText(title)
-    it.minHeight = context.dp(48)
-    it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-    it.setOnClickListener { onClick() }
-    addView(it)
-}
+fun Context.scroll(content: LinearLayout): NestedScrollView =
+    NestedScrollView(this).apply {
+        isFillViewport = true
+        addView(content)
+    }
 
-fun LinearLayout.input(title: Int, type: Int = android.text.InputType.TYPE_CLASS_TEXT): TextInputEditText {
+fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView =
+    TextView(context).also {
+        it.text = value
+        it.textSize = if (heading) HEADING_SIZE_SP else BODY_SIZE_SP
+        it.setPadding(0, context.dp(FIELD_SPACING_DP), 0, context.dp(FIELD_SPACING_DP))
+        if (heading) {
+            it.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            androidx.core.view.ViewCompat.setAccessibilityHeading(it, true)
+        }
+        addView(it)
+    }
+
+fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
+    MaterialButton(context).also {
+        it.setText(title)
+        it.minHeight = context.dp(MIN_TOUCH_HEIGHT_DP)
+        it.layoutParams =
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+        it.setOnClickListener { onClick() }
+        addView(it)
+    }
+
+fun LinearLayout.input(
+    title: Int,
+    type: Int = android.text.InputType.TYPE_CLASS_TEXT,
+): TextInputEditText {
     val box = TextInputLayout(context).apply { setHint(title) }
-    val edit = TextInputEditText(context).apply {
-        inputType = type
-        minHeight = context.dp(56)
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-    }
+    val edit =
+        TextInputEditText(context).apply {
+            inputType = type
+            minHeight = context.dp(INPUT_HEIGHT_DP)
+            layoutParams =
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+        }
     box.addView(edit)
     addView(box)
     return edit
@@ -58,3 +78,13 @@ fun View.announceStatus(value: CharSequence) {
     accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     if (this is TextView && text.toString() != value.toString()) text = value
 }
+
+internal const val FORM_MARGIN_DP = 20
+internal const val FIELD_SPACING_DP = 8
+internal const val CAPTURE_PREVIEW_HEIGHT_DP = 300
+private const val FORM_TOP_DP = 12
+private const val FORM_BOTTOM_DP = 24
+private const val HEADING_SIZE_SP = 22f
+private const val BODY_SIZE_SP = 16f
+private const val MIN_TOUCH_HEIGHT_DP = 48
+private const val INPUT_HEIGHT_DP = 56

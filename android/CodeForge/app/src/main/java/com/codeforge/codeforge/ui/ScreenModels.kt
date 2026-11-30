@@ -10,8 +10,9 @@ import androidx.paging.cachedIn
 import com.codeforge.codeforge.AnuarioApplication
 import com.codeforge.codeforge.data.CharacterPagingSource
 import com.codeforge.codeforge.data.Credentials
+import com.codeforge.codeforge.data.clientResult
 import com.codeforge.codeforge.data.normalizeApiUrl
-import kotlinx.coroutines.CancellationException
+import com.codeforge.codeforge.data.validCredentials
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
-data class LoginState(val loading: Boolean = false, val complete: Boolean = false, val error: Throwable? = null)
+data class LoginState(
+    val loading: Boolean = false,
+    val complete: Boolean = false,
+    val error: Throwable? = null,
+)
 
 class LoginViewModel(app: Application) : AndroidViewModel(app) {
     private val application = app as AnuarioApplication
@@ -32,59 +37,83 @@ class LoginViewModel(app: Application) : AndroidViewModel(app) {
     fun login(email: String, password: String) {
         if (state.value.loading) return
         if (!com.codeforge.codeforge.data.validCredentials(email, password)) {
-            mutableState.value = LoginState(error = IllegalArgumentException())
+            mutableState.value = LoginState(error = IllegalArgumentException("Invalid credentials"))
             return
         }
         mutableState.value = LoginState(loading = true)
         val endpoint = application.session.baseUrl
         val api = application.api()
         viewModelScope.launch {
-            try {
-                val response = api.login(Credentials(email.trim(), password))
-                if (endpoint != application.session.baseUrl) return@launch
-                application.session.saveSession(response)
-                mutableState.value = LoginState(complete = true)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                mutableState.value = LoginState(error = error)
-            }
+            clientResult {
+                    val response = api.login(Credentials(email.trim(), password))
+                    if (endpoint != application.session.baseUrl) return@launch
+                    application.session.saveSession(response)
+                    mutableState.value = LoginState(complete = true)
+                }
+                .getOrElse { error -> mutableState.value = LoginState(error = error) }
         }
     }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-class YearbookViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
+class YearbookViewModel(app: Application, private val saved: SavedStateHandle) :
+    AndroidViewModel(app) {
     private val application = app as AnuarioApplication
     var observedCatalogueVersion = application.catalogueVersion.value
     val baseUrl = application.session.baseUrl
     private val api = application.api()
     val query = saved.getStateFlow("query", "")
     val house = saved.getStateFlow<String?>("house", null)
-    val characters = combine(query.debounce(300), house) { query, house -> query.trim() to house }
-        .distinctUntilChanged()
-        .flatMapLatest { (query, house) ->
-            Pager(PagingConfig(pageSize = CharacterPagingSource.PAGE_SIZE, initialLoadSize = CharacterPagingSource.PAGE_SIZE,
-                prefetchDistance = 4, enablePlaceholders = false)) { CharacterPagingSource(application.repository(), query, house) }.flow
-        }.cachedIn(viewModelScope)
+    val characters =
+        combine(query.debounce(SEARCH_DEBOUNCE_MILLIS), house) { query, house ->
+                query.trim() to house
+            }
+            .distinctUntilChanged()
+            .flatMapLatest { (query, house) ->
+                Pager(
+                        PagingConfig(
+                            pageSize = CharacterPagingSource.PAGE_SIZE,
+                            initialLoadSize = CharacterPagingSource.PAGE_SIZE,
+                            prefetchDistance = 4,
+                            enablePlaceholders = false,
+                        )
+                    ) {
+                        CharacterPagingSource(application.repository(), query, house)
+                    }
+                    .flow
+            }
+            .cachedIn(viewModelScope)
 
-    fun search(value: String) { saved["query"] = value }
-    fun filter(value: String?) { saved["house"] = value }
+    fun search(value: String) {
+        saved["query"] = value
+    }
+
+    fun filter(value: String?) {
+        saved["house"] = value
+    }
 }
 
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val session = (app as AnuarioApplication).session
-    val baseUrl get() = session.baseUrl
+    val baseUrl
+        get() = session.baseUrl
+
     val health = MutableStateFlow<String?>(null)
+
     fun checkHealth() {
         viewModelScope.launch {
             health.value = "…"
-            try {
-                val result = (getApplication<Application>() as AnuarioApplication).api().health()
-                health.value = "${result.estado} · ${result.version.orEmpty()}"
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { health.value = error.userMessage(getApplication()) }
+
+            clientResult {
+                    val result =
+                        (getApplication<Application>() as AnuarioApplication).api().health()
+                    health.value = "${result.estado} · ${result.version.orEmpty()}"
+                }
+                .getOrElse { error -> health.value = error.userMessage(getApplication()) }
         }
     }
+
     fun save(value: String): Boolean? = normalizeApiUrl(value)?.let { session.changeServer(it) }
 }
+
+private const val SEARCH_DEBOUNCE_MILLIS = 300L

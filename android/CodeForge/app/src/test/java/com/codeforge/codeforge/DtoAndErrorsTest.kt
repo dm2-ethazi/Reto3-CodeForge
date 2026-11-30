@@ -1,18 +1,36 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.*
+import com.codeforge.codeforge.data.CharacterDetail
+import com.codeforge.codeforge.data.mediaUrl
+import com.codeforge.codeforge.data.parseApiProblem
 import com.google.gson.Gson
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DtoAndErrorsTest {
-    @Test fun realAndReferenceErrorsRetainServerMessages() {
-        val real = parseApiProblem("""{"codigo":"VALIDACION","mensaje":"Nombre obligatorio","detalles":[{"campo":"nombre"}],"traza_id":"trace"}""")!!
+    @Test
+    fun realAndReferenceErrorsRetainServerMessages() {
+        val real =
+            parseApiProblem(
+                """
+                    {"codigo":"VALIDACION",
+                    "mensaje":"Nombre obligatorio",
+                    "detalles":[{"campo":"nombre"}],
+                    "traza_id":"trace"}
+                    """
+            )!!
         assertEquals("VALIDACION", real.code)
         assertEquals("Nombre obligatorio", real.message)
         assertEquals("trace", real.requestId)
         assertTrue(real.details!!.isJsonArray)
-        val reference = parseApiProblem("""{"error":{"code":"FORBIDDEN","message":"Sin permiso","requestId":"reference"}}""")!!
+        val reference =
+            parseApiProblem(
+                """{"error":{"code":"FORBIDDEN","message":"Sin permiso","requestId":"reference"}}"""
+            )!!
         assertEquals("Sin permiso", reference.message)
         assertEquals("FORBIDDEN", reference.code)
         assertEquals("reference", reference.requestId)
@@ -20,8 +38,28 @@ class DtoAndErrorsTest {
         assertNull(parseApiProblem(null))
     }
 
-    @Test fun nullableCharacterFieldsAndEditorialAreDecoded() {
-        val person = Gson().fromJson("""{"id":"id","slug":"slug","nombre":"Name","casa":null,"rol":null,"alias":null,"varita":null,"editorial":null,"descripcion":null,"ubicacionMuggle":null,"medios":{"retrato":null,"autorretrato":null,"video":null}}""", CharacterDetail::class.java)
+    @Test
+    fun nullableCharacterFieldsAndEditorialAreDecoded() {
+        val person =
+            Gson()
+                .fromJson(
+                    """
+                    {"id":"id",
+                    "slug":"slug",
+                    "nombre":"Name",
+                    "casa":null,
+                    "rol":null,
+                    "alias":null,
+                    "varita":null,
+                    "editorial":null,
+                    "descripcion":null,
+                    "ubicacionMuggle":null,
+                    "medios":{"retrato":null,
+                    "autorretrato":null,
+                    "video":null}}
+                    """,
+                    CharacterDetail::class.java,
+                )
         assertNull(person.varita)
         assertNull(person.editorial)
         assertNull(person.ubicacionMuggle)
@@ -31,8 +69,32 @@ class DtoAndErrorsTest {
         assertEquals("slug", person.slug)
     }
 
-    @Test fun fullCharacterAndLocationUseBackendFieldNames() {
-        val person = Gson().fromJson("""{"id":"id","nombre":"Name","casa":"Gryffindor","alias":["Alias"],"varita":{"madera":"Roble","nucleo":"Fénix","longitudCm":30.5},"editorial":{"biografia":["Párrafo"],"citas":["Cita"],"curiosidades":["Dato"],"etiquetas":["Tag"]},"ubicacionMuggle":{"latitud":40.0,"longitud":-3.0,"nombreLugar":"Lugar"},"medios":{"retrato":"${"a".repeat(64)}"},"creadoEn":"created","actualizadoEn":"updated"}""", CharacterDetail::class.java)
+    @Test
+    fun fullCharacterAndLocationUseBackendFieldNames() {
+        val person =
+            Gson()
+                .fromJson(
+                    """
+                    {"id":"id",
+                    "nombre":"Name",
+                    "casa":"Gryffindor",
+                    "alias":["Alias"],
+                    "varita":{"madera":"Roble",
+                    "nucleo":"Fénix",
+                    "longitudCm":30.5},
+                    "editorial":{"biografia":["Párrafo"],
+                    "citas":["Cita"],
+                    "curiosidades":["Dato"],
+                    "etiquetas":["Tag"]},
+                    "ubicacionMuggle":{"latitud":40.0,
+                    "longitud":-3.0,
+                    "nombreLugar":"Lugar"},
+                    "medios":{"retrato":"${"a".repeat(64)}"},
+                    "creadoEn":"created",
+                    "actualizadoEn":"updated"}
+                    """,
+                    CharacterDetail::class.java,
+                )
         assertEquals(30.5, person.varita!!.longitudCm!!, 0.0)
         assertEquals("Roble", person.varita.madera)
         assertEquals("Fénix", person.varita.nucleo)

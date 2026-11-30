@@ -11,13 +11,15 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class AppearanceSmokeTest {
-    @Test fun configuredServerListsCharactersInBothThemes() {
+    @Test
+    fun configuredServerListsCharactersInBothThemes() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val app = instrumentation.targetContext.applicationContext as AnuarioApplication
         val original = AppCompatDelegate.getDefaultNightMode()
@@ -25,26 +27,43 @@ class AppearanceSmokeTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 onView(withId(R.id.guest)).perform(scrollTo(), click())
-                for ((mode, name) in listOf(AppCompatDelegate.MODE_NIGHT_YES to "dark", AppCompatDelegate.MODE_NIGHT_NO to "light")) {
+                for ((mode, name) in
+                    listOf(
+                        AppCompatDelegate.MODE_NIGHT_YES to "dark",
+                        AppCompatDelegate.MODE_NIGHT_NO to "light",
+                    )) {
                     scenario.onActivity { AppCompatDelegate.setDefaultNightMode(mode) }
-                    val deadline = SystemClock.elapsedRealtime() + 45_000
-                    var loaded = false
-                    while (!loaded && SystemClock.elapsedRealtime() < deadline) {
-                        scenario.onActivity { activity ->
-                            loaded = (activity.findViewById<RecyclerView>(R.id.characters)?.adapter?.itemCount ?: 0) > 0
-                        }
-                        SystemClock.sleep(100)
-                    }
-                    org.junit.Assert.assertTrue("The configured API must list characters", loaded)
-                    instrumentation.waitForIdleSync()
-                    SystemClock.sleep(800)
-                    File(app.getExternalFilesDir(null), "appearance-$name.png").outputStream().use { stream ->
-                        instrumentation.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, stream)
-                    }
+                    verifyAndCapture(scenario, app, name)
                 }
             }
         } finally {
             instrumentation.runOnMainSync { AppCompatDelegate.setDefaultNightMode(original) }
+        }
+    }
+
+    private fun verifyAndCapture(
+        scenario: ActivityScenario<MainActivity>,
+        app: AnuarioApplication,
+        name: String,
+    ) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val deadline = SystemClock.elapsedRealtime() + 45_000
+        var loaded = false
+        while (!loaded && SystemClock.elapsedRealtime() < deadline) {
+            scenario.onActivity { activity ->
+                loaded =
+                    (activity.findViewById<RecyclerView>(R.id.characters)?.adapter?.itemCount
+                        ?: 0) > 0
+            }
+            SystemClock.sleep(100)
+        }
+        org.junit.Assert.assertTrue("The configured API must list characters", loaded)
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(800)
+        File(app.getExternalFilesDir(null), "appearance-$name.png").outputStream().use { stream ->
+            instrumentation.uiAutomation
+                .takeScreenshot()
+                .compress(Bitmap.CompressFormat.PNG, 100, stream)
         }
     }
 }
