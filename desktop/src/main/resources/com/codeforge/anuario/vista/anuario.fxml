@@ -127,11 +127,12 @@
           <HBox styleClass="listado__herramientas" alignment="CENTER_RIGHT" spacing="10">
             <HBox styleClass="orden" alignment="CENTER_LEFT" spacing="4">
               <Label text="Ordenar"/>
-              <ComboBox fx:id="orden" styleClass="combo" prefWidth="140"
+              <ComboBox fx:id="orden" styleClass="combo" prefWidth="140" minWidth="104"
                         accessibleText="Orden del listado"
                         accessibleHelp="Elige cómo se ordenan las fichas."/>
             </HBox>
             <Button fx:id="botonImportar" styleClass="boton-secundario" text="Importar" graphicTextGap="8"
+                    minWidth="-Infinity"
                     onAction="#importarDesdePotterdb" accessibleText="Importar una ficha de PotterDB"
                     accessibleHelp="Solo administración: trae una ficha desde PotterDB.">
               <graphic>
@@ -140,7 +141,7 @@
                          content="M12 4v11m0 0-4-4M12 15l4-4M4 19h16"/>
               </graphic>
             </Button>
-            <Button fx:id="botonNueva" styleClass="boton-primario" text="Nueva ficha"
+            <Button fx:id="botonNueva" styleClass="boton-primario" text="Nueva ficha" minWidth="-Infinity"
                     onAction="#nuevaFicha" accessibleText="Nueva ficha"
                     accessibleHelp="Ctrl+N abre el alta de una ficha."/>
           </HBox>
@@ -249,11 +250,9 @@
                 accessibleText="Generar el informe PDF del anuario"/>
         <Button fx:id="botonExportar" styleClass="enlace-pie" text="Exportar CSV" onAction="#exportarCsv"
                 accessibleText="Exportar el listado filtrado a CSV"/>
-        <Button fx:id="botonCache" styleClass="enlace-pie enlace-pie--admin" text="Caché .anu"
+        <Button fx:id="botonCache" styleClass="enlace-pie" text="Caché .anu"
                 onAction="#abrirCache" accessibleText="Abrir la caché .anu"
                 accessibleHelp="Solo administración: abre la caché .anu."/>
-        <Button styleClass="enlace-pie" text="Ajustes" onAction="#abrirAjustes"
-                accessibleText="Abrir los ajustes"/>
       </HBox>
     </HBox>
   </bottom>
