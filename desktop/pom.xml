@@ -238,6 +238,14 @@
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                   <mainClass>com.codeforge.anuario.Lanzador</mainClass>
                 </transformer>
+                <!--
+                  El registro de extensiones del motor es un único archivo: el de
+                  las tipografías del informe se suma al que trae JasperReports en
+                  lugar de sustituirlo.
+                -->
+                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                  <resource>jasperreports_extension.properties</resource>
+                </transformer>
               </transformers>
             </configuration>
           </execution>

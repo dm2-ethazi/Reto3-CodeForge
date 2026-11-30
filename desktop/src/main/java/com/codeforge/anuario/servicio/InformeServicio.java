@@ -32,11 +32,25 @@ import java.util.Map;
  * <p>Se usan las fuentes Helvetica y Courier que lleva el propio motor para que
  * el PDF salga igual en cualquier equipo, y los colores del contrato en los
  * filetes y en el texto secundario.</p>
+ *
+ * <p>La identidad de CodeForge entra por el sello: el membrete lleva el sello
+ * en tono claro sobre Azul Noche, la página lo repite como marca de agua y el
+ * pie lo reduce a 13 pt. Las tres imágenes van ya compuestas sobre su fondo,
+ * así que la plantilla no depende de transparencias.</p>
  */
 public final class InformeServicio {
 
     /** Plantilla del informe dentro de los recursos. */
     private static final String PLANTILLA = "/com/codeforge/anuario/informes/anuario.jrxml";
+
+    /** Sello del membrete, compuesto sobre Azul Noche. */
+    private static final String SELLO_NOCHE = "/com/codeforge/anuario/marca/sello-noche.png";
+
+    /** Sello del pie, sobre blanco. */
+    private static final String SELLO_MARCA = "/com/codeforge/anuario/marca/sello-marca.png";
+
+    /** Marca de agua de la página. */
+    private static final String SELLO_AGUA = "/com/codeforge/anuario/marca/sello-agua.png";
 
     /** Plantilla compilada; se calcula una sola vez. */
     private JasperReport compilada;
@@ -68,7 +82,13 @@ public final class InformeServicio {
             valores.put("total", fila.total());
             filas.add(valores);
         }
-        try (ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+        try (InputStream noche = recurso(SELLO_NOCHE);
+             InputStream marca = recurso(SELLO_MARCA);
+             InputStream agua = recurso(SELLO_AGUA);
+             ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+            parametros.put("SELLO_NOCHE", noche);
+            parametros.put("SELLO_MARCA", marca);
+            parametros.put("SELLO_AGUA", agua);
             JasperPrint impreso = JasperFillManager.fillReport(plantilla(), parametros,
                     new JRMapCollectionDataSource(filas));
             JasperExportManager.exportReportToPdfStream(impreso, salida);
@@ -95,6 +115,21 @@ public final class InformeServicio {
         } catch (IOException fallo) {
             throw ErrorApi.respuestaInvalida("No se pudo escribir " + destino.getFileName() + ".", fallo);
         }
+    }
+
+    /**
+     * Abre un recurso del informe.
+     *
+     * @param ruta ruta del recurso en el classpath
+     * @return flujo del recurso
+     * @throws ErrorApi si el recurso falta
+     */
+    private static InputStream recurso(String ruta) throws ErrorApi {
+        InputStream entrada = InformeServicio.class.getResourceAsStream(ruta);
+        if (entrada == null) {
+            throw ErrorApi.respuestaInvalida("Falta el sello del informe.", null);
+        }
+        return entrada;
     }
 
     /**
