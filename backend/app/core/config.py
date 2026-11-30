@@ -64,6 +64,9 @@ class Ajustes(BaseSettings):
     potterdb_max_paginas: int = 0  # 0 = recorrer todo el catálogo
     potterdb_pausa_s: float = 1.0  # ritmo máximo de una petición por segundo
     potterdb_reintentos: int = 3
+    # El retrato llega como enlace: se descarga y se guarda con nuestro formato.
+    potterdb_imagenes: bool = True
+    potterdb_imagen_timeout_s: float = 20.0
 
     # Repositorio en memoria: carga seis personajes de ejemplo al arrancar.
     sembrar_demo: bool = True

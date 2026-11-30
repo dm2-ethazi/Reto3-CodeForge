@@ -180,7 +180,8 @@ class PersonajesMemoria:
                 existente.origen_actualizado_en = datetime.now(UTC)
                 existente.campos_editados = [] if forzar_origen else existente.campos_editados
                 existente.actualizado_en = datetime.now(UTC)
-                # Los medios y la ubicación son del anuario, no de PotterDB.
+                # Los medios y la ubicación son del anuario; el retrato importado
+                # se asocia aparte y solo si estaba vacío.
                 return "conservado" if conservado else "actualizado"
             self._datos[personaje.id] = deepcopy(personaje)
             return "creado"

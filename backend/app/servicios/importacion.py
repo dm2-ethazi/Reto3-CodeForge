@@ -4,6 +4,9 @@ El contrato 4.2 descarta el volcado: cada consulta mira primero en PostgreSQL y
 solo sale a internet si la ficha pedida no está. Repetir la petición sobre una
 ficha existente la reimporta con precedencia por campo, de modo que lo editado
 en las apps no se pierde salvo que se pida ``forzarOrigen``.
+
+El retrato de PotterDB llega como enlace: se descarga una vez y se guarda con
+el mismo formato que una subida, así que el enlace nunca se persiste.
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -27,6 +31,7 @@ from app.modelos.dominio import (
 )
 from app.repos.base import RepositorioPersonajes
 from app.servicios.binario import empaquetar_catalogo
+from app.servicios.medios import ServicioMedios
 from app.servicios.normalizador import normalizar
 from app.servicios.xml_anuario import ServicioXml
 
@@ -40,7 +45,7 @@ class ClientePotterDB:
 
     def __init__(self, ajustes: Ajustes, cliente: httpx.Client | None = None) -> None:
         self._ajustes = ajustes
-        self._cliente = cliente or httpx.Client(timeout=20.0)
+        self._cliente = cliente or httpx.Client(timeout=ajustes.potterdb_imagen_timeout_s)
 
     def _leer(self, url: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         ultimo_error = ""
@@ -77,6 +82,39 @@ class ClientePotterDB:
             raise
         item = datos.get("data")
         return item if isinstance(item, dict) else None
+
+    def descargar(self, url: str) -> tuple[bytes, str]:
+        """Baja el retrato de una ficha con los mismos topes que una subida.
+
+        Solo se aceptan enlaces HTTPS y se corta al pasar de ``imagen_max_bytes``,
+        para que una respuesta enorme no llene el volumen del anuario. Devuelve
+        los bytes y el MIME que anuncia el CDN.
+        """
+        partes = urlparse(url)
+        if partes.scheme != "https" or not partes.netloc:
+            raise ApiError(
+                "IMPORTACION_ERROR", "El retrato de PotterDB no es un enlace HTTPS.", 502
+            )
+        trozos: list[bytes] = []
+        total = 0
+        with self._cliente.stream("GET", url, headers=CABECERAS, follow_redirects=True) as respuesta:
+            if respuesta.status_code >= 400:
+                raise ApiError(
+                    "IMPORTACION_ERROR",
+                    f"PotterDB no sirvió el retrato (HTTP {respuesta.status_code}).",
+                    502,
+                )
+            for trozo in respuesta.iter_bytes():
+                total += len(trozo)
+                if total > self._ajustes.imagen_max_bytes:
+                    raise ApiError(
+                        "MEDIO_DEMASIADO_GRANDE",
+                        "El retrato de PotterDB supera el límite de la imagen.",
+                        413,
+                    )
+                trozos.append(trozo)
+            tipo = (respuesta.headers.get("content-type") or "").split(";")[0].strip().lower()
+        return b"".join(trozos), tipo
 
     def paginas(self) -> Iterator[tuple[int, list[dict[str, Any]]]]:
         """Recorrido completo, solo para el volcado de mantenimiento."""
@@ -116,11 +154,13 @@ class ServicioImportacion:
         xml: ServicioXml,
         cliente: ClientePotterDB,
         ajustes: Ajustes,
+        medios: ServicioMedios | None = None,
     ) -> None:
         self._repositorio = repositorio
         self._xml = xml
         self._cliente = cliente
         self._ajustes = ajustes
+        self._medios = medios
 
     def importar(self, solicitud: ImportacionSolicitud) -> ImportacionResultado:
         resultado = ImportacionResultado()
@@ -173,7 +213,7 @@ class ServicioImportacion:
             and existente.datos_origen == personaje.datos_origen
         ):
             resultado.reutilizados += 1
-            self._sincronizar_xml(existente)
+            self._sincronizar_xml(self._con_retrato(item, existente))
             return
         estado = self._repositorio.upsert_importado(personaje, forzar_origen=forzar_origen)
         if estado == "creado":
@@ -183,7 +223,38 @@ class ServicioImportacion:
         else:
             resultado.actualizados += 1
         guardado = self._repositorio.obtener_por_slug(personaje.slug) or personaje
-        self._sincronizar_xml(guardado)
+        self._sincronizar_xml(self._con_retrato(item, guardado))
+
+    def _con_retrato(self, item: dict[str, Any], personaje: Personaje) -> Personaje:
+        """Guarda el retrato de PotterDB si el personaje aún no tiene uno.
+
+        El retrato del anuario manda: una foto ya guardada no se pisa. La
+        descarga se puede apagar con ``ANUARIO_POTTERDB_IMAGENES`` y nunca tumba
+        la importación: si el CDN falla, se registra y la ficha se guarda sin foto.
+        """
+        if self._medios is None or not self._ajustes.potterdb_imagenes:
+            return personaje
+        if personaje.medios.retrato:
+            return personaje
+        atributos = item.get("attributes")
+        url = atributos.get("image") if isinstance(atributos, dict) else None
+        if not isinstance(url, str) or not url.strip():
+            return personaje
+        try:
+            contenido, tipo = self._cliente.descargar(url.strip())
+            return self._medios.guardar_retrato(personaje.id, contenido, tipo)
+        except ApiError as exc:
+            LOGGER.warning(
+                "retrato_no_descargado",
+                slug=personaje.slug,
+                codigo=exc.codigo,
+                detalle=exc.mensaje,
+            )
+        except (httpx.HTTPError, OSError) as exc:
+            LOGGER.warning(
+                "retrato_no_descargado", slug=personaje.slug, detalle=type(exc).__name__
+            )
+        return personaje
 
     def _sincronizar_xml(self, personaje: Personaje) -> None:
         try:

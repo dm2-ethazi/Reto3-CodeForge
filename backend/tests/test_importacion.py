@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import httpx
+from app.core.errors import ApiError
 from fastapi.testclient import TestClient
 
 
@@ -36,15 +38,27 @@ class ClienteFalso:
         self,
         detalle: dict[str, Any] | None = None,
         busqueda: list[dict[str, Any]] | None = None,
+        imagen: bytes | None = None,
+        fallo_imagen: bool = False,
     ) -> None:
         self._detalle = detalle
         self._busqueda = busqueda or []
+        self._imagen = imagen
+        self._fallo_imagen = fallo_imagen
+        self.descargas: list[str] = []
 
     def detalle(self, slug: str) -> dict[str, Any] | None:
         return self._detalle
 
     def buscar(self, texto: str | None, casa: str | None, maximo: int) -> list[dict[str, Any]]:
         return self._busqueda[:maximo]
+
+    def descargar(self, url: str) -> tuple[bytes, str]:
+        """Como el cliente real: apunta lo pedido y falla si la prueba lo pide."""
+        self.descargas.append(url)
+        if self._fallo_imagen or self._imagen is None:
+            raise ApiError("IMPORTACION_ERROR", "El CDN de PotterDB no responde.", 502)
+        return self._imagen, "image/png"
 
 
 def _importar(cliente: TestClient, cabeceras: dict[str, str], **cuerpo: Any):
@@ -237,3 +251,137 @@ def test_el_cliente_real_traduce_un_404_en_ausencia() -> None:
     cliente_potterdb = ClientePotterDB(Ajustes(), HttpFalso())  # type: ignore[arg-type]
 
     assert cliente_potterdb.detalle("nadie") is None
+
+
+# --- Retrato descargado de PotterDB -----------------------------------------
+
+
+def _resumen(cliente: TestClient, indice: int = 0) -> dict[str, Any]:
+    return cliente.get("/api/v1/characters").json()["elementos"][indice]
+
+
+def test_la_importacion_guarda_el_retrato_en_nuestro_formato(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app, png: bytes
+) -> None:
+    ficha = registro("harry-potter", "Harry Potter", image="https://cdn.potterdb.com/harry.png")
+    falso = ClienteFalso(detalle=ficha, imagen=png)
+    app.state.contenedor.servicio_importacion._cliente = falso
+
+    respuesta = _importar(cliente, cabeceras_admin, slug="harry-potter")
+
+    assert respuesta.status_code == 200
+    assert falso.descargas == ["https://cdn.potterdb.com/harry.png"]
+    referencia = _resumen(cliente)["retrato"]
+    assert referencia and referencia.startswith("/media/")
+    sha = referencia.rsplit("/", 1)[1]
+    binario = cliente.get(f"/api/v1/media/{sha}")
+    assert binario.status_code == 200
+    assert binario.headers["content-type"] == "image/jpeg"
+    assert cliente.get(f"/api/v1/media/{sha}/miniatura").status_code == 200
+
+
+def test_un_retrato_ya_guardado_no_se_pisa(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app, png: bytes
+) -> None:
+    ficha = registro("luna-lovegood", "Luna Lovegood", image="https://cdn.potterdb.com/luna.png")
+    falso = ClienteFalso(detalle=ficha, imagen=png)
+    app.state.contenedor.servicio_importacion._cliente = falso
+
+    _importar(cliente, cabeceras_admin, slug="luna-lovegood")
+    primero = _resumen(cliente)["retrato"]
+
+    _importar(cliente, cabeceras_admin, slug="luna-lovegood", forzarOrigen=True)
+
+    assert len(falso.descargas) == 1
+    assert _resumen(cliente)["retrato"] == primero
+
+
+def test_si_la_descarga_falla_la_ficha_se_importa_igual(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app
+) -> None:
+    ficha = registro(
+        "draco-malfoy", "Draco Malfoy", "Slytherin", image="https://cdn.potterdb.com/draco.png"
+    )
+    app.state.contenedor.servicio_importacion._cliente = ClienteFalso(
+        detalle=ficha, fallo_imagen=True
+    )
+
+    respuesta = _importar(cliente, cabeceras_admin, slug="draco-malfoy")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["importados"] == 1
+    assert _resumen(cliente)["retrato"] is None
+
+
+def test_las_imagenes_se_pueden_desactivar(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app, png: bytes
+) -> None:
+    app.state.contenedor.ajustes.potterdb_imagenes = False
+    ficha = registro("ginny-weasley", "Ginny Weasley", image="https://cdn.potterdb.com/ginny.png")
+    falso = ClienteFalso(detalle=ficha, imagen=png)
+    app.state.contenedor.servicio_importacion._cliente = falso
+
+    _importar(cliente, cabeceras_admin, slug="ginny-weasley")
+
+    assert falso.descargas == []
+    assert _resumen(cliente)["retrato"] is None
+
+
+def test_el_cliente_real_descarga_la_imagen() -> None:
+    from app.core.config import Ajustes
+    from app.servicios.importacion import ClientePotterDB
+
+    def manejador(peticion: httpx.Request) -> httpx.Response:
+        assert peticion.url == "https://cdn.potterdb.com/harry.png"
+        return httpx.Response(200, headers={"content-type": "image/png"}, content=b"PNG")
+
+    transporte = httpx.MockTransport(manejador)
+    cliente_potterdb = ClientePotterDB(Ajustes(), httpx.Client(transport=transporte))
+
+    assert cliente_potterdb.descargar("https://cdn.potterdb.com/harry.png") == (b"PNG", "image/png")
+
+
+def test_el_cliente_real_solo_acepta_enlaces_https() -> None:
+    import pytest
+    from app.core.config import Ajustes
+    from app.servicios.importacion import ClientePotterDB
+
+    cliente_potterdb = ClientePotterDB(Ajustes())
+
+    with pytest.raises(ApiError) as error:
+        cliente_potterdb.descargar("http://cdn.potterdb.com/harry.png")
+    assert error.value.estado == 502
+
+
+def test_el_cliente_real_corta_una_imagen_demasiado_grande() -> None:
+    import pytest
+    from app.core.config import Ajustes
+    from app.servicios.importacion import ClientePotterDB
+
+    def manejador(peticion: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"x" * 32)
+
+    transporte = httpx.MockTransport(manejador)
+    cliente_potterdb = ClientePotterDB(
+        Ajustes(imagen_max_bytes=16), httpx.Client(transport=transporte)
+    )
+
+    with pytest.raises(ApiError) as error:
+        cliente_potterdb.descargar("https://cdn.potterdb.com/grande.png")
+    assert error.value.estado == 413
+
+
+def test_el_cliente_real_avisa_si_el_retrato_da_404() -> None:
+    import pytest
+    from app.core.config import Ajustes
+    from app.servicios.importacion import ClientePotterDB
+
+    def manejador(peticion: httpx.Request) -> httpx.Response:
+        return httpx.Response(404)
+
+    transporte = httpx.MockTransport(manejador)
+    cliente_potterdb = ClientePotterDB(Ajustes(), httpx.Client(transport=transporte))
+
+    with pytest.raises(ApiError) as error:
+        cliente_potterdb.descargar("https://cdn.potterdb.com/nada.png")
+    assert error.value.estado == 502

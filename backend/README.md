@@ -107,6 +107,7 @@ documenta las claves sin valores reales.
 | `ANUARIO_AUROR_CORREO` / `_CLAVE` | Cuenta AUROR sembrada al arrancar | `auror@anuario.test` |
 | `ANUARIO_SEMBRAR_DEMO` | Seis personajes de ejemplo sin PostgreSQL | `true` |
 | `ANUARIO_POTTERDB_URL` | API externa | `https://api.potterdb.com/v1` |
+| `ANUARIO_POTTERDB_IMAGENES` / `_IMAGEN_TIMEOUT_S` | Descarga el retrato de la ficha importada | `true` / `20` |
 
 ## Roles
 
@@ -155,6 +156,10 @@ si la búsqueda da varias coincidencias, `candidatos` sin guardar nada.
 La reimportación respeta lo editado: la tabla `personaje` guarda en
 `campos_editados` qué campos tocó el anuario y el UPSERT los conserva. Con
 `forzarOrigen: true` se aceptan los valores de PotterDB y se limpia la marca.
+
+Si la ficha trae `attributes.image`, la imagen se descarga y se guarda como un
+retrato más: JPEG de 1080 px con miniatura en el volumen de datos. Un retrato que
+ya exista no se pisa, y `ANUARIO_POTTERDB_IMAGENES=false` desactiva la descarga.
 El volcado masivo no está expuesto; para preparar una máquina nueva:
 
 ```bash

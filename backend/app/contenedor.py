@@ -77,7 +77,7 @@ def construir_contenedor(ajustes: Ajustes) -> Contenedor:
         servicio_personajes=servicio_personajes,
         servicio_medios=servicio_medios,
         servicio_importacion=ServicioImportacion(
-            personajes, servicio_xml, cliente_potterdb, ajustes
+            personajes, servicio_xml, cliente_potterdb, ajustes, servicio_medios
         ),
         servicio_cache=ServicioCache(personajes, servicio_xml, ajustes),
         servicio_csv=ServicioCsv(personajes, servicio_personajes, servicio_xml),

@@ -59,6 +59,26 @@ class ServicioMedios:
         self._sincronizar_xml(actualizado)
         return actualizado
 
+    def guardar_retrato(
+        self, personaje_id: UUID, contenido: bytes, content_type: str | None
+    ) -> Personaje:
+        """Retrato llegado de PotterDB: mismo formato y límites que el autorretrato.
+
+        El CDN puede anunciar ``application/octet-stream``; en ese caso decide
+        Pillow al decodificar, que es la comprobación de verdad.
+        """
+        self._personaje(personaje_id)
+        tipo = _mime(content_type)
+        if tipo and tipo not in MIMES_IMAGEN and tipo != "application/octet-stream":
+            raise ApiError("MEDIO_NO_VALIDO", f"El retrato no es una imagen admitida ({tipo}).", 415)
+        material = self._almacen.guardar_imagen(contenido, "RETRATO")
+        actualizado = self._repositorio.asociar_medio(personaje_id, "RETRATO", material)
+        if actualizado is None:
+            raise no_encontrado(f"No existe el personaje {personaje_id}.")
+        self._sincronizar_xml(actualizado)
+        LOGGER.info("retrato_guardado", slug=actualizado.slug, sha256=material.sha256)
+        return actualizado
+
     def guardar_video(
         self, personaje_id: UUID, contenido: bytes, content_type: str | None
     ) -> Personaje:

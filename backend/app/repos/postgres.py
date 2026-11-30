@@ -306,7 +306,8 @@ class PersonajesPostgres:
         """UPSERT por slug con precedencia por campo (contrato 4.2).
 
         Lo marcado en ``campos_editados`` no se pisa salvo con
-        ``forzar_origen``; los medios y la ubicación nunca vienen de PotterDB.
+        ``forzar_origen``. Los medios y la ubicación no se tocan aquí: la
+        importación solo rellena el retrato cuando está vacío.
         """
         campos = ("nombre", "casa", "rol", "alias", "varita", "descripcion")
         with self._conexion() as conexion:
