@@ -1,5 +1,8 @@
 package com.codeforge.anuario.controlador;
 
+import com.codeforge.anuario.modelo.Idioma;
+import com.codeforge.anuario.utiles.I18n;
+
 import com.codeforge.anuario.modelo.Casa;
 import com.codeforge.anuario.modelo.CasasRespuesta;
 import com.codeforge.anuario.modelo.ErrorApi;
@@ -31,6 +34,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.AccessibleAttribute;
@@ -73,6 +77,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -196,6 +201,9 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML private Button botonCache;
     @FXML private Button botonImportar;
     @FXML private Button botonExportar;
+    @FXML private Button idiomaEs;
+    @FXML private Button idiomaEu;
+    @FXML private Button idiomaEn;
 
     /**
      * Crea el controlador.
@@ -225,10 +233,11 @@ public final class AnuarioControlador implements AutoCloseable {
         cuenta.setText(abierta.correo());
         chipRol.setText(abierta.rol().etiqueta());
         sesionActual = abierta;
-        pistaEscribir = new Tooltip("Necesitas rol de auror o administración.");
-        pistaAdmin = new Tooltip("Solo administración puede hacer esto.");
-        pistaFila = new Tooltip("Elige una ficha del listado.");
+        pistaEscribir = new Tooltip(I18n.t("tooltip.escribir"));
+        pistaAdmin = new Tooltip(I18n.t("tooltip.admin"));
+        pistaFila = new Tooltip(I18n.t("tooltip.fila"));
         marcarConexion(EstadoConexion.CONECTADA);
+        marcarIdioma();
 
         tabla.setItems(filas);
         tabla.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -404,7 +413,7 @@ public final class AnuarioControlador implements AutoCloseable {
         Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 720, 700, ventana());
         if (editor.resultado() != null) {
             Personaje creada = editor.resultado();
-            avisar("Ficha creada: " + creada.nombre() + ".");
+            avisar(I18n.t("aviso.fichaCreada", creada.nombre()));
             seleccionarTrasCargar = creada.id();
             refrescar();
         }
@@ -422,7 +431,7 @@ public final class AnuarioControlador implements AutoCloseable {
             Personaje guardada = editor.resultado();
             if (guardada != null) {
                 ficha.mostrar(guardada);
-                avisar("Ficha guardada: " + guardada.nombre() + ".");
+                avisar(I18n.t("aviso.fichaGuardada", guardada.nombre()));
                 seleccionarTrasCargar = guardada.id();
                 refrescar();
             }
@@ -440,7 +449,7 @@ public final class AnuarioControlador implements AutoCloseable {
             Dialogos.abrir("ubicacion.fxml", dialogo, "Ubicación de " + personaje.nombre(), 480, 330, ventana());
             if (dialogo.resultado() != null) {
                 ficha.mostrar(dialogo.resultado());
-                avisar("Ubicación guardada.");
+                avisar(I18n.t("aviso.ubicacionGuardada"));
                 seleccionarTrasCargar = personaje.id();
                 refrescar();
             }
@@ -473,7 +482,7 @@ public final class AnuarioControlador implements AutoCloseable {
             Dialogos.abrir("medios.fxml", dialogo, "Medios de " + personaje.nombre(), 680, 470, ventana());
             if (dialogo.huboCambios()) {
                 ficha.mostrar(dialogo.resultado());
-                avisar("Medios actualizados.");
+                avisar(I18n.t("aviso.mediosActualizados"));
                 seleccionarTrasCargar = personaje.id();
                 refrescar();
             }
@@ -502,16 +511,76 @@ public final class AnuarioControlador implements AutoCloseable {
     @FXML
     private void abrirAjustes() {
         AjustesControlador ajustes = new AjustesControlador(api, sesion);
-        Dialogos.abrir("ajustes.fxml", ajustes, "Ajustes", 560, 620, ventana());
+        Dialogos.abrir("ajustes.fxml", ajustes, I18n.t("ajustes.titulo"), 560, 620, ventana());
         if (ajustes.huboCambio()) {
-            avisar("Dirección guardada. Reinicia la aplicación para usarla.");
+            avisar(I18n.t("aviso.direccionGuardada"));
         }
+    }
+
+    /** Cambia la interfaz al castellano. */
+    @FXML
+    private void idiomaCastellano() {
+        navegacion.cambiarIdioma(Idioma.ES);
+    }
+
+    /** Cambia la interfaz al euskera. */
+    @FXML
+    private void idiomaEuskera() {
+        navegacion.cambiarIdioma(Idioma.EU);
+    }
+
+    /** Cambia la interfaz al inglés. */
+    @FXML
+    private void idiomaIngles() {
+        navegacion.cambiarIdioma(Idioma.EN);
+    }
+
+    /** Marca en la barra el idioma activo. */
+    private void marcarIdioma() {
+        PseudoClass activo = PseudoClass.getPseudoClass("activo");
+        Map<Idioma, Button> botones = new LinkedHashMap<>();
+        botones.put(Idioma.ES, idiomaEs);
+        botones.put(Idioma.EU, idiomaEu);
+        botones.put(Idioma.EN, idiomaEn);
+        botones.forEach((idioma, boton) -> {
+            if (boton != null) {
+                boton.pseudoClassStateChanged(activo, idioma == I18n.idioma());
+            }
+        });
+    }
+
+    /**
+     * Filtro vigente, para reconstruir la pantalla al cambiar de idioma.
+     *
+     * @return último filtro aplicado
+     */
+    public FiltroPersonajes filtroActual() {
+        return filtro;
+    }
+
+    /**
+     * Reaplica en la pantalla nueva el filtro que había antes de cambiar de idioma.
+     *
+     * @param anterior filtro vigente en la vista anterior
+     */
+    public void restaurarFiltros(FiltroPersonajes anterior) {
+        if (anterior == null) {
+            return;
+        }
+        busqueda.setText(anterior.q() == null ? "" : anterior.q());
+        rolElegido = anterior.rol();
+        if (anterior.orden() != null) {
+            orden.setValue(anterior.orden());
+        }
+        filtro = anterior;
+        cargarCasas();
+        cargarPagina(anterior.pagina());
     }
 
     /** Abre la ayuda de teclado y accesibilidad. */
     @FXML
     private void abrirAyuda() {
-        Dialogos.abrir("ayuda.fxml", new AyudaControlador(), "Ayuda", 560, 520, ventana());
+        Dialogos.abrir("ayuda.fxml", new AyudaControlador(), I18n.t("barra.ayuda"), 560, 520, ventana());
     }
 
     /** Borra la ficha elegida, después de confirmarlo. */
@@ -522,15 +591,15 @@ public final class AnuarioControlador implements AutoCloseable {
             return;
         }
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-        alerta.setTitle("Borrar ficha");
-        alerta.setHeaderText("¿Borrar «" + fila.nombre() + "»?");
-        alerta.setContentText("Se elimina la ficha, su ubicación y sus referencias de medios. No se puede deshacer.");
-        ButtonType borrar = new ButtonType("Borrar", ButtonBar.ButtonData.OK_DONE);
+        alerta.setTitle(I18n.t("borrado.titulo"));
+        alerta.setHeaderText(I18n.t("borrado.pregunta", fila.nombre()));
+        alerta.setContentText(I18n.t("borrado.nota"));
+        ButtonType borrar = new ButtonType(I18n.t("borrado.accion"), ButtonBar.ButtonData.OK_DONE);
         alerta.getButtonTypes().setAll(ButtonType.CANCEL, borrar);
         estilizar(alerta);
         Button cancelar = (Button) alerta.getDialogPane().lookupButton(ButtonType.CANCEL);
         if (cancelar != null) {
-            cancelar.setText("Cancelar");
+            cancelar.setText(I18n.t("comun.cancelar"));
         }
         if (alerta.showAndWait().orElse(ButtonType.CANCEL) != borrar) {
             return;
@@ -544,7 +613,7 @@ public final class AnuarioControlador implements AutoCloseable {
         };
         tarea.setOnSucceeded(evento -> {
             ficha.limpiar();
-            avisar("Ficha borrada: " + fila.nombre() + ".");
+            avisar(I18n.t("aviso.fichaBorrada", fila.nombre()));
             refrescar();
         });
         tarea.setOnFailed(evento -> mostrarFallo(tarea.getException()));
@@ -562,7 +631,7 @@ public final class AnuarioControlador implements AutoCloseable {
             Dialogos.abrir("editorial.fxml", dialogo, "Editorial de " + personaje.nombre(), 720, 640, ventana());
             if (dialogo.resultado() != null) {
                 ficha.mostrar(dialogo.resultado());
-                avisar("Editorial guardado en el documento XML.");
+                avisar(I18n.t("aviso.editorialGuardado"));
                 seleccionarTrasCargar = personaje.id();
                 refrescar();
             }
@@ -592,7 +661,7 @@ public final class AnuarioControlador implements AutoCloseable {
         ImportarControlador dialogo = new ImportarControlador(escrituras);
         Dialogos.abrir("importar.fxml", dialogo, "Importar de PotterDB", 640, 560, ventana());
         if (dialogo.huboCambios()) {
-            avisar("Importación terminada.");
+            avisar(I18n.t("aviso.importacionTerminada"));
             refrescar();
         }
     }
@@ -630,7 +699,7 @@ public final class AnuarioControlador implements AutoCloseable {
         progreso.setVisible(true);
         tarea.setOnSucceeded(evento -> {
             progreso.setVisible(false);
-            avisar("Catálogo exportado en " + destino.getName() + ".");
+            avisar(I18n.t("aviso.catalogoExportado", destino.getName()));
         });
         lanzar(tarea, "exportar-csv");
     }
@@ -924,7 +993,7 @@ public final class AnuarioControlador implements AutoCloseable {
         casas.getChildren().clear();
         grupoCasas.getToggles().clear();
         int total = respuesta.casas().stream().mapToInt(CasasRespuesta.TotalCasa::total).sum();
-        casas.getChildren().add(botonCasa(null, "Todas", total));
+        casas.getChildren().add(botonCasa(null, I18n.t("lateral.todas"), total));
         for (Casa casa : Casa.values()) {
             casas.getChildren().add(botonCasa(casa, casa.etiqueta(), respuesta.totalDe(casa)));
         }
@@ -1000,7 +1069,7 @@ public final class AnuarioControlador implements AutoCloseable {
             sugerirRoles(elementos);
         }
         rolesFiltro.getChildren().clear();
-        rolesFiltro.getChildren().add(marcaRol("Todos", null));
+        rolesFiltro.getChildren().add(marcaRol(I18n.t("lateral.todos"), null));
         for (String nombre : roles) {
             rolesFiltro.getChildren().add(marcaRol(nombre, nombre));
         }
@@ -1042,12 +1111,12 @@ public final class AnuarioControlador implements AutoCloseable {
      * @return recuento y hora del último cambio
      */
     private static String recuentoPagina(PaginaPersonajes datos) {
-        String base = datos.elementos().size() + " de " + datos.total() + " fichas";
+        String base = I18n.t("listado.recuento", datos.elementos().size(), datos.total());
         return datos.elementos().stream()
                 .map(PersonajeResumen::actualizadoEn)
                 .filter(Objects::nonNull)
                 .max(java.util.Comparator.naturalOrder())
-                .map(instante -> base + " · actualizado a las " + Formato.hora(instante))
+                .map(instante -> I18n.t("listado.actualizado", base, Formato.hora(instante)))
                 .orElse(base);
     }
 

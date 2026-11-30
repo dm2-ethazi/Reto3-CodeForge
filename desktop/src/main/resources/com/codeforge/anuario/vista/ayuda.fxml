@@ -15,8 +15,8 @@
 
   <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="dialogo__titulo" text="Ayuda"/>
-      <Label styleClass="dialogo__subtitulo" text="Teclado, atajos y accesibilidad"/>
+      <Label styleClass="dialogo__titulo" text="%barra.ayuda"/>
+      <Label styleClass="dialogo__subtitulo" text="%ayuda.titulo"/>
     </VBox>
     <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
             accessibleText="Cerrar la ayuda">
@@ -29,33 +29,33 @@
 
   <VBox styleClass="dialogo__cuerpo" spacing="18" VBox.vgrow="ALWAYS">
     <VBox spacing="8">
-      <Label styleClass="dialogo__seccion" text="ATAJOS"/>
+      <Label styleClass="dialogo__seccion" text="%ayuda.atajos"/>
       <GridPane hgap="18" vgap="8">
         <Label styleClass="campo__etiqueta" text="Ctrl + B" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <Label styleClass="dialogo__nota" text="Lleva el foco al buscador." GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label styleClass="dialogo__nota" text="%ayuda.buscar" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label styleClass="campo__etiqueta" text="Ctrl + N" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <Label styleClass="dialogo__nota" text="Abre el alta de una ficha." GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label styleClass="dialogo__nota" text="%barra.nuevaFicha.ayuda" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         <Label styleClass="campo__etiqueta" text="F5" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <Label styleClass="dialogo__nota" text="Recarga el listado y los recuentos." GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label styleClass="dialogo__nota" text="%barra.actualizar.ayuda" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
         <Label styleClass="campo__etiqueta" text="F1" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <Label styleClass="dialogo__nota" text="Abre esta ayuda." GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <Label styleClass="dialogo__nota" text="%ayuda.abreAyuda" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
         <Label styleClass="campo__etiqueta" text="Intro" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
-        <Label styleClass="dialogo__nota" text="En la tabla, edita la ficha elegida." GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        <Label styleClass="dialogo__nota" text="%ayuda.editar" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
         <Label styleClass="campo__etiqueta" text="Esc" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
-        <Label styleClass="dialogo__nota" text="Cierra los diálogos sin guardar." GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+        <Label styleClass="dialogo__nota" text="%ayuda.esc" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
       </GridPane>
     </VBox>
 
     <VBox spacing="8">
-      <Label styleClass="dialogo__seccion" text="ACCESIBILIDAD"/>
+      <Label styleClass="dialogo__seccion" text="%ayuda.accesibilidad"/>
       <Label styleClass="dialogo__nota" wrapText="true"
-             text="Cada control tiene rol, nombre y ayuda accesible; las etiquetas están asociadas a su campo. El foco se ve con un anillo de oro y los avisos se anuncian como región en vivo. El tamaño del texto sigue al del sistema y se puede forzar con -Danuario.texto=1.25."/>
+             text="%ayuda.accesibilidad.texto"/>
       <Label styleClass="dialogo__nota" wrapText="true"
-             text="Los colores de la paleta mantienen un contraste mínimo de 4,5:1 y ningún mensaje depende solo del color."/>
+             text="%ayuda.color"/>
     </VBox>
   </VBox>
 
   <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
-    <Label styleClass="dialogo__nota" text="Anuario Digital de Hogwarts · CodeForge"/>
+    <Label styleClass="dialogo__nota" text="%app.titulo"/>
   </HBox>
 </VBox>

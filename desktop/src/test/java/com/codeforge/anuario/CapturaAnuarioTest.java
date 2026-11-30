@@ -1,5 +1,6 @@
 package com.codeforge.anuario;
 
+import com.codeforge.anuario.controlador.AjustesControlador;
 import com.codeforge.anuario.controlador.AnuarioControlador;
 import com.codeforge.anuario.controlador.CacheControlador;
 import com.codeforge.anuario.controlador.EditorFichaControlador;
@@ -8,6 +9,7 @@ import com.codeforge.anuario.controlador.FichaControlador;
 import com.codeforge.anuario.controlador.ImportarControlador;
 import com.codeforge.anuario.controlador.MediosControlador;
 import com.codeforge.anuario.modelo.Casa;
+import com.codeforge.anuario.modelo.Idioma;
 import com.codeforge.anuario.modelo.Medios;
 import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.navegacion.Navegacion;
@@ -19,6 +21,7 @@ import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.servicio.SoporteHttp;
 import com.codeforge.anuario.utiles.Fuentes;
+import com.codeforge.anuario.utiles.I18n;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -146,9 +149,12 @@ class CapturaAnuarioTest {
             Platform.runLater(() -> {
                 try {
                     Fuentes.cargar();
+                    I18n.fijar(Idioma.deCodigo(System.getProperty("anuario.idioma", "ES"))
+                            .orElse(Idioma.ES));
                     FXMLLoader cargador = new FXMLLoader(
                             Objects.requireNonNull(getClass().getResource("/com/codeforge/anuario/vista/anuario.fxml")));
                     cargador.setControllerFactory(tipo -> tipo == FichaControlador.class ? ficha : anuario);
+                    cargador.setResources(I18n.bundle());
                     Parent raiz = cargador.load();
                     Scene escena = new Scene(raiz, 1280, 820);
                     escena.getStylesheets().add(Objects.requireNonNull(
@@ -268,6 +274,9 @@ class CapturaAnuarioTest {
                             carpeta.resolve("medios.png"));
                     guardarFormulario(cargar("importar.fxml", new ImportarControlador(escrituras)), 640, 560,
                             carpeta.resolve("importar.png"));
+                    guardarFormulario(cargar("ajustes.fxml",
+                            new AjustesControlador(api, new SesionServicio(api))), 560, 700,
+                            carpeta.resolve("ajustes.png"));
                     Parent editorial = cargar("editorial.fxml",
                             new EditorialControlador(new EditorialServicio(api), personaje));
                     Parent cache = cargar("cache.fxml",
@@ -365,6 +374,7 @@ class CapturaAnuarioTest {
         FXMLLoader cargador = new FXMLLoader(Objects.requireNonNull(
                 getClass().getResource("/com/codeforge/anuario/vista/" + archivo)));
         cargador.setControllerFactory(tipo -> controlador);
+        cargador.setResources(I18n.bundle());
         return cargador.load();
     }
 

@@ -15,8 +15,8 @@
 
   <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="dialogo__titulo" text="Informes del anuario"/>
-      <Label styleClass="dialogo__subtitulo" text="PDF compuesto en el cliente con JasperReports"/>
+      <Label styleClass="dialogo__titulo" text="%informe.titulo"/>
+      <Label styleClass="dialogo__subtitulo" text="%informe.nota"/>
     </VBox>
     <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
             accessibleText="Cerrar los informes">
@@ -31,22 +31,22 @@
     <HBox styleClass="cifras" alignment="CENTER_LEFT">
       <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
         <Label fx:id="total" styleClass="valor" text="—"/>
-        <Label styleClass="rotulo" text="FICHAS"/>
+        <Label styleClass="rotulo" text="%informe.fichas"/>
       </VBox>
       <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
         <Label fx:id="casas" styleClass="valor" text="—"/>
-        <Label styleClass="rotulo" text="CASAS"/>
+        <Label styleClass="rotulo" text="%lateral.casas"/>
       </VBox>
       <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
         <Label fx:id="roles" styleClass="valor" text="—"/>
-        <Label styleClass="rotulo" text="ROLES"/>
+        <Label styleClass="rotulo" text="%informe.roles"/>
       </VBox>
     </HBox>
 
     <VBox fx:id="barras" spacing="10" accessibleText="Recuento por casa"/>
 
     <Label fx:id="detalle" styleClass="campo__ayuda" wrapText="true"
-           text="Consultando los agregados del servidor…"/>
+           text="%informe.consultando"/>
 
     <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
            accessibleRole="TEXT"/>
@@ -56,13 +56,13 @@
 
   <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
     <Label styleClass="dialogo__nota" wrapText="true"
-           text="Se guarda donde elijas y se abre con el visor del sistema."/>
+           text="%medios.nota"/>
     <Region HBox.hgrow="ALWAYS"/>
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false"/>
     <Button styleClass="boton-secundario" text="CSV" onAction="#exportarCsv"
             accessibleText="Exportar el listado filtrado a CSV"/>
-    <Button styleClass="boton-primario" text="Generar PDF" onAction="#generarPdf"
+    <Button styleClass="boton-primario" text="%informe.generar" onAction="#generarPdf"
             accessibleText="Generar el informe PDF"/>
   </HBox>
 </VBox>

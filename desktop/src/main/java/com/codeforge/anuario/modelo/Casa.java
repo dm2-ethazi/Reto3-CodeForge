@@ -1,5 +1,6 @@
 package com.codeforge.anuario.modelo;
 
+import com.codeforge.anuario.utiles.I18n;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -53,12 +54,16 @@ public enum Casa {
     }
 
     /**
-     * Nombre para la interfaz.
+     * Nombre para la interfaz, en el idioma activo.
      *
-     * @return etiqueta en castellano
+     * <p>Las casas son las mismas en los tres idiomas salvo «Sin casa», pero
+     * pasan por el bundle para que el cambio de idioma las alcance igual que
+     * al resto de etiquetas propias.</p>
+     *
+     * @return etiqueta traducida
      */
     public String etiqueta() {
-        return etiqueta;
+        return I18n.t(this == SIN_CASA ? "casa.sinCasa" : "casa." + clave);
     }
 
     /**

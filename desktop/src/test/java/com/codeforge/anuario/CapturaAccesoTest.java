@@ -6,6 +6,7 @@ import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Fuentes;
+import com.codeforge.anuario.utiles.I18n;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -60,6 +61,7 @@ class CapturaAccesoTest {
                 FXMLLoader cargador = new FXMLLoader(
                         Objects.requireNonNull(getClass().getResource("/com/codeforge/anuario/vista/login.fxml")));
                 cargador.setControllerFactory(tipo -> controlador);
+                cargador.setResources(I18n.bundle());
                 Parent raiz = cargador.load();
                 Scene escena = new Scene(raiz, 900, 560);
                 escena.getStylesheets().add(Objects.requireNonNull(

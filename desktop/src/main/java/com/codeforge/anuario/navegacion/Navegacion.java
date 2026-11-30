@@ -1,11 +1,15 @@
 package com.codeforge.anuario.navegacion;
 
+import com.codeforge.anuario.config.Preferencias;
 import com.codeforge.anuario.controlador.AnuarioControlador;
 import com.codeforge.anuario.controlador.FichaControlador;
 import com.codeforge.anuario.controlador.LoginControlador;
+import com.codeforge.anuario.modelo.FiltroPersonajes;
+import com.codeforge.anuario.modelo.Idioma;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
+import com.codeforge.anuario.utiles.I18n;
 import com.codeforge.anuario.utiles.Tipografia;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -83,7 +87,7 @@ public final class Navegacion {
      */
     public void conectar(Stage escenario) {
         this.escenario = escenario;
-        escenario.setTitle("Anuario Digital de Hogwarts");
+        escenario.setTitle(I18n.t("app.titulo"));
         escenario.setOnCloseRequest(evento -> sesion.salir());
     }
 
@@ -93,12 +97,44 @@ public final class Navegacion {
         montar("login.fxml", tipo -> login, login, ANCHO_ACCESO, ALTO_ACCESO);
     }
 
-    /** Muestra el anuario con el listado y la ficha. */
-    public void mostrarAnuario() {
+    /**
+     * Muestra el anuario con el listado y la ficha.
+     *
+     * @return controlador recién montado
+     */
+    public AnuarioControlador mostrarAnuario() {
         FichaControlador ficha = new FichaControlador(medios);
         AnuarioControlador anuario = new AnuarioControlador(this, sesion, api, medios, ficha);
         montar("anuario.fxml", tipo -> tipo == FichaControlador.class ? ficha : anuario,
                 anuario, ANCHO_ANUARIO, ALTO_ANUARIO);
+        return anuario;
+    }
+
+    /**
+     * Cambia el idioma de la interfaz y vuelve a montar la pantalla.
+     *
+     * <p>El idioma queda guardado para la próxima apertura. La pantalla se
+     * reconstruye en el idioma nuevo: la sesión se conserva y el anuario
+     * devuelve la búsqueda y los filtros que había.</p>
+     *
+     * @param nuevo idioma elegido
+     */
+    public void cambiarIdioma(Idioma nuevo) {
+        if (nuevo == null || nuevo == I18n.idioma()) {
+            return;
+        }
+        Preferencias.guardarIdioma(nuevo);
+        I18n.fijar(nuevo);
+        if (escenario != null) {
+            escenario.setTitle(I18n.t("app.titulo"));
+        }
+        if (vistaActual instanceof AnuarioControlador anuario) {
+            FiltroPersonajes filtro = anuario.filtroActual();
+            AnuarioControlador nuevoAnuario = mostrarAnuario();
+            nuevoAnuario.restaurarFiltros(filtro);
+        } else {
+            mostrarAcceso();
+        }
     }
 
     /** Cierra la sesión y vuelve al acceso. */
@@ -124,6 +160,7 @@ public final class Navegacion {
         cerrarVista();
         FXMLLoader cargador = new FXMLLoader(recurso(VISTAS + archivo));
         cargador.setControllerFactory(fabrica::apply);
+        cargador.setResources(I18n.bundle());
         try {
             Parent raiz = cargador.load();
             Tipografia.aplicar(raiz);

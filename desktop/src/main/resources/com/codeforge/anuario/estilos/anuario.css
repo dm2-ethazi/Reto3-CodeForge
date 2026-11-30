@@ -1635,3 +1635,36 @@
     -fx-text-fill: rgba(59, 64, 70, 0.62);
     -fx-wrap-text: true;
 }
+
+/* --- Conmutador de idioma ------------------------------------------------- */
+.idioma { -fx-spacing: 0; -fx-alignment: center-right; }
+.idioma__opcion {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 3;
+  -fx-text-fill: rgba(242, 232, 213, 0.66);
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 9px;
+  -fx-padding: 6 7 6 7;
+  -fx-cursor: hand;
+}
+.idioma__opcion:hover {
+  -fx-text-fill: #F2E8D5;
+  -fx-background-color: rgba(242, 232, 213, 0.07);
+}
+.idioma__opcion:focused {
+  -fx-background-color: transparent;
+  -fx-border-color: #B8874A;
+  -fx-border-width: 1;
+  -fx-border-radius: 3;
+  -fx-text-fill: #F2E8D5;
+}
+.idioma__opcion:activo { -fx-text-fill: #D9B25F; }
+.idioma__punto {
+  -fx-text-fill: rgba(242, 232, 213, 0.26);
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 9px;
+}
+.barra__filete { -fx-background-color: rgba(242, 232, 213, 0.18); }
+
+

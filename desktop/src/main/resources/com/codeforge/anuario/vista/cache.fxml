@@ -21,12 +21,12 @@
       styleClass="dialogo" spacing="10" prefWidth="680" prefHeight="600">
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__eyebrow" text="ANUARIO · CACHÉ SIN CONEXIÓN"/>
-    <Label styleClass="dialogo__titulo" text="Sobre .anu"/>
+    <Label styleClass="dialogo__eyebrow" text="%cache.titulo"/>
+    <Label styleClass="dialogo__titulo" text="%cache.sobre"/>
   </VBox>
 
   <Label styleClass="dialogo__nota" wrapText="true"
-         text="Mapa MessagePack estándar con el catálogo completo y su huella SHA-256."/>
+         text="%cache.descripcion"/>
 
   <GridPane hgap="18" vgap="4">
     <columnConstraints>
@@ -35,19 +35,19 @@
       <ColumnConstraints minWidth="90" prefWidth="90"/>
       <ColumnConstraints minWidth="150" prefWidth="160"/>
     </columnConstraints>
-    <Label styleClass="campo__etiqueta" text="Versión" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <Label styleClass="campo__etiqueta" text="%cache.version" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
     <Label fx:id="version" styleClass="dialogo__resumen" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-    <Label styleClass="campo__etiqueta" text="Generado" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+    <Label styleClass="campo__etiqueta" text="%cache.generado" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
     <Label fx:id="generado" styleClass="dialogo__resumen" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-    <Label styleClass="campo__etiqueta" text="Fichas" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <Label styleClass="campo__etiqueta" text="%barra.fichas" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
     <Label fx:id="total" styleClass="dialogo__resumen" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-    <Label styleClass="campo__etiqueta" text="Huella" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+    <Label styleClass="campo__etiqueta" text="%cache.huella" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
     <Label fx:id="huella" styleClass="dialogo__resumen" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
   </GridPane>
 
   <VBox spacing="2">
-    <Label styleClass="campo__etiqueta" text="Copia local"/>
-    <Label fx:id="copia" styleClass="dialogo__resumen" text="Buscando…"/>
+    <Label styleClass="campo__etiqueta" text="%cache.copia"/>
+    <Label fx:id="copia" styleClass="dialogo__resumen" text="%listado.buscando"/>
     <Label fx:id="ruta" styleClass="dialogo__nota" wrapText="true"/>
   </VBox>
 
@@ -63,12 +63,12 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button styleClass="boton-texto" text="Comprobar copia" onAction="#comprobarCopia"
+    <Button styleClass="boton-texto" text="%cache.comprobar" onAction="#comprobarCopia"
             accessibleText="Comprobar la copia local"
             accessibleHelp="Vuelve a leer el archivo y verifica su huella."/>
-    <Button styleClass="boton-secundario" text="Guardar como…" onAction="#guardarComo"
+    <Button styleClass="boton-secundario" text="%medios.guardarComo" onAction="#guardarComo"
             accessibleText="Guardar la caché como…"/>
-    <Button fx:id="descargar" styleClass="boton-primario" text="Descargar" onAction="#descargarSobre"
+    <Button fx:id="descargar" styleClass="boton-primario" text="%medios.descargar" onAction="#descargarSobre"
             accessibleText="Descargar la caché"
             accessibleHelp="Descarga el sobre y lo guarda en la copia local."/>
   </HBox>

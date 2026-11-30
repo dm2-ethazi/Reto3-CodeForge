@@ -20,40 +20,40 @@
       styleClass="dialogo" spacing="12" prefWidth="640" prefHeight="560">
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__eyebrow" text="ANUARIO · IMPORTACIÓN"/>
-    <Label styleClass="dialogo__titulo" text="Traer una ficha de PotterDB"/>
+    <Label styleClass="dialogo__eyebrow" text="%importar.titulo"/>
+    <Label styleClass="dialogo__titulo" text="%importar.traer"/>
   </VBox>
 
   <Label styleClass="dialogo__nota" wrapText="true"
-         text="Se importa una ficha concreta o una búsqueda acotada, nunca el catálogo entero. Si hay varias coincidencias, elige una de la lista."/>
+         text="%importar.intro"/>
 
   <HBox spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
-      <Label styleClass="campo__etiqueta" text="Búsqueda" labelFor="$busqueda"/>
+      <Label styleClass="campo__etiqueta" text="%importar.busqueda" labelFor="$busqueda"/>
       <TextField fx:id="busqueda" styleClass="entrada" promptText="Dumbledore"
                  accessibleText="Búsqueda en PotterDB"
                  accessibleHelp="Escribe un nombre o parte de él; Intro busca."
                  onAction="#buscarEnPotterdb"/>
     </VBox>
     <VBox spacing="4" prefWidth="200">
-      <Label styleClass="campo__etiqueta" text="Casa de destino" labelFor="$casa"/>
+      <Label styleClass="campo__etiqueta" text="%editor.casa" labelFor="$casa"/>
       <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity"
-                accessibleText="Casa de destino" accessibleHelp="Casa con la que se importa la ficha."/>
+                accessibleText="%editor.casa" accessibleHelp="Casa con la que se importa la ficha."/>
     </VBox>
   </HBox>
 
   <HBox spacing="12" alignment="BOTTOM_LEFT">
     <VBox spacing="4" prefWidth="110">
-      <Label styleClass="campo__etiqueta" text="Máximo" labelFor="$maximo"/>
+      <Label styleClass="campo__etiqueta" text="%importar.maximo" labelFor="$maximo"/>
       <Spinner fx:id="maximo" styleClass="combo" editable="true" accessibleText="Máximo de coincidencias"
                accessibleHelp="Entre 1 y 25 coincidencias por búsqueda."/>
     </VBox>
-    <CheckBox fx:id="forzar" text="Sobrescribir lo editado" styleClass="casilla"
-              accessibleText="Sobrescribir lo editado"
+    <CheckBox fx:id="forzar" text="%importar.sobrescribir" styleClass="casilla"
+              accessibleText="%importar.sobrescribir"
               accessibleHelp="Si se marca, PotterDB pisa los campos tocados a mano."/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button fx:id="buscar" styleClass="boton-primario" text="Buscar e importar"
-            accessibleText="Buscar e importar" onAction="#buscarEnPotterdb"/>
+    <Button fx:id="buscar" styleClass="boton-primario" text="%importar.buscar"
+            accessibleText="%importar.buscar" onAction="#buscarEnPotterdb"/>
   </HBox>
 
   <Label fx:id="resumen" styleClass="dialogo__resumen" wrapText="true" accessibleRole="TEXT"/>
@@ -70,7 +70,7 @@
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
     <Region HBox.hgrow="ALWAYS"/>
-    <Button fx:id="importarElegido" styleClass="boton-secundario" text="Importar la elegida"
+    <Button fx:id="importarElegido" styleClass="boton-secundario" text="%importar.elegir"
             accessibleText="Importar la coincidencia elegida" onAction="#importarCandidato"/>
   </HBox>
 </VBox>

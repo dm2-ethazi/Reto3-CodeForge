@@ -39,15 +39,15 @@
 
       <VBox styleClass="barra__titulo" spacing="3" minWidth="180" prefWidth="180"
             alignment="CENTER_LEFT">
-        <Label styleClass="barra__eyebrow" text="ANUARIO DIGITAL"/>
-        <Label styleClass="barra__titulo-texto" text="Hogwarts"/>
+        <Label styleClass="barra__eyebrow" text="%app.anuario"/>
+        <Label styleClass="barra__titulo-texto" text="%app.hogwarts"/>
       </VBox>
 
       <StackPane styleClass="buscador" alignment="CENTER_LEFT">
         <TextField fx:id="busqueda" styleClass="entrada"
-                   promptText="Buscar por nombre, alias o lugar"
+                   promptText="%barra.buscar"
                    accessibleText="Buscar fichas"
-                   accessibleHelp="Ctrl+B lleva el foco aquí. Escribe y pulsa Intro para buscar."
+                   accessibleHelp="%barra.buscar.ayuda"
                    onAction="#aplicarFiltros"/>
         <SVGPath styleClass="ico ico--claro" scaleX="0.75" scaleY="0.75"
                  fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
@@ -62,22 +62,38 @@
       <Region HBox.hgrow="ALWAYS"/>
 
       <HBox styleClass="barra__acciones" alignment="CENTER_RIGHT" spacing="8">
-        <Button styleClass="boton-icono-barra" onAction="#actualizar" accessibleText="Actualizar"
-                accessibleHelp="F5 recarga el listado y los recuentos.">
+
+        <HBox styleClass="idioma" alignment="CENTER_RIGHT">
+          <Button fx:id="idiomaEs" styleClass="idioma__opcion" text="ES" mnemonicParsing="false"
+                  onAction="#idiomaCastellano" accessibleText="%barra.idioma"
+                  accessibleHelp="%barra.idioma.ayuda"/>
+          <Label styleClass="idioma__punto" text="·"/>
+          <Button fx:id="idiomaEu" styleClass="idioma__opcion" text="EU" mnemonicParsing="false"
+                  onAction="#idiomaEuskera" accessibleText="%barra.idioma"
+                  accessibleHelp="%barra.idioma.ayuda"/>
+          <Label styleClass="idioma__punto" text="·"/>
+          <Button fx:id="idiomaEn" styleClass="idioma__opcion" text="EN" mnemonicParsing="false"
+                  onAction="#idiomaIngles" accessibleText="%barra.idioma"
+                  accessibleHelp="%barra.idioma.ayuda"/>
+        </HBox>
+        <Region styleClass="barra__filete" prefWidth="1" minWidth="1" maxWidth="1" prefHeight="16" maxHeight="16"/>
+
+        <Button styleClass="boton-icono-barra" onAction="#actualizar" accessibleText="%barra.actualizar"
+                accessibleHelp="%barra.actualizar.ayuda">
           <graphic>
             <SVGPath styleClass="ico ico--claro" scaleX="0.75" scaleY="0.75"
                      fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
                      content="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"/>
           </graphic>
         </Button>
-        <Button styleClass="boton-icono-barra" onAction="#abrirAjustes" accessibleText="Ajustes">
+        <Button styleClass="boton-icono-barra" onAction="#abrirAjustes" accessibleText="%barra.ajustes">
           <graphic>
             <SVGPath styleClass="ico ico--claro" scaleX="0.75" scaleY="0.75"
                      fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
                      content="M3 8h11M18 8h3M3 16h4M11 16h10M16 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M9 13.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4"/>
           </graphic>
         </Button>
-        <Button styleClass="boton-icono-barra" onAction="#abrirAyuda" accessibleText="Ayuda">
+        <Button styleClass="boton-icono-barra" onAction="#abrirAyuda" accessibleText="%barra.ayuda">
           <graphic>
             <SVGPath styleClass="ico ico--claro" scaleX="0.75" scaleY="0.75"
                      fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
@@ -91,11 +107,11 @@
                  fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
                  content="M12 4.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2M4.5 20a7.5 7.5 0 0 1 15 0"/>
         <VBox spacing="2" alignment="CENTER_LEFT">
-          <Label fx:id="cuenta" styleClass="barra__cuenta" accessibleText="Cuenta de la sesión"/>
-          <Label fx:id="chipRol" styleClass="barra__rol" accessibleText="Rol de la sesión"/>
+          <Label fx:id="cuenta" styleClass="barra__cuenta" accessibleText="%barra.cuenta"/>
+          <Label fx:id="chipRol" styleClass="barra__rol" accessibleText="%barra.rol"/>
         </VBox>
-        <Button styleClass="barra__salir" text="Cerrar sesión" onAction="#cerrarSesion"
-                accessibleText="Cerrar la sesión y volver al acceso"/>
+        <Button styleClass="barra__salir" text="%barra.salir" onAction="#cerrarSesion"
+                accessibleText="%barra.salir.ayuda"/>
       </HBox>
     </HBox>
   </top>
@@ -105,33 +121,33 @@
 
       <VBox styleClass="lateral">
         <VBox styleClass="lateral__grupo">
-          <Label styleClass="lateral__rotulo" text="CASAS"/>
+          <Label styleClass="lateral__rotulo" text="%lateral.casas"/>
           <VBox fx:id="casas" spacing="4" accessibleText="Filtros por casa"
-                accessibleHelp="Un solo filtro de casa a la vez; el nombre va escrito en cada botón."/>
+                accessibleHelp="%lateral.casas.ayuda"/>
         </VBox>
         <VBox styleClass="lateral__grupo">
-          <Label styleClass="lateral__rotulo" text="ROL"/>
+          <Label styleClass="lateral__rotulo" text="%lateral.rol"/>
           <VBox fx:id="rolesFiltro" spacing="0" accessibleText="Filtros por rol"
-                accessibleHelp="Un solo rol a la vez; los roles salen del catálogo."/>
+                accessibleHelp="%lateral.roles.ayuda"/>
         </VBox>
         <Region VBox.vgrow="ALWAYS"/>
         <Label styleClass="lateral__nota" wrapText="true"
-               text="Los filtros se combinan con la búsqueda y se conservan al paginar. Se aplican en el servidor.&#10;GET /characters"/>
+               text="%lateral.nota"/>
       </VBox>
 
       <VBox styleClass="listado" HBox.hgrow="ALWAYS">
         <HBox styleClass="listado__cabecera" alignment="BOTTOM_LEFT" spacing="12">
-          <Label styleClass="listado__titulo" text="Fichas del anuario"/>
+          <Label styleClass="listado__titulo" text="%listado.titulo"/>
           <Label fx:id="totalChip" styleClass="ficha-n" accessibleText="Fichas totales"/>
           <Region HBox.hgrow="ALWAYS"/>
           <HBox styleClass="listado__herramientas" alignment="CENTER_RIGHT" spacing="10">
             <HBox styleClass="orden" alignment="CENTER_LEFT" spacing="4">
-              <Label text="Ordenar"/>
+              <Label text="%barra.ordenar"/>
               <ComboBox fx:id="orden" styleClass="combo" prefWidth="140" minWidth="104"
                         accessibleText="Orden del listado"
                         accessibleHelp="Elige cómo se ordenan las fichas."/>
             </HBox>
-            <Button fx:id="botonImportar" styleClass="boton-secundario" text="Importar" graphicTextGap="8"
+            <Button fx:id="botonImportar" styleClass="boton-secundario" text="%barra.importar" graphicTextGap="8"
                     minWidth="-Infinity"
                     onAction="#importarDesdePotterdb" accessibleText="Importar una ficha de PotterDB"
                     accessibleHelp="Solo administración: trae una ficha desde PotterDB.">
@@ -141,8 +157,8 @@
                          content="M12 4v11m0 0-4-4M12 15l4-4M4 19h16"/>
               </graphic>
             </Button>
-            <Button fx:id="botonNueva" styleClass="boton-primario" text="Nueva ficha" minWidth="-Infinity"
-                    onAction="#nuevaFicha" accessibleText="Nueva ficha"
+            <Button fx:id="botonNueva" styleClass="boton-primario" text="%barra.nuevaFicha" minWidth="-Infinity"
+                    onAction="#nuevaFicha" accessibleText="%barra.nuevaFicha"
                     accessibleHelp="Ctrl+N abre el alta de una ficha."/>
           </HBox>
         </HBox>
@@ -152,11 +168,11 @@
                      accessibleText="Listado de fichas del anuario"
                      accessibleHelp="Usa las flechas para recorrer las fichas e Intro para editar la elegida.">
             <columns>
-              <TableColumn fx:id="colPersonaje" text="NOMBRE" prefWidth="227"/>
-              <TableColumn fx:id="colCasa" text="CASA" prefWidth="107"/>
-              <TableColumn fx:id="colRol" text="ROL" prefWidth="88"/>
-              <TableColumn fx:id="colLugar" text="LUGAR MUGGLE" prefWidth="126"/>
-              <TableColumn fx:id="colMedios" text="MEDIOS" prefWidth="82"/>
+              <TableColumn fx:id="colPersonaje" text="%ficha.nombre" prefWidth="227"/>
+              <TableColumn fx:id="colCasa" text="%ficha.casa" prefWidth="107"/>
+              <TableColumn fx:id="colRol" text="%lateral.rol" prefWidth="88"/>
+              <TableColumn fx:id="colLugar" text="%ficha.lugarMuggle" prefWidth="126"/>
+              <TableColumn fx:id="colMedios" text="%listado.medios" prefWidth="82"/>
             </columns>
           </TableView>
         </VBox>
@@ -165,11 +181,11 @@
           <Label fx:id="recuento" styleClass="paginacion__texto"/>
           <Region HBox.hgrow="ALWAYS"/>
           <HBox styleClass="paginas" alignment="CENTER_RIGHT" spacing="12">
-            <Button fx:id="anterior" styleClass="boton-pagina" text="‹ Anterior"
+            <Button fx:id="anterior" styleClass="boton-pagina" text="%listado.anterior"
                     onAction="#paginaAnterior" accessibleText="Página anterior"
                     accessibleHelp="Retrocede una página del listado."/>
             <Label fx:id="pagina" styleClass="pagina" accessibleText="Página actual"/>
-            <Button fx:id="siguiente" styleClass="boton-pagina" text="Siguiente ›"
+            <Button fx:id="siguiente" styleClass="boton-pagina" text="%listado.siguiente"
                     onAction="#paginaSiguiente" accessibleText="Página siguiente"
                     accessibleHelp="Avanza una página del listado."/>
           </HBox>
@@ -178,10 +194,10 @@
 
       <VBox fx:id="panelFicha" styleClass="ficha-panel" visible="false" managed="false">
         <HBox styleClass="ficha__barra" alignment="CENTER_LEFT" spacing="8">
-          <Label styleClass="ficha__rotulo" text="EXPEDIENTE"/>
+          <Label styleClass="ficha__rotulo" text="%ficha.expediente"/>
           <Region HBox.hgrow="ALWAYS"/>
           <Button fx:id="botonCerrarFicha" styleClass="ficha__cerrar" text="×"
-                  onAction="#cerrarFicha" accessibleText="Cerrar la ficha"
+                  onAction="#cerrarFicha" accessibleText="%ficha.cerrar"
                   accessibleHelp="Cierra el expediente y deja el listado a todo el ancho."/>
         </HBox>
         <StackPane VBox.vgrow="ALWAYS">
@@ -189,7 +205,7 @@
         </StackPane>
         <VBox styleClass="ficha__acciones">
           <HBox styleClass="ficha__fila" spacing="8">
-            <Button fx:id="botonFoto" styleClass="boton-secundario" text="Subir foto" graphicTextGap="8"
+            <Button fx:id="botonFoto" styleClass="boton-secundario" text="%medios.foto" graphicTextGap="8"
                     onAction="#subirFoto" accessibleText="Subir el autorretrato">
               <graphic>
                 <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
@@ -197,7 +213,7 @@
                          content="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M8.5 7.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2 M21 15l-4.5-4.5L8 19"/>
               </graphic>
             </Button>
-            <Button fx:id="botonVideo" styleClass="boton-secundario" text="Vídeo" graphicTextGap="8"
+            <Button fx:id="botonVideo" styleClass="boton-secundario" text="%ficha.video.etiqueta" graphicTextGap="8"
                     onAction="#abrirVideo" accessibleText="Subir o ver el vídeo">
               <graphic>
                 <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
@@ -207,7 +223,7 @@
             </Button>
           </HBox>
           <HBox styleClass="ficha__fila" spacing="8">
-            <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="Ubicación" graphicTextGap="8"
+            <Button fx:id="botonUbicacion" styleClass="boton-secundario" text="%ficha.ubicacion.etiqueta" graphicTextGap="8"
                     onAction="#editarUbicacion" accessibleText="Editar la ubicación muggle">
               <graphic>
                 <SVGPath styleClass="ico ico--oscuro" scaleX="0.67" scaleY="0.67"
@@ -215,11 +231,11 @@
                          content="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z M14.6 10a2.6 2.6 0 1 0-5.2 0 2.6 2.6 0 0 0 5.2 0"/>
               </graphic>
             </Button>
-            <Button fx:id="botonEditar" styleClass="boton-primario" text="Editar ficha"
+            <Button fx:id="botonEditar" styleClass="boton-primario" text="%ficha.editar"
                     onAction="#editarFicha" accessibleText="Editar la ficha seleccionada"/>
           </HBox>
           <HBox styleClass="ficha__fila" spacing="8" alignment="CENTER_LEFT">
-            <Button fx:id="botonBorrar" styleClass="boton-peligro" text="Eliminar" graphicTextGap="8"
+            <Button fx:id="botonBorrar" styleClass="boton-peligro" text="%ficha.eliminar" graphicTextGap="8"
                     onAction="#borrarFicha" accessibleText="Borrar la ficha seleccionada">
               <graphic>
                 <SVGPath styleClass="ico ico--claro" scaleX="0.67" scaleY="0.67"
@@ -243,15 +259,15 @@
       <Label fx:id="origen" styleClass="pie__origen" accessibleText="Dirección de la API"/>
       <Region HBox.hgrow="ALWAYS"/>
       <HBox styleClass="pie-ventana__der" alignment="CENTER_RIGHT" spacing="20">
-        <Button fx:id="botonEditorial" styleClass="enlace-pie" text="Editorial XML"
+        <Button fx:id="botonEditorial" styleClass="enlace-pie" text="%pie.editorial"
                 onAction="#abrirEditorial" accessibleText="Editar el bloque editorial XML"
                 accessibleHelp="Solo administración: edita el bloque editorial de la ficha."/>
-        <Button styleClass="enlace-pie" text="Informes PDF" onAction="#generarInforme"
+        <Button styleClass="enlace-pie" text="%pie.informes" onAction="#generarInforme"
                 accessibleText="Generar el informe PDF del anuario"/>
-        <Button fx:id="botonExportar" styleClass="enlace-pie" text="Exportar CSV" onAction="#exportarCsv"
+        <Button fx:id="botonExportar" styleClass="enlace-pie" text="%pie.csv" onAction="#exportarCsv"
                 accessibleText="Exportar el listado filtrado a CSV"/>
-        <Button fx:id="botonCache" styleClass="enlace-pie" text="Caché .anu"
-                onAction="#abrirCache" accessibleText="Abrir la caché .anu"
+        <Button fx:id="botonCache" styleClass="enlace-pie" text="%pie.cache"
+                onAction="#abrirCache" accessibleText="%ajustes.cache.abrir"
                 accessibleHelp="Solo administración: abre la caché .anu."/>
       </HBox>
     </HBox>

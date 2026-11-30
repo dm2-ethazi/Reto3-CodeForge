@@ -18,40 +18,40 @@
       styleClass="dialogo" spacing="14" prefWidth="650" prefHeight="440">
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__eyebrow" text="ANUARIO · MEDIOS"/>
+    <Label styleClass="dialogo__eyebrow" text="%medios.titulo"/>
     <Label fx:id="subtitulo" styleClass="dialogo__titulo"/>
   </VBox>
 
   <HBox spacing="14">
     <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
-      <Label styleClass="dialogo__seccion" text="AUTORRETRATO"/>
+      <Label styleClass="dialogo__seccion" text="%ficha.autorretrato"/>
       <StackPane styleClass="marco-medio" prefHeight="176" accessibleText="Vista previa del autorretrato">
         <ImageView fx:id="autorretrato" fitWidth="164" fitHeight="164" preserveRatio="true"
                    accessibleText="Autorretrato del personaje"/>
       </StackPane>
       <Label fx:id="estadoAutorretrato" styleClass="dialogo__nota" accessibleRole="TEXT"/>
-      <Button fx:id="subirAutorretrato" styleClass="boton-secundario" text="Subir autorretrato"
-              accessibleText="Subir autorretrato"
+      <Button fx:id="subirAutorretrato" styleClass="boton-secundario" text="%medios.autorretrato"
+              accessibleText="%medios.autorretrato"
               accessibleHelp="JPEG, PNG o WebP de hasta 5 MB." onAction="#elegirAutorretrato"/>
     </VBox>
 
     <VBox styleClass="tarjeta-medio" spacing="8" HBox.hgrow="ALWAYS">
-      <Label styleClass="dialogo__seccion" text="VÍDEO"/>
+      <Label styleClass="dialogo__seccion" text="%ficha.video"/>
       <StackPane styleClass="marco-medio" prefHeight="176" accessibleText="Póster del vídeo">
         <ImageView fx:id="poster" fitWidth="220" fitHeight="140" preserveRatio="true"
                    accessibleText="Póster del vídeo de presentación"/>
       </StackPane>
       <Label fx:id="estadoVideo" styleClass="dialogo__nota" accessibleRole="TEXT"/>
-      <Button fx:id="subirVideo" styleClass="boton-secundario" text="Subir vídeo"
-              accessibleText="Subir vídeo"
+      <Button fx:id="subirVideo" styleClass="boton-secundario" text="%medios.video"
+              accessibleText="%medios.video"
               accessibleHelp="MP4 de hasta 80 MB y 60 segundos." onAction="#elegirVideo"/>
     </VBox>
   </HBox>
 
   <VBox spacing="1">
-    <Label styleClass="dialogo__nota" text="Autorretrato: JPEG, PNG o WebP de hasta 5 MB."/>
-    <Label styleClass="dialogo__nota" text="Vídeo: MP4 de hasta 80 MB y 60 segundos."/>
-    <Label styleClass="dialogo__nota" text="El retrato principal llega con la importación de PotterDB."/>
+    <Label styleClass="dialogo__nota" text="%medios.foto.nota"/>
+    <Label styleClass="dialogo__nota" text="%medios.video.nota"/>
+    <Label styleClass="dialogo__nota" text="%medios.retratoNota"/>
   </VBox>
 
   <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"

@@ -6,6 +6,7 @@ import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Fuentes;
+import com.codeforge.anuario.utiles.I18n;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -32,6 +33,7 @@ public final class AnuarioApp extends Application {
     @Override
     public void init() {
         Fuentes.cargar();
+        I18n.fijar(Preferencias.idioma());
         AjustesCliente ajustes = AjustesCliente.porDefecto();
         if (System.getProperty(AjustesCliente.CLAVE_SISTEMA) == null
                 && System.getenv(AjustesCliente.CLAVE_ENTORNO) == null) {

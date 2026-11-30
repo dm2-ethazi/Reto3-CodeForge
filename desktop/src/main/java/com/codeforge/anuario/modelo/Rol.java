@@ -1,5 +1,6 @@
 package com.codeforge.anuario.modelo;
 
+import com.codeforge.anuario.utiles.I18n;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 /**
@@ -12,14 +13,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 public enum Rol {
 
     /** Consulta el catálogo; no puede escribir. */
-    VISITANTE("Visitante"),
+    VISITANTE("rol.visitante"),
 
     /** Crea y edita fichas, ubicaciones y medios. */
-    AUROR("Auror"),
+    AUROR("rol.auror"),
 
     /** Además de lo anterior, borra, importa y edita el bloque editorial. */
-    ADMIN("Administración");
+    ADMIN("rol.administracion");
 
+    /** Clave de la etiqueta en el bundle. */
     private final String etiqueta;
 
     Rol(String etiqueta) {
@@ -29,10 +31,10 @@ public enum Rol {
     /**
      * Nombre que se muestra en la interfaz.
      *
-     * @return etiqueta en castellano
+     * @return etiqueta en el idioma activo
      */
     public String etiqueta() {
-        return etiqueta;
+        return I18n.t(etiqueta);
     }
 
     /**
