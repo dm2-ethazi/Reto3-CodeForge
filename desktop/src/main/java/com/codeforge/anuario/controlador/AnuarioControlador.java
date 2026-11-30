@@ -162,6 +162,7 @@ public final class AnuarioControlador implements AutoCloseable {
     private final List<KeyCombination> atajos = new ArrayList<>();
 
     @FXML private BorderPane raiz;
+    @FXML private VBox panelFicha;
     @FXML private Label cuenta;
     @FXML private Label chipRol;
     @FXML private TextField busqueda;
@@ -487,6 +488,16 @@ public final class AnuarioControlador implements AutoCloseable {
         actualizarAcciones();
     }
 
+    /**
+     * Enseña u oculta el panel del expediente.
+     *
+     * @param abierto {@code true} para mostrar la ficha abierta
+     */
+    private void mostrarPanelFicha(boolean abierto) {
+        panelFicha.setVisible(abierto);
+        panelFicha.setManaged(abierto);
+    }
+
     /** Abre los ajustes del servidor. */
     @FXML
     private void abrirAjustes() {
@@ -696,6 +707,10 @@ public final class AnuarioControlador implements AutoCloseable {
         botonBorrar.setDisable(!admin || !hayFila);
         botonEditorial.setDisable(!admin || !hayFila);
         botonImportar.setDisable(!admin);
+        botonImportar.setVisible(admin);
+        botonImportar.setManaged(admin);
+        botonCache.setVisible(admin);
+        botonCache.setManaged(admin);
         botonExportar.setDisable(!escribir);
         botonNueva.setTooltip(escribir ? null : pistaEscribir);
         botonEditar.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
@@ -704,7 +719,6 @@ public final class AnuarioControlador implements AutoCloseable {
         botonVideo.setTooltip(!escribir ? pistaEscribir : (hayFila ? null : pistaFila));
         botonBorrar.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
         botonEditorial.setTooltip(!admin ? pistaAdmin : (hayFila ? null : pistaFila));
-        botonImportar.setTooltip(admin ? null : pistaAdmin);
         botonExportar.setTooltip(escribir ? null : pistaEscribir);
     }
 
@@ -854,9 +868,11 @@ public final class AnuarioControlador implements AutoCloseable {
      */
     private void abrirFicha(PersonajeResumen resumen) {
         if (resumen == null) {
+            mostrarPanelFicha(false);
             ficha.limpiar();
             return;
         }
+        mostrarPanelFicha(true);
         int marca = ++marcaFicha;
         ficha.mostrarCargando(resumen.nombre());
         Task<Personaje> tarea = new Task<>() {
