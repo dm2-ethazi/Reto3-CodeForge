@@ -5,17 +5,23 @@ import androidx.paging.PagingState
 import kotlinx.coroutines.CancellationException
 
 class CharacterPagingSource(
-    private val api: AnuarioApi,
+    private val repository: CharacterRepository,
     private val query: String?,
     private val house: String?,
 ) : PagingSource<Int, CharacterSummary>() {
+    constructor(api: AnuarioApi, query: String?, house: String?) : this(CharacterRepository(api), query, house)
+    private val seen = mutableSetOf<String>()
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, CharacterSummary> {
         val page = params.key ?: 1
         return try {
             // A fixed size keeps page offsets stable, including refreshes and retries.
-            val response = api.characters(page, PAGE_SIZE, query?.takeIf { it.isNotBlank() }, house)
+            val response = repository.page(page, PAGE_SIZE, query, house)
+            val unique = synchronized(seen) {
+                if (params is LoadParams.Refresh) seen.clear()
+                response.elementos.filter { seen.add(it.id) }
+            }
             LoadResult.Page(
-                data = response.elementos,
+                data = unique,
                 prevKey = if (page == 1) null else page - 1,
                 nextKey = if (page >= response.paginas || response.elementos.isEmpty()) null else page + 1,
             )

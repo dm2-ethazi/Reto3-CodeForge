@@ -46,6 +46,7 @@ interface AnuarioApi {
         @Query("q") query: String? = null,
         @Query("casa") house: String? = null,
         @Query("orden") order: String = "nombre",
+        @Query("rol") role: String? = null,
     ): CharacterPage
 }
 
