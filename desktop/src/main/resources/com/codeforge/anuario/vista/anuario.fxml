@@ -28,7 +28,14 @@
            fx:controller="com.codeforge.anuario.controlador.AnuarioControlador"
            styleClass="anuario-raiz" prefWidth="1280" prefHeight="800">
 
-  <BorderPane fx:id="raiz" styleClass="anuario">
+  <!--
+    La raíz es un StackPane para poder superponer el visor de la foto. El
+    BorderPane lleva mínimo 0: sin él, cuando la ventana es algo más baja que
+    la lámina (1280 × 800 de contenido, menos el marco del sistema) el
+    StackPane no lo encoge y lo centra, y la barra superior se cuela bajo la
+    barra de título.
+  -->
+  <BorderPane fx:id="raiz" styleClass="anuario" minWidth="0" minHeight="0">
 
   <top>
     <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="20">
