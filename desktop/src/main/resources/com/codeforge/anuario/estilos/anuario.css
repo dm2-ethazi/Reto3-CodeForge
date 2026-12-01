@@ -1073,6 +1073,18 @@
     -fx-text-fill: #2E5247;
 }
 
+/* Error de formulario: caja tintada para que no se pierda entre los campos. */
+.aviso--mal {
+    -fx-padding: 9 12 9 12;
+    -fx-background-color: rgba(122, 46, 51, 0.13);
+    -fx-border-color: rgba(122, 46, 51, 0.55);
+    -fx-border-width: 1 1 1 4;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-text-fill: #7A2E33;
+    -fx-font-weight: bold;
+}
+
 .aviso--ojo,
 .aviso {
     -fx-background-color: rgba(217, 178, 95, 0.14);
@@ -1151,6 +1163,17 @@
 .dialogo__cuerpo {
     -fx-padding: 24 24 24 24;
     -fx-spacing: 16;
+}
+
+/* Cuerpo desplazable: el visor hereda el pergamino del diálogo. */
+.dialogo__scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.dialogo__scroll > .viewport {
+    -fx-background-color: transparent;
 }
 
 .dialogo__pie {
