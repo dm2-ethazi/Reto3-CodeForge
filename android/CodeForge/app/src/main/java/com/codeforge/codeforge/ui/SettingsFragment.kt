@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Filter
-import android.widget.TextView
 import android.widget.Toast
 import android.content.res.ColorStateList
 import androidx.appcompat.app.AppCompatDelegate
@@ -45,16 +44,22 @@ class SettingsFragment : Fragment() {
         val ui = requireNotNull(binding)
         setUpLanguagePicker(ui)
         setUpAppearance(ui)
-        val status =
-            TextView(requireContext()).apply {
-                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            }
+        val status = LoadingStatusView(requireContext())
         val check = secondaryAction(R.string.check_server) { model.checkHealth() }
         (ui.save.parent as ViewGroup).apply {
             addView(check)
             addView(status)
         }
-        viewLifecycleOwner.lifecycleScope.launch { model.health.collect { status.text = it } }
+        viewLifecycleOwner.lifecycleScope.launch {
+            model.health.collect { health ->
+                val loading = health == "…"
+                check.isEnabled = !loading
+                status.showStatus(
+                    if (loading) getString(R.string.checking_server) else health.orEmpty(),
+                    loading = loading,
+                )
+            }
+        }
         if (savedInstanceState == null) ui.server.setText(model.baseUrl)
         ui.back.setOnClickListener { findNavController().popBackStack() }
         ui.save.setOnClickListener {

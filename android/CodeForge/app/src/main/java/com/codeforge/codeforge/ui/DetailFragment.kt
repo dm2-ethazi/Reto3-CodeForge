@@ -117,11 +117,12 @@ class DetailFragment : ApiAccessFragment() {
     /** Reconstruye la ficha con carga, errores, datos y acciones acordes al modo conectado o sin conexión. */
     private fun render(state: ScreenState<CharacterDetail>) {
         val form = content ?: return
+        videoLoad?.cancel()
         releasePlayer()
         form.removeAllViews()
         form.action(R.string.back) { findNavController().popBackStack() }
         if (state.loading)
-            form.label(getString(R.string.loading)).announceStatus(getString(R.string.loading))
+            form.loadingStatus().showStatus(getString(R.string.loading), loading = true)
         state.error?.let { error ->
             form
                 .label(error.userMessage(requireContext()))
@@ -153,12 +154,14 @@ class DetailFragment : ApiAccessFragment() {
         videoLoad?.cancel()
         if (hash != null && !offline) {
             form.label(getString(R.string.video_label), true)
-            form.label(getString(R.string.loading))
+            val videoStatus = form.loadingStatus().apply {
+                showStatus(getString(R.string.loading_video), loading = true)
+            }
             videoLoad = viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     val file = downloadVideo(hash)
                     if (content !== form) return@launch
-                    form.removeViewAt(form.childCount - 1)
+                    videoStatus.showStatus(getString(R.string.preparing_video), loading = true)
                     val frame =
                         FrameLayout(requireContext()).apply {
                             setBackgroundResource(R.drawable.bg_media_frame)
@@ -220,7 +223,7 @@ class DetailFragment : ApiAccessFragment() {
                                 height: Int,
                             ) {
                                 inlineSurfaceTexture = surfaceTexture
-                                prepareVideo(file, surfaceTexture, form)
+                                prepareVideo(file, surfaceTexture, videoStatus)
                             }
 
                             /** Reajusta la textura integrada a las dimensiones notificadas por la superficie. */
@@ -250,7 +253,7 @@ class DetailFragment : ApiAccessFragment() {
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    if (content === form) form.label(getString(R.string.media_error))
+                    if (content === form) videoStatus.showStatus(getString(R.string.media_error))
                 }
             }
         } else
@@ -260,8 +263,12 @@ class DetailFragment : ApiAccessFragment() {
     /**
      * Prepara el archivo de forma asíncrona, activa el bucle y habilita los controles cuando el reproductor
      * está listo.
+     *
+     * @param file Vídeo local completo obtenido del servidor o de la caché multimedia.
+     * @param texture Superficie de la vista integrada donde se presentarán los fotogramas.
+     * @param status Panel que mantiene la espera hasta la preparación y muestra los fallos de reproducción.
      */
-    private fun prepareVideo(file: File, texture: SurfaceTexture, form: LinearLayout) {
+    private fun prepareVideo(file: File, texture: SurfaceTexture, status: LoadingStatusView) {
         val mediaPlayer = player ?: return
         try {
             videoSurface = Surface(texture)
@@ -269,6 +276,7 @@ class DetailFragment : ApiAccessFragment() {
             mediaPlayer.setSurface(videoSurface)
             mediaPlayer.setOnPreparedListener { prepared ->
                 if (player === prepared) {
+                    status.showStatus("")
                     prepared.isLooping = true
                     playButton?.isEnabled = true
                     playButton?.alpha = 1f
@@ -287,13 +295,16 @@ class DetailFragment : ApiAccessFragment() {
                     controlsHandler.post(updateControls)
                 }
             }
-            mediaPlayer.setOnErrorListener { _, _, _ ->
-                if (content === form) form.label(getString(R.string.media_error))
+            mediaPlayer.setOnErrorListener { failed, _, _ ->
+                if (player === failed) {
+                    status.showStatus(getString(R.string.media_error))
+                    releasePlayer()
+                }
                 true
             }
             mediaPlayer.prepareAsync()
         } catch (_: Exception) {
-            if (content === form) form.label(getString(R.string.media_error))
+            status.showStatus(getString(R.string.media_error))
             releasePlayer()
         }
     }

@@ -8,7 +8,6 @@ import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -34,14 +33,17 @@ class LocationFragment : ApiAccessFragment() {
         LocationServices.getFusedLocationProviderClient(requireActivity())
     }
     private var tracking = false
-    private var precision: TextView? = null
+    private var waitingForFix = false
+    private var precision: LoadingStatusView? = null
     private val callback =
         object : LocationCallback() {
-            /** Traslada la última ubicación recibida al borrador y anuncia la precisión de la medición. */
+            /** Finaliza la espera del primer punto GPS y actualiza el borrador y la precisión recibida. */
             override fun onLocationResult(result: LocationResult) {
                 if (view == null || !tracking) return
                 result.lastLocation?.let {
+                    waitingForFix = false
                     model.coordinates(it.latitude, it.longitude, it.accuracy)
+                    precision?.showStatus(getString(R.string.location_accuracy, it.accuracy))
                 }
             }
         }
@@ -76,9 +78,9 @@ class LocationFragment : ApiAccessFragment() {
         latitude.doAfterTextChanged { model.update("latitude", it?.toString().orEmpty()) }
         longitude.doAfterTextChanged { model.update("longitude", it?.toString().orEmpty()) }
         place.doAfterTextChanged { model.update("place", it?.toString().orEmpty()) }
-        precision = form.label(getString(R.string.location_waiting))
+        precision = form.loadingStatus()
         form.action(R.string.gps_toggle) { toggleLocation() }
-        val message = form.label("")
+        val message = form.loadingStatus()
         val save = form.action(R.string.save_location) { withApiAccess { model.save() } }
         viewLifecycleOwnerLiveSetup = {
             viewLifecycleOwner.lifecycleScope.launch {
@@ -89,13 +91,14 @@ class LocationFragment : ApiAccessFragment() {
                         if (longitude.text?.toString() != draft.longitude)
                             longitude.setText(draft.longitude)
                         if (place.text?.toString() != draft.place) place.setText(draft.place)
-                        draft.accuracy?.let {
-                            precision?.announceStatus(getString(R.string.location_accuracy, it))
+                        if (!waitingForFix) draft.accuracy?.let {
+                            precision?.showStatus(getString(R.string.location_accuracy, it))
                         }
                         save.isEnabled = !draft.busy
-                        message.announceStatus(
-                            if (draft.busy) getString(R.string.loading)
-                            else draft.error?.userMessage(requireContext()).orEmpty()
+                        message.showStatus(
+                            if (draft.busy) getString(R.string.saving_location)
+                            else draft.error?.userMessage(requireContext()).orEmpty(),
+                            loading = draft.busy,
                         )
                         if (draft.complete) {
                             findNavController()
@@ -149,8 +152,8 @@ class LocationFragment : ApiAccessFragment() {
     }
 
     /**
-     * Solicita actualizaciones GPS con precisión acorde al permiso concedido y anuncia errores de
-     * disponibilidad.
+     * Solicita actualizaciones GPS con precisión acorde al permiso concedido. Mantiene el anillo de
+     * espera hasta recibir el primer punto o hasta que se detenga el seguimiento o falle la solicitud.
      */
     private fun startLocation() {
         val fine =
@@ -164,12 +167,13 @@ class LocationFragment : ApiAccessFragment() {
                 Manifest.permission.ACCESS_COARSE_LOCATION,
             ) == PackageManager.PERMISSION_GRANTED
         if (!fine && !coarse) {
-            precision?.announceStatus(getString(R.string.location_help))
+            precision?.showStatus(getString(R.string.location_help))
             return
         }
         clientResult {
                 tracking = true
-                precision?.announceStatus(getString(R.string.location_waiting))
+                waitingForFix = true
+                precision?.showStatus(getString(R.string.location_waiting), loading = true)
                 val request =
                     LocationRequest.Builder(
                             if (fine) Priority.PRIORITY_HIGH_ACCURACY
@@ -182,19 +186,26 @@ class LocationFragment : ApiAccessFragment() {
                     .requestLocationUpdates(request, callback, Looper.getMainLooper())
                     .addOnFailureListener {
                         tracking = false
-                        precision?.announceStatus(getString(R.string.location_help))
+                        waitingForFix = false
+                        precision?.showStatus(getString(R.string.location_help))
                     }
             }
             .getOrElse { error ->
                 tracking = false
-                precision?.announceStatus(getString(R.string.location_help))
+                waitingForFix = false
+                precision?.showStatus(getString(R.string.location_help))
             }
     }
 
-    /** Elimina el callback de ubicación y marca el seguimiento como detenido. */
+    /** Detiene las actualizaciones y la animación GPS, conservando la última precisión si está disponible. */
     private fun stopLocation() {
         client.removeLocationUpdates(callback)
         tracking = false
+        waitingForFix = false
+        precision?.showStatus(
+            model.state.value.accuracy?.let { getString(R.string.location_accuracy, it) }
+                ?: getString(R.string.location_help)
+        )
     }
 
     /** Detiene las actualizaciones de ubicación cuando la pantalla deja de estar visible. */

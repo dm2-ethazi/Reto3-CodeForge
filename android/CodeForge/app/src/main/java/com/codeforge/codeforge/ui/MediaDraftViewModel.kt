@@ -15,13 +15,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Estado de importación o subida, con porcentaje de progreso, finalización, error y cancelación. */
+/**
+ * Estado de importación o subida, con porcentaje de progreso, finalización, error y cancelación.
+ *
+ * @param progress Porcentaje de bytes transmitidos; el valor 100 todavía puede estar esperando respuesta.
+ * @param uploading Distingue una subida con progreso real de una importación de duración desconocida.
+ */
 data class DraftOperation(
     val busy: Boolean = false,
     val progress: Int = 0,
     val complete: Boolean = false,
     val error: Throwable? = null,
     val cancelled: Boolean = false,
+    val uploading: Boolean = false,
 )
 
 /** Conserva el borrador multimedia del personaje entre recreaciones y coordina importación, subida y limpieza. */
@@ -127,13 +133,13 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
         if (operation.value.busy) return
         operationJob =
             viewModelScope.launch {
-                operation.value = DraftOperation(busy = true)
+                operation.value = DraftOperation(busy = true, uploading = true)
 
                 clientResult {
                         val repository =
                             (getApplication<Application>() as AnuarioApplication).mediaRepository()
                         val progress: (Int) -> Unit = {
-                            operation.value = DraftOperation(busy = true, progress = it)
+                            operation.value = DraftOperation(busy = true, progress = it, uploading = true)
                         }
                         if (video) repository.uploadVideo(characterId, file, progress)
                         else repository.uploadImage(characterId, file, progress)

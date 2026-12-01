@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -34,7 +33,7 @@ class PhotoFragment : ApiAccessFragment() {
     private var provider: ProcessCameraProvider? = null
     private var capture: ImageCapture? = null
     private var preview: PreviewView? = null
-    private var status: TextView? = null
+    private var status: LoadingStatusView? = null
     private var photo: ImageView? = null
     private var shooting = false
     private val gallery =
@@ -44,7 +43,7 @@ class PhotoFragment : ApiAccessFragment() {
     private val cameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) startCamera()
-            else status?.announceStatus(getString(R.string.camera_permission_help))
+            else status?.showStatus(getString(R.string.camera_permission_help))
         }
 
     /** Construye el formulario de captura, la previsualización, el estado y las acciones de selección y envío. */
@@ -61,7 +60,7 @@ class PhotoFragment : ApiAccessFragment() {
             }
             .tag = "cancel"
         form.label(getString(R.string.photo_label), true)
-        status = form.label(getString(R.string.camera_permission_help))
+        status = form.loadingStatus().apply { showStatus(getString(R.string.camera_permission_help)) }
         preview =
             PreviewView(requireContext()).also {
                 it.setBackgroundResource(R.drawable.bg_media_frame)
@@ -127,7 +126,7 @@ class PhotoFragment : ApiAccessFragment() {
                         if (path != null) {
                             provider?.unbindAll()
                             photo?.load(java.io.File(path))
-                            status?.announceStatus(getString(R.string.photo_preview))
+                            status?.showStatus(getString(R.string.photo_preview))
                         }
                     }
                 }
@@ -140,15 +139,7 @@ class PhotoFragment : ApiAccessFragment() {
                                     ?.let { it.isEnabled = it.tag == "cancel" || !operation.busy }
                             }
                         }
-                        if (operation.busy)
-                            status?.announceStatus(
-                                getString(R.string.upload_progress, operation.progress)
-                            )
-                        if (operation.cancelled)
-                            status?.announceStatus(getString(R.string.upload_cancelled))
-                        operation.error?.let {
-                            status?.announceStatus(it.userMessage(requireContext()))
-                        }
+                        status?.showOperation(operation)
                         if (operation.complete) {
                             findNavController()
                                 .previousBackStackEntry
@@ -165,7 +156,7 @@ class PhotoFragment : ApiAccessFragment() {
     /** Comprueba permiso de edición y conexión antes de abrir o solicitar acceso a la cámara. */
     private fun requestCamera() {
         if (!application.session.canEdit || application.cache().use.value.offline) {
-            status?.announceStatus(getString(R.string.edit_unavailable))
+            status?.showStatus(getString(R.string.edit_unavailable))
             return
         }
         if (
@@ -179,6 +170,7 @@ class PhotoFragment : ApiAccessFragment() {
     /** Vincula la cámara frontal y la captura de imagen al ciclo de vida de la vista si sigue iniciada. */
     private fun startCamera() {
         if (view == null) return
+        status?.showStatus(getString(R.string.opening_camera), loading = true)
         val future = ProcessCameraProvider.getInstance(requireContext())
         future.addListener(
             {
@@ -208,10 +200,10 @@ class PhotoFragment : ApiAccessFragment() {
                         )
                         preview?.isVisible = true
                         photo?.isVisible = false
-                        status?.announceStatus(getString(R.string.camera_ready))
+                        status?.showStatus(getString(R.string.camera_ready))
                     }
                     .getOrElse { error ->
-                        status?.announceStatus(getString(R.string.camera_unavailable))
+                        status?.showStatus(getString(R.string.camera_unavailable))
                     }
             },
             ContextCompat.getMainExecutor(requireContext()),
@@ -226,6 +218,7 @@ class PhotoFragment : ApiAccessFragment() {
         val imageCapture = capture ?: return
         if (shooting || model.selected.value != null) return
         shooting = true
+        status?.showStatus(getString(R.string.taking_photo), loading = true)
         val output = model.newFile("jpg")
         imageCapture.takePicture(
             ImageCapture.OutputFileOptions.Builder(output).build(),
@@ -241,7 +234,7 @@ class PhotoFragment : ApiAccessFragment() {
                 override fun onError(exception: ImageCaptureException) {
                     shooting = false
                     output.delete()
-                    if (view != null) status?.announceStatus(getString(R.string.camera_unavailable))
+                    if (view != null) status?.showStatus(getString(R.string.camera_unavailable))
                 }
             },
         )
@@ -251,6 +244,7 @@ class PhotoFragment : ApiAccessFragment() {
     override fun onStop() {
         provider?.unbindAll()
         capture = null
+        status?.stopLoading()
         super.onStop()
     }
 

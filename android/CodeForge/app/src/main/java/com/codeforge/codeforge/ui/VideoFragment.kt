@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.MediaController
-import android.widget.TextView
 import android.widget.VideoView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -46,7 +45,8 @@ class VideoFragment : ApiAccessFragment() {
     private var timeLimitReached = false
     private var preview: PreviewView? = null
     private var player: VideoView? = null
-    private var status: TextView? = null
+    private var status: LoadingStatusView? = null
+    private var videoStatus: LoadingStatusView? = null
     private var discardRecording = false
     private var starting = false
     private val gallery =
@@ -56,7 +56,7 @@ class VideoFragment : ApiAccessFragment() {
     private val permission =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (hasRecordingPermissions()) startCamera()
-            else status?.announceStatus(getString(R.string.video_permission_help))
+            else status?.showStatus(getString(R.string.video_permission_help))
         }
 
     /**
@@ -76,7 +76,7 @@ class VideoFragment : ApiAccessFragment() {
             }
             .tag = "cancel"
         form.label(getString(R.string.video_label), true)
-        status = form.label(getString(R.string.video_permission_help))
+        status = form.loadingStatus().apply { showStatus(getString(R.string.video_permission_help)) }
         preview =
             PreviewView(requireContext()).also {
                 it.setBackgroundResource(R.drawable.bg_media_frame)
@@ -89,7 +89,20 @@ class VideoFragment : ApiAccessFragment() {
                 it.contentDescription = getString(R.string.camera_preview)
                 form.addView(it)
             }
-        player = createVideoPlayer(form) { status?.announceStatus(getString(R.string.media_error)) }
+        player = createVideoPlayer(
+            form,
+            onLoading = { loading ->
+                videoStatus?.showStatus(
+                    if (loading) getString(R.string.preparing_video) else "",
+                    loading = loading,
+                )
+            },
+            onError = {
+                videoStatus?.showStatus("")
+                status?.showStatus(getString(R.string.media_error))
+            },
+        )
+        videoStatus = form.loadingStatus()
         form.action(R.string.camera_start) { requestCamera() }
         form.action(R.string.record_video) { toggleRecording() }
         form.action(R.string.video_gallery) {
@@ -127,10 +140,14 @@ class VideoFragment : ApiAccessFragment() {
                     model.selected.collect { path ->
                         player?.isVisible = path != null
                         preview?.isVisible = path == null
+                        videoStatus?.showStatus(
+                            if (path != null) getString(R.string.preparing_video) else "",
+                            loading = path != null,
+                        )
                         if (path != null) {
                             provider?.unbindAll()
                             player?.setVideoPath(path)
-                            status?.announceStatus(getString(R.string.video_preview))
+                            status?.showStatus(getString(R.string.video_preview))
                         }
                     }
                 }
@@ -143,15 +160,7 @@ class VideoFragment : ApiAccessFragment() {
                                     ?.let { it.isEnabled = it.tag == "cancel" || !operation.busy }
                             }
                         }
-                        if (operation.busy)
-                            status?.announceStatus(
-                                getString(R.string.upload_progress, operation.progress)
-                            )
-                        if (operation.cancelled)
-                            status?.announceStatus(getString(R.string.upload_cancelled))
-                        operation.error?.let {
-                            status?.announceStatus(it.userMessage(requireContext()))
-                        }
+                        status?.showOperation(operation)
                         if (operation.complete) {
                             findNavController()
                                 .previousBackStackEntry
@@ -178,7 +187,7 @@ class VideoFragment : ApiAccessFragment() {
      */
     private fun requestCamera() {
         if (!application.session.canEdit || application.cache().use.value.offline) {
-            status?.announceStatus(getString(R.string.edit_unavailable))
+            status?.showStatus(getString(R.string.edit_unavailable))
             return
         }
         if (hasRecordingPermissions()) startCamera()
@@ -189,6 +198,7 @@ class VideoFragment : ApiAccessFragment() {
     /** Vincula cámara frontal, vista previa y grabador SD al ciclo de vida si la pantalla sigue activa. */
     private fun startCamera() {
         if (view == null || recording != null) return
+        status?.showStatus(getString(R.string.opening_camera), loading = true)
         val future = ProcessCameraProvider.getInstance(requireContext())
         future.addListener(
             {
@@ -223,10 +233,10 @@ class VideoFragment : ApiAccessFragment() {
                         )
                         preview?.isVisible = true
                         player?.isVisible = false
-                        status?.announceStatus(getString(R.string.camera_ready))
+                        status?.showStatus(getString(R.string.camera_ready))
                     }
                     .getOrElse { error ->
-                        status?.announceStatus(getString(R.string.camera_unavailable))
+                        status?.showStatus(getString(R.string.camera_unavailable))
                     }
             },
             ContextCompat.getMainExecutor(requireContext()),
@@ -254,6 +264,7 @@ class VideoFragment : ApiAccessFragment() {
         }
         val file = model.newFile("mp4")
         starting = true
+        status?.showStatus(getString(R.string.starting_recording), loading = true)
         discardRecording = false
         timeLimitReached = false
         clientResult {
@@ -273,7 +284,7 @@ class VideoFragment : ApiAccessFragment() {
             .getOrElse { error ->
                 file.delete()
                 starting = false
-                status?.announceStatus(getString(R.string.camera_unavailable))
+                status?.showStatus(getString(R.string.camera_unavailable))
             }
     }
 
@@ -284,6 +295,7 @@ class VideoFragment : ApiAccessFragment() {
     private fun onRecordingEvent(event: VideoRecordEvent, file: File) {
         when (event) {
             is VideoRecordEvent.Start -> {
+                status?.stopLoading()
                 recordingTimer =
                     viewLifecycleOwner.lifecycleScope.launch {
                         val started = android.os.SystemClock.elapsedRealtime()
@@ -293,7 +305,7 @@ class VideoFragment : ApiAccessFragment() {
                                 ((android.os.SystemClock.elapsedRealtime() - started) /
                                         MILLIS_PER_SECOND)
                                     .toInt()
-                            status?.announceStatus(getString(R.string.recording_time, seconds))
+                            status?.showStatus(getString(R.string.recording_time, seconds))
                             kotlinx.coroutines.delay(TIMER_TICK_MILLIS)
                         }
                         timeLimitReached = true
@@ -310,10 +322,14 @@ class VideoFragment : ApiAccessFragment() {
                         event.error == VideoRecordEvent.Finalize.ERROR_DURATION_LIMIT_REACHED ||
                         event.error == VideoRecordEvent.Finalize.ERROR_FILE_SIZE_LIMIT_REACHED
                 val unusable = event.hasError() && !limit
-                if (discardRecording || view == null || unusable) file.delete()
-                else {
+                if (discardRecording || view == null || unusable) {
+                    file.delete()
+                    if (view != null) status?.showStatus(
+                        getString(if (unusable) R.string.camera_unavailable else R.string.video_permission_help)
+                    )
+                } else {
                     model.select(file)
-                    if (limit) status?.announceStatus(getString(R.string.recording_limit))
+                    if (limit) status?.showStatus(getString(R.string.recording_limit))
                 }
             }
             else -> Unit
@@ -333,6 +349,8 @@ class VideoFragment : ApiAccessFragment() {
         provider?.unbindAll()
         recorder = null
         player?.stopPlayback()
+        status?.stopLoading()
+        videoStatus?.showStatus("")
         super.onStop()
     }
 
@@ -341,6 +359,7 @@ class VideoFragment : ApiAccessFragment() {
         preview = null
         player = null
         status = null
+        videoStatus = null
         super.onDestroyView()
     }
 }
@@ -348,8 +367,19 @@ class VideoFragment : ApiAccessFragment() {
 private const val MILLIS_PER_SECOND = 1000L
 private const val TIMER_TICK_MILLIS = 250L
 
-/** Añade un reproductor de borrador con controles nativos y dirige los fallos al callback indicado. */
-private fun createVideoPlayer(form: LinearLayout, onError: () -> Unit): VideoView =
+/**
+ * Añade un reproductor de borrador con controles nativos y notificaciones de preparación y buffering.
+ *
+ * @param form Contenedor al que se añade el reproductor con las dimensiones comunes de vista previa.
+ * @param onLoading Recibe true al comenzar el buffering y false al terminar o quedar preparado el vídeo.
+ * @param onError Presenta el fallo y detiene cualquier indicador de espera asociado a la vista previa.
+ * @return Reproductor añadido al formulario, listo para recibir la ruta del borrador seleccionado.
+ */
+private fun createVideoPlayer(
+    form: LinearLayout,
+    onLoading: (Boolean) -> Unit,
+    onError: () -> Unit,
+): VideoView =
     VideoView(form.context).also { video ->
         video.setBackgroundResource(R.drawable.bg_media_frame)
         video.clipToOutline = true
@@ -360,6 +390,14 @@ private fun createVideoPlayer(form: LinearLayout, onError: () -> Unit): VideoVie
             )
         video.contentDescription = form.context.getString(R.string.video_preview)
         video.setMediaController(MediaController(form.context).apply { setAnchorView(video) })
+        video.setOnPreparedListener { onLoading(false) }
+        video.setOnInfoListener { _, what, _ ->
+            when (what) {
+                android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START -> onLoading(true)
+                android.media.MediaPlayer.MEDIA_INFO_BUFFERING_END -> onLoading(false)
+            }
+            false
+        }
         video.setOnErrorListener { _, _, _ ->
             onError()
             true
