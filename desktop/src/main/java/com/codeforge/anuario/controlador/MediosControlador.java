@@ -5,6 +5,7 @@ import com.codeforge.anuario.modelo.Personaje;
 import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.utiles.Avisos;
+import com.codeforge.anuario.utiles.I18n;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.AccessibleAttribute;
@@ -236,26 +237,62 @@ public final class MediosControlador {
         subirVideo.setDisable(subiendo);
         boton.setText(subiendo ? "Subiendo…" : boton.getText().replace("Subiendo…", ""));
         if (!subiendo) {
-            subirAutorretrato.setText("Subir autorretrato");
-            subirVideo.setText("Subir vídeo");
+            pintarBotones();
         }
     }
 
-    /** Repinta las vistas previas y los estados. */
+    /**
+     * Repinta las vistas previas con lo que la ficha ya tiene.
+     *
+     * <p>La ficha enseña el retrato del catálogo y, si no lo hay, la foto subida
+     * a mano; el diálogo hace la misma elección para que se vea lo que la
+     * persona tiene antes de cambiarlo.</p>
+     */
     private void pintar() {
         Medios actuales = Medios.oVacios(personaje.medios());
+        String propia = referencia(actuales.autorretrato());
+        String catalogo = referencia(actuales.retrato());
+        String video = referencia(actuales.video());
+        String imagen = propia != null ? propia : catalogo;
+
         autorretrato.setImage(null);
         poster.setImage(null);
-        estadoAutorretrato.setText(actuales.autorretrato() == null
-                ? "Sin autorretrato." : "Autorretrato cargado.");
-        estadoVideo.setText(actuales.video() == null
-                ? "Sin vídeo." : "Vídeo cargado.");
-        autorretrato.setAccessibleText(actuales.autorretrato() == null
-                ? "Sin autorretrato" : "Autorretrato de " + personaje.nombre());
-        poster.setAccessibleText(actuales.video() == null
+
+        if (propia != null) {
+            estadoAutorretrato.setText(I18n.t("medios.estado.autorretrato"));
+        } else if (catalogo != null) {
+            estadoAutorretrato.setText(I18n.t("medios.estado.retrato"));
+        } else {
+            estadoAutorretrato.setText(I18n.t("medios.estado.sinAutorretrato"));
+        }
+        estadoVideo.setText(I18n.t(video == null
+                ? "medios.estado.sinVideo" : "medios.estado.video"));
+        autorretrato.setAccessibleText(imagen == null
+                ? "Sin autorretrato" : "Retrato de " + personaje.nombre());
+        poster.setAccessibleText(video == null
                 ? "Sin vídeo" : "Póster del vídeo de " + personaje.nombre());
-        pintar(actuales.autorretrato(), autorretrato);
-        pintar(actuales.video(), poster);
+        pintar(imagen, autorretrato);
+        pintar(video, poster);
+        pintarBotones();
+    }
+
+    /**
+     * Referencia de un medio, si existe.
+     *
+     * @param referencia referencia del servidor, puede venir nula o vacía
+     * @return la referencia, o {@code null} si no hay medio
+     */
+    private static String referencia(String referencia) {
+        return referencia == null || referencia.isBlank() ? null : referencia;
+    }
+
+    /** Escribe en los botones si toca subir o cambiar el medio. */
+    private void pintarBotones() {
+        Medios actuales = Medios.oVacios(personaje.medios());
+        subirAutorretrato.setText(referencia(actuales.autorretrato()) != null
+                ? I18n.t("medios.autorretrato.cambiar") : I18n.t("medios.autorretrato"));
+        subirVideo.setText(referencia(actuales.video()) != null
+                ? I18n.t("medios.video.cambiar") : I18n.t("medios.video"));
     }
 
     /**
