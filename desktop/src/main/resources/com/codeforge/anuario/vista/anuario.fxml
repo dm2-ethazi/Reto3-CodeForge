@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -128,17 +129,28 @@
     <HBox styleClass="cuerpo">
 
       <VBox styleClass="lateral">
-        <VBox styleClass="lateral__grupo">
-          <Label styleClass="lateral__rotulo" text="%lateral.casas"/>
-          <VBox fx:id="casas" spacing="4" accessibleText="Filtros por casa"
-                accessibleHelp="%lateral.casas.ayuda"/>
-        </VBox>
-        <VBox styleClass="lateral__grupo">
-          <Label styleClass="lateral__rotulo" text="%lateral.rol"/>
-          <VBox fx:id="rolesFiltro" spacing="0" accessibleText="Filtros por rol"
-                accessibleHelp="%lateral.roles.ayuda"/>
-        </VBox>
-        <Region VBox.vgrow="ALWAYS"/>
+        <!--
+          Los filtros van dentro de un panel desplazable: con muchas casas y
+          muchos roles el lateral puede pedir más alto del que deja la ventana,
+          y entonces el cuerpo se desbordaba sobre la barra y el pie.
+        -->
+        <ScrollPane styleClass="lateral-scroll" VBox.vgrow="ALWAYS" fitToWidth="true"
+                    hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" minWidth="0" minHeight="0"
+                    accessibleText="Filtros del anuario"
+                    accessibleHelp="%lateral.casas.ayuda">
+          <VBox styleClass="lateral__filtros">
+            <VBox styleClass="lateral__grupo">
+              <Label styleClass="lateral__rotulo" text="%lateral.casas"/>
+              <VBox fx:id="casas" spacing="4" accessibleText="Filtros por casa"
+                    accessibleHelp="%lateral.casas.ayuda"/>
+            </VBox>
+            <VBox styleClass="lateral__grupo">
+              <Label styleClass="lateral__rotulo" text="%lateral.rol"/>
+              <VBox fx:id="rolesFiltro" spacing="0" accessibleText="Filtros por rol"
+                    accessibleHelp="%lateral.roles.ayuda"/>
+            </VBox>
+          </VBox>
+        </ScrollPane>
         <Label styleClass="lateral__nota" wrapText="true"
                text="%lateral.nota"/>
       </VBox>
