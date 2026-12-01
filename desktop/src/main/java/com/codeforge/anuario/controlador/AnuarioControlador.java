@@ -257,7 +257,7 @@ public final class AnuarioControlador implements AutoCloseable {
         estado.setAccessibleRole(AccessibleRole.TEXT);
         prepararTeclado();
         colPersonaje.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue()));
-        colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios));
+        colPersonaje.setCellFactory(columna -> new CeldaPersonaje(medios, this::detalleDe));
         colCasa.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(fila.getValue().casa()));
         colCasa.setCellFactory(columna -> new CeldaCasa());
         colRol.setCellValueFactory(fila -> new ReadOnlyStringWrapper(Formato.oGuion(fila.getValue().rol())));
@@ -807,6 +807,7 @@ public final class AnuarioControlador implements AutoCloseable {
 
     /** Recarga los recuentos y la página actual. */
     private void refrescar() {
+        detalles.limpiar();
         cargarCasas();
         cargarPagina(filtro.pagina());
     }
@@ -1334,8 +1335,8 @@ public final class AnuarioControlador implements AutoCloseable {
     /**
      * Celda del personaje: medallón con retrato, nombre y alias.
      *
-     * <p>El medallón pinta la miniatura cuando la fila trae retrato y deja las
-     * iniciales de respaldo cuando no la hay o falla la descarga. La referencia
+     * <p>El medallón pinta la miniatura cuando hay foto y deja las iniciales de
+     * respaldo cuando no la hay o falla la descarga. La referencia
      * se guarda por celda porque JavaFX recicla las filas al desplazar: una
      * imagen que llega tarde solo se pinta si sigue siendo la de esta fila.</p>
      */
@@ -1345,6 +1346,7 @@ public final class AnuarioControlador implements AutoCloseable {
         private static final double LADO = 34;
 
         private final MediosServicio medios;
+        private final Function<PersonajeResumen, Personaje> detalle;
         private final HBox caja = new HBox(12);
         private final StackPane medallon = new StackPane();
         private final ImageView foto = new ImageView();
@@ -1358,10 +1360,12 @@ public final class AnuarioControlador implements AutoCloseable {
         /**
          * Monta la celda.
          *
-         * @param medios descarga y caché de retratos
+         * @param medios  descarga y caché de retratos
+         * @param detalle ficha completa de la fila, para la foto subida
          */
-        private CeldaPersonaje(MediosServicio medios) {
+        private CeldaPersonaje(MediosServicio medios, Function<PersonajeResumen, Personaje> detalle) {
             this.medios = medios;
+            this.detalle = detalle;
             medallon.getStyleClass().add("medallon");
             iniciales.getStyleClass().add("medallon__iniciales");
             foto.setFitWidth(LADO);
@@ -1385,7 +1389,7 @@ public final class AnuarioControlador implements AutoCloseable {
         @Override
         protected void updateItem(PersonajeResumen fila, boolean vacia) {
             super.updateItem(fila, vacia);
-            referencia = vacia || fila == null ? null : fila.retrato();
+            referencia = vacia || fila == null ? null : fotoDe(fila);
             foto.setImage(null);
             foto.setVisible(false);
             iniciales.setVisible(true);
@@ -1402,6 +1406,22 @@ public final class AnuarioControlador implements AutoCloseable {
             medallon.getStyleClass().add("casa--" + fila.casa().clave());
             pedirRetrato();
             setGraphic(caja);
+        }
+
+        /**
+         * Foto que enseña el medallón.
+         *
+         * <p>El resumen no trae el autorretrato, así que manda la ficha
+         * completa: lo subido a mano gana al retrato de la importación. Hasta
+         * que el detalle llega se tira del retrato del resumen.</p>
+         *
+         * @param fila fila pintada
+         * @return referencia {@code /media/{sha256}}, o {@code null}
+         */
+        private String fotoDe(PersonajeResumen fila) {
+            Personaje completa = detalle.apply(fila);
+            String propia = completa == null ? null : completa.medios().foto();
+            return propia == null || propia.isBlank() ? fila.retrato() : propia;
         }
 
         /** Pinta la miniatura en caché o la pide al servidor. */

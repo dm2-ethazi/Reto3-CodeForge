@@ -36,6 +36,9 @@ public final class DetalleListadoServicio implements AutoCloseable {
     /** Detalles ya descargados. */
     private final Map<UUID, Personaje> cache = new ConcurrentHashMap<>();
 
+    /** Marca de la última limpieza, para no reponer detalles ya viejos. */
+    private volatile int generacion;
+
     /** Pool de peticiones, con hilos daemon. */
     private final ExecutorService pool = Executors.newFixedThreadPool(HILOS, tarea -> {
         Thread hilo = new Thread(tarea, "anuario-detalle-listado");
@@ -87,6 +90,7 @@ public final class DetalleListadoServicio implements AutoCloseable {
      * @return detalles disponibles por identificador
      */
     public Map<UUID, Personaje> cargar(List<PersonajeResumen> filas) {
+        int marca = generacion;
         Map<UUID, Future<Personaje>> pendientes = new HashMap<>();
         for (PersonajeResumen fila : filas) {
             if (!cache.containsKey(fila.id())) {
@@ -96,7 +100,7 @@ public final class DetalleListadoServicio implements AutoCloseable {
         for (Map.Entry<UUID, Future<Personaje>> entrada : pendientes.entrySet()) {
             try {
                 Personaje detalle = entrada.getValue().get(8, TimeUnit.SECONDS);
-                if (detalle != null) {
+                if (detalle != null && marca == generacion) {
                     cache.put(entrada.getKey(), detalle);
                 }
             } catch (InterruptedException fallo) {
@@ -114,6 +118,18 @@ public final class DetalleListadoServicio implements AutoCloseable {
             }
         }
         return pagina;
+    }
+
+    /**
+     * Olvida los detalles descargados.
+     *
+     * <p>Se llama al recargar la página tras crear, editar o subir un medio:
+     * la caché guarda la ficha entera y, sin vaciarla, el listado seguiría
+     * enseñando el retrato y el lugar de antes.</p>
+     */
+    public void limpiar() {
+        generacion++;
+        cache.clear();
     }
 
     /** Vacía la caché y para el pool. */

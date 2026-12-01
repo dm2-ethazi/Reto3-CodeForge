@@ -130,4 +130,16 @@ class ModeloTest {
         assertEquals(Medios.oVacios(null), ficha.medios());
         assertFalse(ficha.tieneEditorial());
     }
+
+    /**
+     * La foto que se enseña es la subida a mano y, si no hay, el retrato que
+     * trajo la importación.
+     */
+    @Test
+    void prefiereLaFotoSubida() {
+        assertEquals("/media/propia", new Medios("/media/catalogo", null, "/media/propia").foto());
+        assertEquals("/media/catalogo", new Medios("/media/catalogo", null, "  ").foto());
+        assertEquals("/media/propia", new Medios(null, null, "/media/propia").foto());
+        assertNull(Medios.VACIOS.foto());
+    }
 }

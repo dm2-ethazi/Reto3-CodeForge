@@ -20,6 +20,18 @@ public record Medios(String retrato, String video, String autorretrato) {
     public static final Medios VACIOS = new Medios(null, null, null);
 
     /**
+     * Foto que se enseña de la ficha.
+     *
+     * <p>La subida a mano manda: quien cambia el retrato espera verlo en la
+     * ficha y en el listado aunque la importación haya traído otro.</p>
+     *
+     * @return referencia {@code /media/{sha256}}, o {@code null} si no hay
+     */
+    public String foto() {
+        return autorretrato == null || autorretrato.isBlank() ? retrato : autorretrato;
+    }
+
+    /**
      * Sustituye un valor ausente por {@link #VACIOS}.
      *
      * @param medios medios leídos, puede ser nulo
