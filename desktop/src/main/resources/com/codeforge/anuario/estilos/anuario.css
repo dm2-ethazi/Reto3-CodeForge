@@ -838,6 +838,12 @@
     -fx-background-color: #7A2E33;
 }
 
+/* Acceso: la API aún no se ha probado, ni conectada ni caída. El controlador
+   añade esta clase sobre «conexion--sin» y hace parpadear el punto. */
+.conexion--pendiente {
+    -fx-background-color: #D9B25F;
+}
+
 .pie-ventana__der {
     -fx-spacing: 20;
     -fx-alignment: center-right;
