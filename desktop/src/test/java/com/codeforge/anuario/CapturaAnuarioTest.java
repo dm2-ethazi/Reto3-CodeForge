@@ -136,6 +136,7 @@ class CapturaAnuarioTest {
                      {"casa":"SinCasa","total":1}]}""");
             servidor.binario("/api/v1/media/retrato-demo", "image/jpeg", retratoDePrueba());
             servidor.binario("/api/v1/media/retrato-demo/miniatura", "image/jpeg", retratoDePrueba());
+            servidor.binario("/api/v1/media/retrato-demo/miniatura", "image/jpeg", retratoDePrueba());
 
             ApiCliente api = new ApiCliente(servidor.ajustes());
             SesionServicio sesion = new SesionServicio(api);
@@ -284,6 +285,9 @@ class CapturaAnuarioTest {
                     {"version":1,"generadoEn":"2026-11-26T12:00:00Z","total":6,
                      "sha256":"4338e7bc10aa4fba89bd1a9c2e02c9e34a8a5e2bf5b5d6dd9cbbd0e7f3a2b1c0"}""");
 
+            servidor.binario("/api/v1/media/retrato-demo", "image/jpeg", retratoDePrueba());
+            servidor.binario("/api/v1/media/retrato-demo/miniatura", "image/jpeg", retratoDePrueba());
+
             ApiCliente api = new ApiCliente(servidor.ajustes());
             FichaServicio escrituras = new FichaServicio(api);
             Personaje personaje = objectMapper().readValue(FICHA, Personaje.class);
@@ -295,9 +299,8 @@ class CapturaAnuarioTest {
                     guardarFormulario(cargar("editor_ficha.fxml",
                             new EditorFichaControlador(escrituras, personaje)), 720, 700,
                             carpeta.resolve("editor-ficha.png"));
-                    guardarFormulario(cargar("medios.fxml",
-                            new MediosControlador(escrituras, new MediosServicio(api), personaje)), 650, 440,
-                            carpeta.resolve("medios.png"));
+                    Parent mediosDialogo = cargar("medios.fxml",
+                            new MediosControlador(escrituras, new MediosServicio(api), personaje));
                     guardarFormulario(cargar("importar.fxml", new ImportarControlador(escrituras)), 640, 560,
                             carpeta.resolve("importar.png"));
                     guardarFormulario(cargar("ajustes.fxml",
@@ -315,6 +318,7 @@ class CapturaAnuarioTest {
                         }
                         Platform.runLater(() -> {
                             try {
+                                guardarFormulario(mediosDialogo, 650, 440, carpeta.resolve("medios.png"));
                                 guardarFormulario(editorial, 720, 640, carpeta.resolve("editorial.png"));
                                 guardarFormulario(cache, 680, 600, carpeta.resolve("cache.png"));
                             } catch (Throwable fallo) {
