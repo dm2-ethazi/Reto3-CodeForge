@@ -200,8 +200,11 @@ public final class LoginControlador {
     private void informar(Throwable causa) {
         if (causa instanceof ErrorApi error) {
             marcarConexion(EstadoConexion.CONECTADA);
-            mostrarAviso(error.getMessage(), meta(error), false);
-            if ("NO_AUTENTICADO".equals(error.codigo())) {
+            boolean credenciales = "NO_AUTENTICADO".equals(error.codigo());
+            mostrarAviso(credenciales ? "Usuario o contraseña incorrectos." : error.getMessage(),
+                    credenciales ? "Revisa la cuenta y la contraseña: distinguen mayúsculas." : meta(error),
+                    credenciales);
+            if (credenciales) {
                 clave.requestFocus();
                 clave.selectAll();
             }
@@ -240,7 +243,7 @@ public final class LoginControlador {
      *
      * @param titulo  mensaje principal
      * @param detalle línea técnica o consejo, puede ser nula
-     * @param grave   si el problema es de conexión y no de credenciales
+     * @param grave   si el aviso va en rojo: fallo de conexión o de credenciales
      */
     private void mostrarAviso(String titulo, String detalle, boolean grave) {
         aviso.setText(titulo);
