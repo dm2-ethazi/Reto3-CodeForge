@@ -68,8 +68,6 @@
       <Label styleClass="dialogo__seccion" text="%ajustes.cache.seccion"/>
       <Label styleClass="dialogo__nota" wrapText="true"
              text="%ajustes.cache.nota"/>
-      <Button styleClass="boton-secundario" text="%ajustes.cache.abrir" onAction="#abrirCache"
-              accessibleText="Abrir el sobre de caché"/>
     </VBox>
   </VBox>
 

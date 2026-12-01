@@ -2,9 +2,7 @@ package com.codeforge.anuario.controlador;
 
 import com.codeforge.anuario.config.Preferencias;
 import com.codeforge.anuario.modelo.Sesion;
-import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.servicio.ApiCliente;
-import com.codeforge.anuario.servicio.CacheServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Formato;
 import com.codeforge.anuario.utiles.I18n;
@@ -143,13 +141,6 @@ public final class AjustesControlador {
                 : I18n.t("ajustes.guardadaYaUsada"));
     }
 
-    /** Abre el sobre de caché con el cliente actual. */
-    @FXML
-    private void abrirCache() {
-        CacheControlador dialogo = new CacheControlador(new CacheServicio(api), api.origen());
-        Dialogos.abrir("cache.fxml", dialogo, I18n.t("cache.dialogo"), 680, 600, ventana());
-    }
-
     /** Cierra el diálogo. */
     @FXML
     private void cerrar() {
@@ -219,15 +210,6 @@ public final class AjustesControlador {
      */
     private static long minutos(Sesion datos) {
         return Math.max(0, datos.vigenciaRestante().toMinutes());
-    }
-
-    /**
-     * Ventana del diálogo.
-     *
-     * @return ventana que contiene el formulario
-     */
-    private javafx.stage.Window ventana() {
-        return direccion.getScene() == null ? null : direccion.getScene().getWindow();
     }
 
     /** Restaura el botón tras la prueba. */
