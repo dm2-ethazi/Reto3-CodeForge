@@ -19,13 +19,13 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`.
-Resultados y limitaciones comprobados: [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 ## Servidor y acceso
 
 La dirección predeterminada tiene una única fuente: `SessionStorage.DEFAULT_URL`,
 en `app/src/main/java/com/codeforge/codeforge/data/SessionStorage.kt`.
-Se conserva exactamente el valor previo. No se insertan cuentas ni contraseñas
+El valor inicial es `https://anuario-api.tailcfa8c2.ts.net/api/v1/` y se puede
+cambiar desde Configuración. No se insertan cuentas ni contraseñas
 predeterminadas: el formulario empieza vacío y autentica la cuenta introducida
 contra `POST auth/token` de ese servidor. Los servidores y usuarios simulados
 solo existen en los conjuntos `test` y `androidTest`.
@@ -63,6 +63,9 @@ carece de edición. El backend valida siempre la autorización definitiva.
   previsualización o selector. MP4, máximo 60 MiB y 60 segundos, comprobado con
   `MediaMetadataRetriever`. CameraX elige una calidad disponible. La subida usa
   streaming; no se carga el vídeo entero en memoria.
+- Reproducción del vídeo en bucle, con controles de pausa, avance, tiempo y
+  pantalla completa. La descarga para reproducción utiliza la caché privada y
+  admite un máximo de 50 MiB, distinto del límite de subida.
 - Lugar muggle: GPS preciso/aproximado con precisión visible o coordenadas manuales,
   nombre obligatorio de hasta 100 caracteres y validación de rangos. Las
   actualizaciones se detienen al abandonar la pantalla.
@@ -94,6 +97,10 @@ Configuración permite tema claro, oscuro o del sistema e idioma es/en/eu. Se
 conserva la identidad del anuario, colores por casa y tipografías alternativas
 serif/sans/monospace. Incluye texto escalable, objetivos de 48 dp, etiquetas,
 encabezados para lectores de pantalla y estados accesibles sin depender del color.
+Las pantallas incluyen transiciones y un componente compartido de carga animada
+para GPS, cámara, medios, subidas, reproducción y comprobación del servidor.
+Las subidas muestran progreso real; las esperas sin porcentaje usan un indicador
+indeterminado. El componente adapta sus colores al tema claro u oscuro.
 Una auditoría manual completa con TalkBack y dispositivo físico sigue siendo
 necesaria para certificar la accesibilidad del conjunto.
 
@@ -104,6 +111,8 @@ streaming y caché MessagePack. `ui/` contiene fragmentos y ViewModels por panta
 `RequestController` conserva datos durante recargas y descarta resultados cancelados.
 `AnuarioApplication` comparte clientes, caché y eventos de actualización del catálogo.
 La UI observa estados mediante corrutinas ligadas al ciclo de vida.
+Las clases y funciones Kotlin, incluido el componente de carga y sus pruebas,
+están documentadas con KDoc.
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:detekt :app:lintDebug :app:assembleDebug
@@ -117,6 +126,13 @@ vídeo, ubicación, sesión y recuperación offline. `YearbookFlowTest` prueba s
 cifrada, paginación y reintento. Su caso de login real requiere credenciales por
 argumentos de instrumentación y se omite sin ellas; no se versionan secretos.
 `AppearanceSmokeTest` consulta el servidor configurado como visitante en ambos temas.
+`LoadingFeedbackTest` usa respuestas HTTP controladas para comprobar que la carga
+termina al recibir la respuesta de salud o fallar la descarga de vídeo, en tema
+claro y oscuro respectivamente. Puede ejecutarse tras instalar ambos APK:
+
+```powershell
+adb shell am instrument -w -e class com.codeforge.codeforge.LoadingFeedbackTest com.codeforge.codeforge.test/androidx.test.runner.AndroidJUnitRunner
+```
 
 Detekt 1.23.8 se ejecuta por CLI desde Gradle con reglas por defecto y sin baseline;
 `check` depende de `detekt`. Lint conserva sus comprobaciones. Informes en
