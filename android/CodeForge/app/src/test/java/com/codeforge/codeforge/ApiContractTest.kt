@@ -5,6 +5,7 @@ import com.codeforge.codeforge.data.CharacterPagingSource
 import com.codeforge.codeforge.data.Credentials
 import com.codeforge.codeforge.data.createApi
 import com.codeforge.codeforge.data.isLocalApi
+import com.codeforge.codeforge.data.mediaUrl
 import com.codeforge.codeforge.data.normalizeApiUrl
 import com.codeforge.codeforge.data.thumbnailUrl
 import kotlinx.coroutines.test.runTest
@@ -136,10 +137,19 @@ class ApiContractTest {
         val hash = "a".repeat(64)
         assertEquals(
             "https://example.org/api/v1/media/$hash/miniatura",
+            thumbnailUrl("https://example.org/api/v1/", "/media/$hash"),
+        )
+        assertEquals(
+            "https://example.org/api/v1/media/$hash",
+            mediaUrl("https://example.org/api/v1/", "/media/$hash"),
+        )
+        assertEquals(
+            "https://example.org/api/v1/media/$hash/miniatura",
             thumbnailUrl("https://example.org/api/v1/", hash),
         )
         assertNull(thumbnailUrl("https://example.org/", null))
         assertNull(thumbnailUrl("https://example.org/", "https://untrusted.example/portrait.jpg"))
+        assertNull(mediaUrl("https://example.org/api/v1/", "https://untrusted.example/$hash"))
     }
 
     @Test

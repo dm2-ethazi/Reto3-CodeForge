@@ -30,4 +30,15 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.CodeForge.Dialog</item>
     </style>
     <style name="Theme.CodeForge" parent="Base.Theme.CodeForge" />
+    <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
+        <item name="colorSurface">@color/green</item>
+        <item name="colorOnSurface">@color/parchment</item>
+    </style>
+    <style name="ThemeOverlay.CodeForge.Header" parent="">
+        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
+        <item name="colorSecondary">@color/parchment</item>
+    </style>
 </resources>

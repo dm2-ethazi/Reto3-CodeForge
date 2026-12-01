@@ -4,10 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
+    android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/parchment"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/ash"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="3dp"
+    app:strokeColor="@color/bronze_muted"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -16,6 +17,7 @@
         android:orientation="vertical">
 
         <View
+            android:id="@+id/house_accent"
             android:layout_width="match_parent"
             android:layout_height="3dp"
             android:background="@color/bronze" />

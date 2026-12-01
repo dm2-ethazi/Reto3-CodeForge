@@ -14,7 +14,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/green" android:theme="@style/ThemeOverlay.CodeForge.Header"
+            android:background="@drawable/bg_brand_header" android:theme="@style/ThemeOverlay.CodeForge.Header"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
             android:paddingTop="4dp"
@@ -41,7 +41,7 @@
                 android:layout_marginTop="8dp"
                 android:fontFamily="serif"
                 android:text="@string/settings"
-                android:textColor="@color/parchment"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="26sp" />
 
             <View
@@ -78,6 +78,11 @@
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
                     android:inputType="none"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:textSize="16sp"
                     android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 

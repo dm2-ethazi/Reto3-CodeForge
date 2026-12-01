@@ -19,6 +19,9 @@
     <string name="save">Guardar servidor</string>
     <string name="server_invalid">Introduce una URL HTTP o HTTPS válida, sin credenciales, parámetros ni fragmentos.</string>
     <string name="server_saved">Servidor guardado. Ya puedes iniciar sesión.</string>
+    <string name="video_play_pause">Reproducir o pausar vídeo</string>
+    <string name="video_fullscreen">Abrir vídeo a pantalla completa</string>
+    <string name="video_exit_fullscreen">Salir de pantalla completa</string>
     <string name="back">Volver</string>
     <string name="yearbook_eyebrow">Anuario digital</string>
     <string name="yearbook_title">Nuestro mundo mágico</string>

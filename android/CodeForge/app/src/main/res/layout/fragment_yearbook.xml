@@ -10,15 +10,14 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?android:colorBackground"
+        android:background="?attr/colorSurfaceVariant"
         android:paddingHorizontal="4dp"
-        app:title="@string/app_name"
         app:titleTextColor="?attr/colorOnSurface" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/green" android:theme="@style/ThemeOverlay.CodeForge.Header"
+        android:background="@drawable/bg_brand_header" android:theme="@style/ThemeOverlay.CodeForge.Header"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="14dp">
@@ -50,7 +49,7 @@
                 android:layout_marginTop="4dp"
             android:fontFamily="serif"
             android:text="@string/yearbook_title"
-            android:textColor="@color/parchment"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="25sp" />
 
         <TextView
@@ -59,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="@string/yearbook_subtitle"
-            android:textColor="@color/parchment_muted" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <View
             android:layout_width="44dp"
@@ -155,7 +154,7 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:accessibilityLiveRegion="polite"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/parchment"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -169,7 +168,7 @@
             android:minHeight="48dp"
             android:text="@string/retry"
             android:textColor="?attr/colorOnSurface"
-            app:strokeColor="@color/parchment" />
+            app:strokeColor="?attr/colorSecondary" />
     </LinearLayout>
 
     <TextView

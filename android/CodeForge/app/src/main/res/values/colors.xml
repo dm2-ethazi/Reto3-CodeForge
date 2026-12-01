@@ -17,4 +17,5 @@
     <!-- Variantes de opacidad de los mismos colores para jerarquía y estados. -->
     <color name="parchment_muted">#CCF2E8D5</color>
     <color name="parchment_faint">#66F2E8D5</color>
+    <color name="bronze_muted">#66B8874A</color>
 </resources>

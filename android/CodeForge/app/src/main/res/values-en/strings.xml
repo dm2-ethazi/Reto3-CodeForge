@@ -48,4 +48,7 @@
         <item quantity="other">%1$d characters loaded</item>
     </plurals>
     <string name="check_server">Check server</string>
+    <string name="video_play_pause">Play or pause video</string>
+    <string name="video_fullscreen">Open video fullscreen</string>
+    <string name="video_exit_fullscreen">Exit fullscreen</string>
 </resources>

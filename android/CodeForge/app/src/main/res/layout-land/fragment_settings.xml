@@ -10,7 +10,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.9"
-        android:background="@color/green" android:theme="@style/ThemeOverlay.CodeForge.Header"
+        android:background="@drawable/bg_brand_header" android:theme="@style/ThemeOverlay.CodeForge.Header"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
         android:paddingVertical="16dp">
@@ -88,6 +88,11 @@
                     android:layout_height="wrap_content"
                     android:importantForAutofill="no"
                     android:inputType="none"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:textSize="16sp"
                     android:textColor="?attr/colorOnSurface" />
             </com.google.android.material.textfield.TextInputLayout>
 

@@ -37,7 +37,7 @@
     <style name="TextAppearance.CodeForge.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">11sp</item>
         <item name="android:letterSpacing">0.16</item>
-        <item name="android:textColor">@color/parchment</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textAllCaps">true</item>
     </style>
 
@@ -99,7 +99,7 @@
         <item name="chipMinHeight">48dp</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipStrokeColor">@color/ash</item>
-        <item name="chipBackgroundColor">@color/night</item>
+        <item name="chipBackgroundColor">?attr/colorSurface</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="checkedIconVisible">false</item>
         <item name="android:textSize">13sp</item>
@@ -123,15 +123,15 @@
     </style>
 
     <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/bronze</item>
-        <item name="colorOnPrimary">@color/night</item>
-        <item name="colorSurface">@color/green</item>
-        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorPrimary">@color/green</item>
+        <item name="colorOnPrimary">@color/parchment</item>
+        <item name="colorSurface">@color/parchment</item>
+        <item name="colorOnSurface">@color/night</item>
     </style>
 
     <style name="ThemeOverlay.CodeForge.Header" parent="">
-        <item name="colorOnSurface">@color/parchment</item>
-        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
-        <item name="colorSecondary">@color/parchment</item>
+        <item name="colorOnSurface">@color/night</item>
+        <item name="colorOnSurfaceVariant">@color/green</item>
+        <item name="colorSecondary">@color/green</item>
     </style>
 </resources>

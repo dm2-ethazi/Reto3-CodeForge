@@ -1,6 +1,7 @@
 package com.codeforge.codeforge.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -61,6 +62,26 @@ fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
     MaterialButton(context).also {
         it.setText(title)
         it.minHeight = context.dp(MIN_TOUCH_HEIGHT_DP)
+        val primary =
+            title == R.string.save || title == R.string.photo_capture ||
+                title == R.string.send_photo || title == R.string.send_video
+        it.cornerRadius = context.dp(10)
+        it.insetTop = 0
+        it.insetBottom = 0
+        it.strokeWidth = if (primary) 0 else context.dp(1)
+        val surface =
+            MaterialColors.getColor(it, com.google.android.material.R.attr.colorSurface)
+        val accent =
+            MaterialColors.getColor(it, com.google.android.material.R.attr.colorSecondary)
+        val onPrimary =
+            MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnPrimary)
+        it.strokeColor =
+            ColorStateList.valueOf(if (primary) context.getColor(R.color.bronze) else accent)
+        it.backgroundTintList =
+            ColorStateList.valueOf(if (primary) context.getColor(R.color.gold) else surface)
+        it.setTextColor(if (primary) onPrimary else accent)
+        it.elevation = context.dp(1).toFloat()
+        it.setPadding(context.dp(16), 0, context.dp(16), 0)
         it.layoutParams =
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,

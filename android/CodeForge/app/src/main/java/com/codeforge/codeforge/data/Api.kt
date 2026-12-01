@@ -67,6 +67,10 @@ interface AnuarioApi {
 
     @GET("characters/{id}") suspend fun character(@Path("id") id: String): CharacterDetail
 
+    @Streaming
+    @GET("media/{hash}")
+    suspend fun media(@Path("hash") hash: String): ResponseBody
+
     @GET("/health") suspend fun health(): HealthStatus
 
     @POST("auth/token") suspend fun login(@Body credentials: Credentials): LoginResponse
@@ -160,7 +164,13 @@ fun createApi(baseUrl: String, onUnauthorized: () -> Unit = {}, token: () -> Str
 }
 
 fun thumbnailUrl(baseUrl: String, hash: String?): String? =
-    hash?.takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) }?.let { "${baseUrl}media/$it/miniatura" }
+    mediaHash(hash)?.let { "${baseUrl}media/$it/miniatura" }
+
+fun mediaHash(reference: String?): String? =
+    reference
+        ?.let { MEDIA_REFERENCE.matchEntire(it)?.groupValues?.get(1) }
+
+private val MEDIA_REFERENCE = Regex("(?:/media/)?([a-fA-F0-9]{64})")
 
 private const val CONNECT_TIMEOUT_SECONDS = 10L
 private const val READ_TIMEOUT_SECONDS = 20L

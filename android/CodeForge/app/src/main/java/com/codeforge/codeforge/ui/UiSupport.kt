@@ -5,8 +5,8 @@ import android.content.res.ColorStateList
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navOptions
 import com.codeforge.codeforge.AnuarioApplication
 import com.codeforge.codeforge.R
 import com.codeforge.codeforge.data.MediaIssue
@@ -79,15 +79,36 @@ fun Chip.applyHouseAccent(colorRes: Int) {
 
 fun Fragment.resetNavigation(destination: Int) {
     val controller = findNavController()
+    val animations = screenTransitionOptions()
     controller.navigate(
         destination,
         null,
-        navOptions {
-            popUpTo(controller.graph.id) { inclusive = true }
-            launchSingleTop = true
-        },
+        NavOptions.Builder()
+            .setPopUpTo(controller.graph.id, true)
+            .setLaunchSingleTop(true)
+            .setEnterAnim(R.anim.screen_enter)
+            .setExitAnim(R.anim.screen_exit)
+            .setPopEnterAnim(R.anim.screen_pop_enter)
+            .setPopExitAnim(R.anim.screen_pop_exit)
+            .build(),
     )
 }
+
+fun Fragment.navigateWithTransition(destination: Int, args: android.os.Bundle? = null) {
+    findNavController().navigate(
+        destination,
+        args,
+        screenTransitionOptions(),
+    )
+}
+
+private fun screenTransitionOptions(): NavOptions =
+    NavOptions.Builder()
+        .setEnterAnim(R.anim.screen_enter)
+        .setExitAnim(R.anim.screen_exit)
+        .setPopEnterAnim(R.anim.screen_pop_enter)
+        .setPopExitAnim(R.anim.screen_pop_exit)
+        .build()
 
 fun Throwable.userMessage(context: Context): String {
     if (this is com.codeforge.codeforge.data.MediaRejected)

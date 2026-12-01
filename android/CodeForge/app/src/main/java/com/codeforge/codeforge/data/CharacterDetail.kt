@@ -31,8 +31,8 @@ data class CharacterMedia(val retrato: String?, val autorretrato: String?, val v
 
 data class MuggleLocation(val latitud: Double, val longitud: Double, val nombreLugar: String)
 
-fun mediaUrl(baseUrl: String, hash: String?): String? =
-    hash?.takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) }?.let { "${baseUrl}media/$it" }
+fun mediaUrl(baseUrl: String, reference: String?): String? =
+    mediaHash(reference)?.let { "${baseUrl}media/$it" }
 
 data class ScreenState<T>(
     val data: T? = null,

@@ -11,7 +11,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.findNavController
 import com.codeforge.codeforge.R
 import com.codeforge.codeforge.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
@@ -35,7 +34,7 @@ class LoginFragment : ApiAccessFragment() {
                 true
             } else false
         }
-        ui.settings.setOnClickListener { findNavController().navigate(R.id.settingsFragment) }
+        ui.settings.setOnClickListener { navigateWithTransition(R.id.settingsFragment) }
         ui.guest.setOnClickListener {
             withApiAccess {
                 application.session.clearSession()

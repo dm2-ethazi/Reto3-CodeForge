@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter
 import android.widget.Filter
 import android.widget.TextView
 import android.widget.Toast
+import android.content.res.ColorStateList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
@@ -45,11 +46,7 @@ class SettingsFragment : Fragment() {
             TextView(requireContext()).apply {
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             }
-        val check =
-            MaterialButton(requireContext()).apply {
-                text = getString(R.string.check_server)
-                setOnClickListener { model.checkHealth() }
-            }
+        val check = secondaryAction(R.string.check_server) { model.checkHealth() }
         (ui.save.parent as ViewGroup).apply {
             addView(check)
             addView(status)
@@ -73,13 +70,39 @@ class SettingsFragment : Fragment() {
     private fun setUpAppearance(ui: FragmentSettingsBinding) {
         (ui.save.parent as ViewGroup).let { parent ->
             parent.addView(
-                MaterialButton(requireContext()).apply {
-                    setText(R.string.appearance)
-                    setOnClickListener { showAppearanceDialog() }
-                }
+                secondaryAction(R.string.appearance) { showAppearanceDialog() }
             )
         }
     }
+
+    private fun secondaryAction(label: Int, onClick: () -> Unit) =
+        MaterialButton(requireContext()).apply {
+            setText(label)
+            minHeight = context.dp(MIN_TOUCH_HEIGHT_DP)
+            cornerRadius = context.dp(12)
+            insetTop = 0
+            insetBottom = 0
+            val accent =
+                com.google.android.material.color.MaterialColors.getColor(
+                    this,
+                    com.google.android.material.R.attr.colorSecondary,
+                )
+            val surface =
+                com.google.android.material.color.MaterialColors.getColor(
+                    this,
+                    com.google.android.material.R.attr.colorSurface,
+                )
+            backgroundTintList = ColorStateList.valueOf(surface)
+            strokeColor = ColorStateList.valueOf(accent)
+            strokeWidth = context.dp(1)
+            setTextColor(accent)
+            setOnClickListener { onClick() }
+            layoutParams =
+                android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = context.dp(FIELD_SPACING_DP) }
+        }
 
     private fun showAppearanceDialog() {
         val preferences = requireContext().getSharedPreferences("appearance", Context.MODE_PRIVATE)
@@ -150,3 +173,5 @@ class SettingsFragment : Fragment() {
         override fun getFilter(): Filter = noFilter
     }
 }
+
+private const val MIN_TOUCH_HEIGHT_DP = 48

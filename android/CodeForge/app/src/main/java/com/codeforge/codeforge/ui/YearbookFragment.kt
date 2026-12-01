@@ -11,7 +11,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.findNavController
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.GridLayoutManager
 import com.codeforge.codeforge.R
@@ -35,9 +34,18 @@ class YearbookFragment : ApiAccessFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
         val characters =
-            CharacterAdapter(model.baseUrl) { id ->
-                findNavController()
-                    .navigate(R.id.detailFragment, androidx.core.os.bundleOf("characterId" to id))
+            CharacterAdapter(
+                model.baseUrl,
+                viewLifecycleOwner.lifecycleScope,
+                loadAutorretrato = { id ->
+                    val media = application.repository().detail(id).medios
+                    media?.autorretrato ?: media?.retrato
+                },
+            ) { id ->
+                navigateWithTransition(
+                    R.id.detailFragment,
+                    androidx.core.os.bundleOf("characterId" to id),
+                )
             }
         setUpGrid(ui, characters)
         val offlineBanner =
@@ -75,9 +83,10 @@ class YearbookFragment : ApiAccessFragment() {
 
     private fun setUpToolbar(ui: FragmentYearbookBinding, characters: CharacterAdapter) {
         ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
-        ui.toolbar.title = getString(R.string.app_name)
+        // The branded header below carries the screen title; keep the app bar clear for actions.
+        ui.toolbar.title = null
         ui.toolbar.menu.add(R.string.settings).setOnMenuItemClickListener {
-            findNavController().navigate(R.id.settingsFragment)
+            navigateWithTransition(R.id.settingsFragment)
             true
         }
         ui.toolbar.menu.add(R.string.refresh).setOnMenuItemClickListener {
@@ -130,6 +139,7 @@ class YearbookFragment : ApiAccessFragment() {
                     application.catalogueVersion.collect { version ->
                         if (model.observedCatalogueVersion != version) {
                             model.observedCatalogueVersion = version
+                            characters.invalidatePortraitFallbacks()
                             characters.refresh()
                         }
                     }
