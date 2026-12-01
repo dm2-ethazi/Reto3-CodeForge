@@ -1,10 +1,26 @@
 name: CI
 
 on:
+  # Las ramas feature se incluyen para que el pipeline se ejecute en ellas,
+  # no solo al llegar a main/Develop.
   push:
-    branches: [main, develop]
+    branches:
+      - main
+      - Develop
+      - develop   # se mantiene por compatibilidad con el nombre en minúscula
+      - feature/backend
+      - feature/desktop
+      - feature/unity
+      - feature/android
   pull_request:
-    branches: [main, develop]
+    branches:
+      - main
+      - Develop
+      - develop
+      - feature/backend
+      - feature/desktop
+      - feature/unity
+      - feature/android
   workflow_dispatch:
 
 concurrency:
