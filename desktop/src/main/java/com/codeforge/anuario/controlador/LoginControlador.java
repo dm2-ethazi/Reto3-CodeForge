@@ -8,6 +8,8 @@ import com.codeforge.anuario.navegacion.Navegacion;
 import com.codeforge.anuario.modelo.EstadoConexion;
 import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.css.PseudoClass;
@@ -20,6 +22,7 @@ import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.shape.SVGPath;
+import javafx.util.Duration;
 
 /**
  * Controlador de la pantalla de acceso.
@@ -55,6 +58,9 @@ public final class LoginControlador {
     @FXML private Label servidor;
     @FXML private Label conexion;
 
+    /** Parpadeo del punto mientras la API sigue sin probarse. */
+    private FadeTransition parpadeo;
+
     /** Evita lanzar dos peticiones seguidas con la misma pulsación. */
     private boolean entrando;
 
@@ -82,6 +88,11 @@ public final class LoginControlador {
         clave.setOnAction(evento -> entrar());
         claveVisible.setOnAction(evento -> entrar());
         ocultarAviso();
+        parpadeo = new FadeTransition(Duration.millis(900), conexion);
+        parpadeo.setFromValue(1);
+        parpadeo.setToValue(0.28);
+        parpadeo.setAutoReverse(true);
+        parpadeo.setCycleCount(Animation.INDEFINITE);
         marcarConexion(EstadoConexion.SIN_COMPROBAR);
         Platform.runLater(() -> {
             if (correo.getScene() != null) {
@@ -280,6 +291,16 @@ public final class LoginControlador {
         conexion.getStyleClass().add(estado.clase());
         conexion.setAccessibleText(estado.texto());
         servidor.setText(estado.texto() + " · " + api.origen());
+        if (parpadeo == null) {
+            return;
+        }
+        if (estado == EstadoConexion.SIN_COMPROBAR) {
+            conexion.getStyleClass().add("conexion--pendiente");
+            parpadeo.play();
+        } else {
+            parpadeo.stop();
+            conexion.setOpacity(1);
+        }
     }
 
     /**
