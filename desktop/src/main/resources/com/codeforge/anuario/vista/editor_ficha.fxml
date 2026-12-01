@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.FlowPane?>
@@ -17,10 +19,14 @@
 
   Mismo formulario para los dos casos. El slug se deriva del nombre y no se
   edita; los alias se añaden como etiquetas con Intro y se quitan con su aspa.
+
+  El cuerpo del formulario se desplaza dentro de la ventana y el aviso de error
+  vive encima del pie: así, cuando el aviso ocupa varias líneas, el pie con los
+  botones sigue dentro del marco en vez de quedar debajo de él.
 -->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.codeforge.anuario.controlador.EditorFichaControlador"
-      styleClass="dialogo" prefWidth="720" prefHeight="700">
+      styleClass="dialogo" prefWidth="720">
 
   <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
     <VBox spacing="4" HBox.hgrow="ALWAYS">
@@ -36,74 +42,79 @@
     </Button>
   </HBox>
 
-  <VBox styleClass="dialogo__cuerpo" spacing="16" VBox.vgrow="ALWAYS">
-    <VBox spacing="4">
-      <Label styleClass="campo__etiqueta" text="%editor.nombre" labelFor="$nombre"/>
-      <TextField fx:id="nombre" styleClass="entrada" promptText="Nymphadora Tonks"
-                 accessibleText="Nombre" accessibleHelp="Obligatorio. Es el nombre que se verá en el anuario."/>
+  <ScrollPane styleClass="dialogo__scroll" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+              maxWidth="Infinity" VBox.vgrow="ALWAYS">
+    <VBox styleClass="dialogo__cuerpo" spacing="16">
+      <VBox spacing="4">
+        <Label styleClass="campo__etiqueta" text="%editor.nombre" labelFor="$nombre"/>
+        <TextField fx:id="nombre" styleClass="entrada" promptText="Nymphadora Tonks"
+                   accessibleText="Nombre" accessibleHelp="Obligatorio. Es el nombre que se verá en el anuario."/>
+      </VBox>
+
+      <HBox spacing="16">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+          <Label styleClass="campo__etiqueta" text="%editor.campoCasa" labelFor="$casa"/>
+          <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity" accessibleText="%editor.campoCasa"
+                    accessibleHelp="Casa de Hogwarts a la que pertenece la ficha."/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+          <Label styleClass="campo__etiqueta" text="%editor.campoRol" labelFor="$rol"/>
+          <TextField fx:id="rol" styleClass="entrada" promptText="Auror" accessibleText="%editor.campoRol"/>
+        </VBox>
+      </HBox>
+
+      <VBox fx:id="cajaSlug" spacing="4">
+        <Label styleClass="campo__etiqueta" text="%editorial.slug"/>
+        <TextField fx:id="slug" styleClass="slug" editable="false" focusTraversable="false"
+                   accessibleText="%editorial.slug"
+                   accessibleHelp="Se genera a partir del nombre y no se edita."/>
+      </VBox>
+
+      <VBox spacing="6">
+        <Label styleClass="campo__etiqueta" text="%editor.alias"/>
+        <VBox styleClass="etiquetas" spacing="6">
+          <FlowPane fx:id="etiquetasAlias" hgap="6" vgap="6" accessibleText="Alias de la ficha"/>
+          <TextField fx:id="alias" styleClass="entrada-etiqueta" promptText="%editor.aliasPlaceholder"
+                     accessibleText="Añadir alias"
+                     accessibleHelp="Escribe un alias y pulsa Intro; se añade como etiqueta."/>
+        </VBox>
+      </VBox>
+
+      <Label styleClass="dialogo__seccion" text="%ficha.varita"/>
+
+      <HBox spacing="16">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+          <Label styleClass="campo__etiqueta" text="%editor.madera" labelFor="$madera"/>
+          <TextField fx:id="madera" styleClass="entrada" promptText="Sauco" accessibleText="Madera de la varita"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+          <Label styleClass="campo__etiqueta" text="%editor.nucleo" labelFor="$nucleo"/>
+          <TextField fx:id="nucleo" styleClass="entrada" promptText="Pluma de fénix"
+                     accessibleText="Núcleo de la varita"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="130">
+          <Label styleClass="campo__etiqueta" text="%editor.longitud" labelFor="$varitaLongitud"/>
+          <TextField fx:id="varitaLongitud" styleClass="entrada" promptText="38"
+                     accessibleText="Longitud de la varita en centímetros"
+                     accessibleHelp="Entre 1 y 50 centímetros; admite coma decimal."/>
+        </VBox>
+      </HBox>
+
+      <VBox spacing="4">
+        <Label styleClass="campo__etiqueta" text="%editor.descripcion" labelFor="$descripcion"/>
+        <TextArea fx:id="descripcion" styleClass="entrada" prefRowCount="3" wrapText="true"
+                  promptText="%editor.descripcionPlaceholder" accessibleText="%editor.descripcion"
+                  accessibleHelp="Hasta 4000 caracteres."/>
+      </VBox>
     </VBox>
+  </ScrollPane>
 
-    <HBox spacing="16">
-      <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="%editor.campoCasa" labelFor="$casa"/>
-        <ComboBox fx:id="casa" styleClass="combo" maxWidth="Infinity" accessibleText="%editor.campoCasa"
-                  accessibleHelp="Casa de Hogwarts a la que pertenece la ficha."/>
-      </VBox>
-      <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="%editor.campoRol" labelFor="$rol"/>
-        <TextField fx:id="rol" styleClass="entrada" promptText="Auror" accessibleText="%editor.campoRol"/>
-      </VBox>
-    </HBox>
-
-    <VBox fx:id="cajaSlug" spacing="4">
-      <Label styleClass="campo__etiqueta" text="%editorial.slug"/>
-      <TextField fx:id="slug" styleClass="slug" editable="false" focusTraversable="false"
-                 accessibleText="%editorial.slug"
-                 accessibleHelp="Se genera a partir del nombre y no se edita."/>
-    </VBox>
-
-    <VBox spacing="6">
-      <Label styleClass="campo__etiqueta" text="%editor.alias"/>
-      <VBox styleClass="etiquetas" spacing="6">
-        <FlowPane fx:id="etiquetasAlias" hgap="6" vgap="6" accessibleText="Alias de la ficha"/>
-        <TextField fx:id="alias" styleClass="entrada-etiqueta" promptText="%editor.aliasPlaceholder"
-                   accessibleText="Añadir alias"
-                   accessibleHelp="Escribe un alias y pulsa Intro; se añade como etiqueta."/>
-      </VBox>
-    </VBox>
-
-    <Label styleClass="dialogo__seccion" text="%ficha.varita"/>
-
-    <HBox spacing="16">
-      <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="%editor.madera" labelFor="$madera"/>
-        <TextField fx:id="madera" styleClass="entrada" promptText="Sauco" accessibleText="Madera de la varita"/>
-      </VBox>
-      <VBox spacing="4" HBox.hgrow="ALWAYS">
-        <Label styleClass="campo__etiqueta" text="%editor.nucleo" labelFor="$nucleo"/>
-        <TextField fx:id="nucleo" styleClass="entrada" promptText="Pluma de fénix"
-                   accessibleText="Núcleo de la varita"/>
-      </VBox>
-      <VBox spacing="4" prefWidth="130">
-        <Label styleClass="campo__etiqueta" text="%editor.longitud" labelFor="$varitaLongitud"/>
-        <TextField fx:id="varitaLongitud" styleClass="entrada" promptText="38"
-                   accessibleText="Longitud de la varita en centímetros"
-                   accessibleHelp="Entre 1 y 50 centímetros; admite coma decimal."/>
-      </VBox>
-    </HBox>
-
-    <VBox spacing="4">
-      <Label styleClass="campo__etiqueta" text="%editor.descripcion" labelFor="$descripcion"/>
-      <TextArea fx:id="descripcion" styleClass="entrada" prefRowCount="3" wrapText="true"
-                promptText="%editor.descripcionPlaceholder" accessibleText="%editor.descripcion"
-                accessibleHelp="Hasta 4000 caracteres."/>
-    </VBox>
-
-    <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
-           accessibleRole="TEXT" accessibleText="Error del formulario"/>
-
-    <Region VBox.vgrow="ALWAYS"/>
-  </VBox>
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" maxWidth="Infinity"
+         visible="false" managed="false" accessibleRole="TEXT" accessibleText="Error del formulario">
+    <VBox.margin>
+      <Insets top="12" left="24" right="24"/>
+    </VBox.margin>
+  </Label>
 
   <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
     <Label styleClass="dialogo__nota" wrapText="true"

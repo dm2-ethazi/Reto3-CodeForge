@@ -485,7 +485,7 @@ public final class AnuarioControlador implements AutoCloseable {
             return;
         }
         EditorFichaControlador editor = new EditorFichaControlador(escrituras, null);
-        Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 720, 700, ventana());
+        Dialogos.abrir("editor_ficha.fxml", editor, "Nueva ficha", 720, 740, ventana());
         if (editor.resultado() != null) {
             Personaje creada = editor.resultado();
             avisar(I18n.t("aviso.fichaCreada", creada.nombre()));
@@ -502,7 +502,7 @@ public final class AnuarioControlador implements AutoCloseable {
         }
         cargarParaEditar(personaje -> {
             EditorFichaControlador editor = new EditorFichaControlador(escrituras, personaje);
-            Dialogos.abrir("editor_ficha.fxml", editor, "Editar ficha", 720, 700, ventana());
+            Dialogos.abrir("editor_ficha.fxml", editor, "Editar ficha", 720, 740, ventana());
             Personaje guardada = editor.resultado();
             if (guardada != null) {
                 ficha.mostrar(guardada);
