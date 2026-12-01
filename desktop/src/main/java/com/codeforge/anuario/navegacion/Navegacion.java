@@ -11,6 +11,7 @@ import com.codeforge.anuario.servicio.MediosServicio;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.I18n;
 import com.codeforge.anuario.utiles.Tipografia;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -44,7 +45,7 @@ public final class Navegacion {
 
     /** Tamaño del acceso: portada y formulario en una sola ventana. */
     private static final double ANCHO_ACCESO = 900;
-    private static final double ALTO_ACCESO = 560;
+    private static final double ALTO_ACCESO = 620;
 
     /** Tamaño del anuario: listado y ficha a la vez. */
     private static final double ANCHO_ANUARIO = 1280;
@@ -178,9 +179,43 @@ public final class Navegacion {
                 escenario.setWidth(ancho);
                 escenario.setHeight(alto);
             }
+            encajar(ancho, alto);
         } catch (IOException fallo) {
             throw new IllegalStateException("No se pudo cargar la vista " + archivo, fallo);
         }
+    }
+
+    /**
+     * Encaja la escena en su tamaño de diseño y, ya con la ventana montada,
+     * fija el mínimo contando el marco.
+     *
+     * <p>El alto y el ancho de una {@link Stage} incluyen los bordes y la barra
+     * de título, no solo el contenido. Si el mínimo se quedaba en el tamaño de
+     * diseño, la escena real era unas decenas de píxeles más pequeña y los
+     * textos largos —los avisos y las notas, que van con salto de línea— se
+     * recortaban con puntos suspensivos. El marco solo se puede medir con la
+     * ventana ya mostrada, de ahí el {@link Platform#runLater(Runnable)}.</p>
+     *
+     * @param ancho ancho de escena que pide la vista
+     * @param alto  alto de escena que pide la vista
+     */
+    private void encajar(double ancho, double alto) {
+        Platform.runLater(() -> {
+            if (escenario.getScene() == null || escena.getWidth() <= 0 || escena.getHeight() <= 0) {
+                return;
+            }
+            double marcoAncho = Math.max(0, escenario.getWidth() - escena.getWidth());
+            double marcoAlto = Math.max(0, escenario.getHeight() - escena.getHeight());
+            escenario.setMinWidth(Math.min(1040, ancho) + marcoAncho);
+            escenario.setMinHeight(Math.min(700, alto) + marcoAlto);
+            if (escenario.isMaximized()) {
+                return;
+            }
+            if (escena.getWidth() + 0.5 < ancho || escena.getHeight() + 0.5 < alto) {
+                escenario.setWidth(ancho + marcoAncho);
+                escenario.setHeight(alto + marcoAlto);
+            }
+        });
     }
 
     /** Cierra la vista anterior si libera recursos. */
