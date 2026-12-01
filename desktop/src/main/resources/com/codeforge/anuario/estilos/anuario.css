@@ -154,6 +154,9 @@
 
 .cuerpo {
     -fx-background-color: #F2E8D5;
+    /* Sin mínimo propio: el cuerpo se queda con el hueco que dejan la barra y
+       el pie, en vez de crecer y taparlos cuando la ventana no es maximizada. */
+    -fx-min-height: 0;
 }
 
 .lateral {
@@ -161,9 +164,35 @@
     -fx-pref-width: 228;
     -fx-max-width: 228;
     -fx-padding: 20 16 20 16;
-    -fx-spacing: 22;
+    -fx-spacing: 12;
     -fx-border-color: transparent rgba(59, 64, 70, 0.20) transparent transparent;
     -fx-border-width: 0 1 0 0;
+}
+
+/* Los filtros se desplazan dentro del lateral en vez de estirarlo. */
+.lateral-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-min-height: 0;
+}
+
+.lateral-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.lateral-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.lateral-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(59, 64, 70, 0.22);
+    -fx-background-radius: 4;
+}
+
+.lateral__filtros {
+    -fx-spacing: 22;
 }
 
 .lateral__grupo {
