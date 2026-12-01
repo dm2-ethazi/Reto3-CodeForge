@@ -39,6 +39,12 @@ LOGGER = obtener_logger("anuario.importacion")
 
 CABECERAS = {"User-Agent": "CodeForge-Anuario/1.0 (Reto 3)"}
 
+# El CDN de Fandom (static.wikia.nocookie.net) protege sus imágenes contra el
+# hotlink: devuelve 403 a cualquier descarga que no venga del wiki, sea cual sea
+# el User-Agent. Con el Referer del wiki la imagen se sirve con normalidad.
+REFERENTE_IMAGEN = "https://harrypotter.fandom.com/"
+CABECERAS_IMAGEN = {**CABECERAS, "Referer": REFERENTE_IMAGEN}
+
 
 class ClientePotterDB:
     """Cliente HTTP de PotterDB con reintentos y ritmo limitado."""
@@ -89,6 +95,9 @@ class ClientePotterDB:
         Solo se aceptan enlaces HTTPS y se corta al pasar de ``imagen_max_bytes``,
         para que una respuesta enorme no llene el volumen del anuario. Devuelve
         los bytes y el MIME que anuncia el CDN.
+
+        La petición lleva el ``Referer`` del wiki porque el CDN de Fandom rechaza
+        con 403 las descargas sin él, y el retrato se quedaría sin guardar.
         """
         partes = urlparse(url)
         if partes.scheme != "https" or not partes.netloc:
@@ -97,7 +106,9 @@ class ClientePotterDB:
             )
         trozos: list[bytes] = []
         total = 0
-        with self._cliente.stream("GET", url, headers=CABECERAS, follow_redirects=True) as respuesta:
+        with self._cliente.stream(
+            "GET", url, headers=CABECERAS_IMAGEN, follow_redirects=True
+        ) as respuesta:
             if respuesta.status_code >= 400:
                 raise ApiError(
                     "IMPORTACION_ERROR",

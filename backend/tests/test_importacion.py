@@ -333,6 +333,10 @@ def test_el_cliente_real_descarga_la_imagen() -> None:
 
     def manejador(peticion: httpx.Request) -> httpx.Response:
         assert peticion.url == "https://cdn.potterdb.com/harry.png"
+        # El CDN de Fandom responde 403 a quien no manda el Referer del wiki.
+        if not peticion.headers.get("referer"):
+            return httpx.Response(403)
+        assert peticion.headers["referer"] == "https://harrypotter.fandom.com/"
         return httpx.Response(200, headers={"content-type": "image/png"}, content=b"PNG")
 
     transporte = httpx.MockTransport(manejador)
