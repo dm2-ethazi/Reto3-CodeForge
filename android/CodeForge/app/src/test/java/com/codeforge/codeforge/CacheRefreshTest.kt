@@ -19,11 +19,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+/** Pruebas del refresco condicional de caché y de la propagación de errores en los límites del cliente. */
 class CacheRefreshTest {
     @get:Rule val temporary = TemporaryFolder()
     private val bytes = snapshotFixture("[]")
     private val hash = AnuCodec.decode(bytes).metadata.sha256
 
+    /** Prepara la respuesta de metadatos de caché con versión y checksum configurables. */
     private fun status(version: Int = 1, checksum: String = hash) =
         MockResponse()
             .setHeader("Content-Type", "application/json")
@@ -31,9 +33,11 @@ class CacheRefreshTest {
                 """{"version":$version,"generadoEn":"2026-11-30T00:00:00Z","total":0,"sha256":"$checksum"}"""
             )
 
+    /** Prepara una descarga binaria .anu con ETag calculado sobre el archivo completo. */
     private fun snapshot() =
         MockResponse().setHeader("ETag", "\"${sha256(bytes)}\"").setBody(Buffer().write(bytes))
 
+    /** Verifica que una instantánea sin cambios evite la descarga y respete el intervalo de comprobación. */
     @Test
     fun unchangedSnapshotSkipsDownloadAndRespectsCheckInterval() = runTest {
         MockWebServer().use { server ->
@@ -51,6 +55,7 @@ class CacheRefreshTest {
         }
     }
 
+    /** Comprueba que un 304 contradictorio o una versión incompatible conserven el archivo verificado anterior. */
     @Test
     fun contradictory304AndUnsupportedVersionPreserveVerifiedFile() = runTest {
         MockWebServer().use { server ->
@@ -75,6 +80,7 @@ class CacheRefreshTest {
         }
     }
 
+    /** Verifica que el envoltorio de resultados propague la cancelación de corrutinas y los errores fatales. */
     @Test
     fun boundariesPropagateCancellationAndFatalErrorsButRetainRecoverableCauses() {
         assertThrows(CancellationException::class.java) {
@@ -85,6 +91,10 @@ class CacheRefreshTest {
         }
     }
 
+    /**
+     * Comprueba que un fallo recuperable conserve su excepción original y que los resultados correctos
+     * sigan disponibles.
+     */
     @Test fun recoverableCausesAreRetained() {
         val failure = IOException("offline")
         assertEquals(failure, clientResult<Unit> { throw failure }.exceptionOrNull())

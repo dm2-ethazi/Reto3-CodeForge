@@ -7,7 +7,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.NavHostFragment
 
+/** Actividad que aloja la navegación y ajusta el contenido a las barras del sistema y al teclado. */
 class MainActivity : AppCompatActivity() {
+    /**
+     * Configura los márgenes del sistema y el destino inicial según la sesión, respetando la navegación
+     * restaurada.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

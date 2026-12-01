@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Estado de importación o subida, con porcentaje de progreso, finalización, error y cancelación. */
 data class DraftOperation(
     val busy: Boolean = false,
     val progress: Int = 0,
@@ -23,6 +24,7 @@ data class DraftOperation(
     val cancelled: Boolean = false,
 )
 
+/** Conserva el borrador multimedia del personaje entre recreaciones y coordina importación, subida y limpieza. */
 class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle) :
     AndroidViewModel(app) {
     val characterId: String = requireNotNull(saved["characterId"])
@@ -30,6 +32,10 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
     val operation = MutableStateFlow(DraftOperation())
     private var operationJob: kotlinx.coroutines.Job? = null
 
+    /**
+     * Cancela la tarea de importación o subida y publica el estado cancelado sin borrar el borrador
+     * seleccionado.
+     */
     fun cancelOperation() {
         operationJob?.cancel()
         operation.value = DraftOperation(cancelled = true)
@@ -37,8 +43,13 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
 
     private val directory = File(app.cacheDir, "captures").apply { mkdirs() }
 
+    /** Crea un archivo temporal de captura con la extensión solicitada dentro de la caché privada. */
     fun newFile(extension: String): File = File.createTempFile("capture-", ".$extension", directory)
 
+    /**
+     * Selecciona un archivo existente del directorio de capturas y elimina el borrador previamente
+     * seleccionado.
+     */
     fun select(file: File) {
         require(
             file.canonicalPath.startsWith(directory.canonicalPath + File.separator) && file.isFile
@@ -47,6 +58,10 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
         saved["draft"] = file.absolutePath
     }
 
+    /**
+     * Elimina el borrador seleccionado solo si pertenece al directorio privado de capturas y limpia su ruta
+     * guardada.
+     */
     fun clear() {
         selected.value?.let { path ->
             File(path)
@@ -56,6 +71,10 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
         saved["draft"] = null
     }
 
+    /**
+     * Copia y valida una URI de la galería en IO antes de seleccionarla; elimina la copia si la validación
+     * falla.
+     */
     fun importMedia(uri: Uri, video: Boolean) {
         if (operation.value.busy) return
         operationJob =
@@ -89,14 +108,20 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
             }
     }
 
+    /** Inicia la subida del borrador seleccionado como autorretrato. */
     fun uploadImage() {
         upload(false)
     }
 
+    /** Inicia la subida del borrador seleccionado como vídeo de presentación. */
     fun uploadVideo() {
         upload(true)
     }
 
+    /**
+     * Sube el borrador si no hay otra operación activa y publica el progreso; al completarse actualiza el
+     * catálogo y lo elimina.
+     */
     private fun upload(video: Boolean) {
         val file = selected.value?.let(::File) ?: return
         if (operation.value.busy) return
@@ -120,6 +145,7 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
             }
     }
 
+    /** Cancela cualquier operación y elimina el borrador al liberarse definitivamente el modelo. */
     override fun onCleared() {
         operationJob?.cancel()
         clear()

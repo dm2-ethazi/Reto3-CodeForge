@@ -16,6 +16,10 @@ class RequestController<T>(private val scope: CoroutineScope) {
     private var job: Job? = null
     private var generation = 0L
 
+    /**
+     * Inicia una petición si no hay otra cargando; conserva los datos previos y descarta resultados de
+     * generaciones canceladas.
+     */
     fun load(request: suspend () -> T) {
         if (state.value.loading) return
         val current = ++generation
@@ -39,6 +43,10 @@ class RequestController<T>(private val scope: CoroutineScope) {
             }
     }
 
+    /**
+     * Cancela la petición e invalida su generación para que una respuesta tardía no sustituya datos más
+     * recientes.
+     */
     fun cancel() {
         generation++
         job?.cancel()

@@ -21,16 +21,22 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
+/** Catálogo paginado con búsqueda, filtros de casa, recuperación de red y avisos de caché local. */
 class YearbookFragment : ApiAccessFragment() {
     private var binding: FragmentYearbookBinding? = null
     private val model: YearbookViewModel by viewModels()
 
+    /** Infla el catálogo y conserva el enlace de vistas hasta su destrucción. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         state: Bundle?,
     ): View = FragmentYearbookBinding.inflate(inflater, container, false).also { binding = it }.root
 
+    /**
+     * Crea el adaptador y el aviso sin conexión, configura acciones y filtros y comienza a observar el
+     * catálogo.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
         val characters =
@@ -66,11 +72,13 @@ class YearbookFragment : ApiAccessFragment() {
         withApiAccess { characters.retry() }
     }
 
+    /** Configura el número de columnas según el dispositivo y un pie de carga que ocupa la fila completa. */
     private fun setUpGrid(ui: FragmentYearbookBinding, characters: CharacterAdapter) {
         val columns = resources.getInteger(R.integer.yearbook_columns)
         val grid = GridLayoutManager(requireContext(), columns)
         grid.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
+                    /** Asigna una columna a cada personaje y todas las columnas al pie de estado de carga. */
                     // The load-state footer always takes the full row, whatever the column count.
                     override fun getSpanSize(position: Int): Int =
                         if (position < characters.itemCount) 1 else columns
@@ -81,6 +89,7 @@ class YearbookFragment : ApiAccessFragment() {
             characters.withLoadStateFooter(CharacterLoadAdapter { characters.retry() })
     }
 
+    /** Conecta reintento, configuración, refresco e inicio o cierre de sesión en las acciones del catálogo. */
     private fun setUpToolbar(ui: FragmentYearbookBinding, characters: CharacterAdapter) {
         ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
         // The branded header below carries the screen title; keep the app bar clear for actions.
@@ -105,6 +114,7 @@ class YearbookFragment : ApiAccessFragment() {
             }
     }
 
+    /** Restaura la búsqueda y crea filtros de casa con selección persistente y colores accesibles. */
     private fun setUpSearch(ui: FragmentYearbookBinding) {
         ui.search.setText(model.query.value)
         ui.search.doAfterTextChanged { model.search(it?.toString().orEmpty()) }
@@ -128,6 +138,10 @@ class YearbookFragment : ApiAccessFragment() {
         }
     }
 
+    /**
+     * Observa páginas, cambios remotos y estado de caché mientras la vista está iniciada, y reintenta tras
+     * recuperar red.
+     */
     private fun observeCatalogue(
         ui: FragmentYearbookBinding,
         characters: CharacterAdapter,
@@ -177,6 +191,10 @@ class YearbookFragment : ApiAccessFragment() {
         }
     }
 
+    /**
+     * Actualiza carga, errores, contador y estado vacío; redirige al acceso ante respuestas de sesión no
+     * autorizada.
+     */
     private suspend fun observeLoadState(
         ui: FragmentYearbookBinding,
         characters: CharacterAdapter,
@@ -206,18 +224,21 @@ class YearbookFragment : ApiAccessFragment() {
         }
     }
 
+    /** Comprueba al volver si una sesión que tenía identidad ha caducado y necesita autenticarse de nuevo. */
     override fun onResume() {
         super.onResume()
         if (application.session.email.isNotEmpty() && !application.session.hasSession)
             expireSession()
     }
 
+    /** Borra la sesión, informa de su vencimiento y establece el formulario de acceso como nueva raíz. */
     private fun expireSession() {
         application.session.clearSession()
         Toast.makeText(requireContext(), R.string.session_expired, Toast.LENGTH_LONG).show()
         resetNavigation(R.id.loginFragment)
     }
 
+    /** Descarta el enlace de vistas del catálogo al destruirse su jerarquía. */
     override fun onDestroyView() {
         binding?.characters?.adapter = null
         binding = null

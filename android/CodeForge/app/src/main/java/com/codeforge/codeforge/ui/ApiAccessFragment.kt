@@ -38,6 +38,10 @@ abstract class ApiAccessFragment : Fragment() {
             }
         }
 
+    /**
+     * Ejecuta [action] o solicita primero el permiso de red local si la versión de Android y el servidor lo
+     * requieren.
+     */
     protected fun withApiAccess(action: () -> Unit) {
         if (
             Build.VERSION.SDK_INT >= LOCAL_NETWORK_PERMISSION_API &&
@@ -52,6 +56,7 @@ abstract class ApiAccessFragment : Fragment() {
         } else action()
     }
 
+    /** Descarta la acción de red pendiente para que una respuesta de permisos no use una vista destruida. */
     override fun onDestroyView() {
         pendingAccess = null
         super.onDestroyView()

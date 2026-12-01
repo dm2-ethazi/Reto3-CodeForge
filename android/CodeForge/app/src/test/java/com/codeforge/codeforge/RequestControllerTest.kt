@@ -11,8 +11,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Pruebas de estado, exclusión de cargas duplicadas y descarte de respuestas canceladas. */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class RequestControllerTest {
+    /** Verifica la conservación de datos previos al cargar, recibir resultados o fallar una petición. */
     @Test
     fun loadingSuccessAndErrorKeepPreviousData() = runTest {
         val controller = RequestController<String>(backgroundScope)
@@ -29,6 +31,7 @@ class RequestControllerTest {
         assertFalse(controller.state.value.loading)
     }
 
+    /** Comprueba que varios refrescos durante una carga no inicien peticiones duplicadas. */
     @Test
     fun duplicateRefreshesDoNotStartDuplicateRequests() = runTest {
         val controller = RequestController<String>(backgroundScope)
@@ -49,6 +52,7 @@ class RequestControllerTest {
         assertEquals("result", controller.state.value.data)
     }
 
+    /** Verifica que una petición cancelada no sobrescriba el resultado de una búsqueda más reciente. */
     @Test
     fun cancelledRequestCannotReplaceANewerSearch() = runTest {
         val controller = RequestController<String>(backgroundScope)

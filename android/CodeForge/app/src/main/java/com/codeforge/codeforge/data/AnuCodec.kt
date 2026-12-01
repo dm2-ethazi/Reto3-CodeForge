@@ -7,6 +7,7 @@ import java.time.Instant
 import org.msgpack.core.MessagePack
 import org.msgpack.value.Value
 
+/** Metadatos del formato .anu: versión, fecha ISO-8601, número de personajes y SHA-256 canónico. */
 data class CacheMetadata(
     val version: Int,
     val generadoEn: String,
@@ -14,10 +15,20 @@ data class CacheMetadata(
     val sha256: String,
 )
 
+/** Instantánea del catálogo con metadatos de integridad y fichas completas para consultas sin conexión. */
 data class AnuSnapshot(val metadata: CacheMetadata, val characters: List<CharacterDetail>) {
+    /** Indica si han pasado más de 24 horas desde la generación respecto a [now]. */
     fun isStale(now: Instant = Instant.now()): Boolean =
         Instant.parse(metadata.generadoEn).plusSeconds(CACHE_MAX_AGE_SECONDS).isBefore(now)
 
+    /**
+     * Filtra, ordena y pagina la instantánea local por nombre, descripción, alias y casa.
+     *
+     * @param page Página solicitada, empezando en uno.
+     * @param size Tamaño entre 1 y 100.
+     * @param query Búsqueda sin distinguir mayúsculas ni diacríticos; null equivale a texto vacío.
+     * @param house Casa exacta; null incluye todas.
+     */
     fun page(page: Int, size: Int, query: String?, house: String?): CharacterPage {
         require(page >= 1 && size in 1..MAX_PAGE_SIZE)
         val needle = searchText(query.orEmpty())
@@ -46,17 +57,28 @@ data class AnuSnapshot(val metadata: CacheMetadata, val characters: List<Charact
     }
 }
 
+/** Normaliza el texto a minúsculas sin diacríticos usando una configuración regional estable. */
 fun searchText(value: String): String =
     java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "")
         .lowercase(java.util.Locale.ROOT)
 
+/** Calcula el SHA-256 de [bytes] como 64 caracteres hexadecimales en minúsculas. */
 fun sha256(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
+/** Decodificador MessagePack del formato .anu con validación de estructura e integridad. */
 object AnuCodec {
     const val MAX_BYTES = 64 * 1024 * 1024
 
+    /**
+     * Decodifica una instantánea .anu y verifica su versión, fechas, personajes y sumas de comprobación.
+     *
+     * @param bytes Archivo completo, limitado a 64 MiB.
+     * @param etag Hash opcional de los bytes completos, con o sin comillas.
+     * @param expectedHash SHA-256 canónico opcional anunciado por el endpoint de estado.
+     * @throws IOException Si el archivo es corrupto, incompatible o no coincide con los hashes esperados.
+     */
     fun decode(bytes: ByteArray, etag: String? = null, expectedHash: String? = null): AnuSnapshot {
         clientResult {
                 require(bytes.isNotEmpty() && bytes.size <= MAX_BYTES) { "Invalid snapshot size" }
@@ -68,6 +90,7 @@ object AnuCodec {
                         value
                     }
                 val entries = root.map().entries.toList()
+                /** Obtiene un campo obligatorio del mapa MessagePack o rechaza la instantánea si falta. */
                 fun value(key: String): Value =
                     requireNotNull(
                         entries.firstOrNull { it.key.asStringValue().asString() == key }?.value

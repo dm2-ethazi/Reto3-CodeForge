@@ -22,6 +22,7 @@ import com.google.android.material.button.MaterialButton
 import java.util.Locale
 import kotlinx.coroutines.launch
 
+/** Permite seleccionar idioma y apariencia, configurar la API y comprobar su disponibilidad. */
 class SettingsFragment : Fragment() {
     private var binding: FragmentSettingsBinding? = null
     private val model: SettingsViewModel by viewModels()
@@ -32,12 +33,14 @@ class SettingsFragment : Fragment() {
             "eu" to R.string.language_eu,
         )
 
+    /** Infla el formulario de configuración y conserva su enlace mientras exista la vista. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         state: Bundle?,
     ): View = FragmentSettingsBinding.inflate(inflater, container, false).also { binding = it }.root
 
+    /** Conecta selectores y comprobación del servidor y guarda la URL, volviendo al acceso si cambia. */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
         setUpLanguagePicker(ui)
@@ -67,6 +70,7 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    /** Añade al formulario el botón que abre el selector de apariencia. */
     private fun setUpAppearance(ui: FragmentSettingsBinding) {
         (ui.save.parent as ViewGroup).let { parent ->
             parent.addView(
@@ -75,6 +79,7 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    /** Crea una acción de contorno con colores del tema, etiqueta y callback de pulsación. */
     private fun secondaryAction(label: Int, onClick: () -> Unit) =
         MaterialButton(requireContext()).apply {
             setText(label)
@@ -104,6 +109,7 @@ class SettingsFragment : Fragment() {
                 ).apply { bottomMargin = context.dp(FIELD_SPACING_DP) }
         }
 
+    /** Muestra las opciones de tema, conserva la elegida y la aplica mediante AppCompat. */
     private fun showAppearanceDialog() {
         val preferences = requireContext().getSharedPreferences("appearance", Context.MODE_PRIVATE)
         val modes =
@@ -133,6 +139,10 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
+    /**
+     * Restaura el idioma activo en el desplegable completo y aplica la selección a la configuración local
+     * de la app.
+     */
     private fun setUpLanguagePicker(ui: FragmentSettingsBinding) {
         val labels = languages.map { getString(it.second) }
         val active =
@@ -149,27 +159,32 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    /** Libera el enlace de vistas de configuración para no retener una jerarquía destruida. */
     override fun onDestroyView() {
         binding = null
         super.onDestroyView()
     }
 
+    /** Adaptador del selector de idioma que mantiene visibles todas las opciones aunque exista una selección. */
     private class LanguageAdapter(context: Context, items: List<String>) :
         ArrayAdapter<String>(context, R.layout.item_dropdown, items) {
         private val allItems = items
         private val noFilter =
             object : Filter() {
+                /** Devuelve todas las etiquetas de idioma sin filtrarlas por el texto seleccionado. */
                 override fun performFiltering(constraint: CharSequence?): FilterResults =
                     FilterResults().apply {
                         count = allItems.size
                         values = allItems
                     }
 
+                /** Notifica al desplegable que puede presentar la lista completa de idiomas. */
                 override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
                     notifyDataSetChanged()
                 }
             }
 
+        /** Devuelve el filtro que conserva todas las opciones de idioma. */
         override fun getFilter(): Filter = noFilter
     }
 }

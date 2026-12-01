@@ -30,17 +30,23 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import retrofit2.HttpException
 
+/**
+ * Pruebas de integración HTTP con servidor simulado para sesiones, errores, subidas y recuperación desde
+ * caché.
+ */
 class HttpIntegrationTest {
     @get:Rule val temporary = TemporaryFolder()
     private val detail =
         """{"id":"character","nombre":"Fixture","casa":"Ravenclaw","medios":{},"ubicacionMuggle":null}"""
 
+    /** Construye una respuesta JSON con código HTTP configurable para el servidor simulado. */
     private fun json(body: String, status: Int = 200) =
         MockResponse()
             .setResponseCode(status)
             .setHeader("Content-Type", "application/json")
             .setBody(body)
 
+    /** Comprueba que respuestas exitosas incompletas se rechacen antes de convertirse en datos de pantalla. */
     @Test
     fun incompleteSuccessResponsesAreRejectedBeforeTheyReachTheUi() = runTest {
         MockWebServer().use { server ->
@@ -64,6 +70,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Verifica el contrato de autenticación tanto para respuestas correctas como para credenciales rechazadas. */
     @Test
     fun loginSuccessAndRejectionUseTheRealContract() = runTest {
         MockWebServer().use { server ->
@@ -96,6 +103,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Comprueba que los errores HTTP conserven código, mensaje y referencia de petición del servidor. */
     @Test
     fun expectedHttpErrorsRetainCodeMessageAndRequestId() = runTest {
         MockWebServer().use { server ->
@@ -121,6 +129,10 @@ class HttpIntegrationTest {
         }
     }
 
+    /**
+     * Verifica el envío del autorretrato con campo archivo, token Bearer y los bytes reales transmitidos
+     * por streaming.
+     */
     @Test
     fun imageMultipartUsesArchivoBearerAndStreamingBody() = runTest {
         MockWebServer().use { server ->
@@ -150,6 +162,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Comprueba que vídeo y ubicación se envíen con las rutas y nombres de campo esperados por el backend. */
     @Test
     fun videoMultipartAndGpsUseBackendNames() = runTest {
         MockWebServer().use { server ->
@@ -185,6 +198,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Verifica que un lector o un vídeo inválido se rechacen antes de realizar peticiones de red. */
     @Test
     fun readerAndInvalidVideoCannotSendAnyRequest() = runTest {
         MockWebServer().use { server ->
@@ -212,6 +226,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Comprueba consulta con caché verificada, recuperación de red y rechazo de escrituras sin conexión. */
     @Test
     fun repositoryFallsBackToVerifiedCacheAndRecoversWithoutQueueingWrites() = runTest {
         MockWebServer().use { server ->
@@ -221,6 +236,10 @@ class HttpIntegrationTest {
             var disconnected = true
             val unreliable =
                 object : AnuarioApi by api {
+                    /**
+                     * Simula fallos de lectura controlados para comprobar la transición del repositorio a
+                     * caché local.
+                     */
                     override suspend fun characters(
                         page: Int,
                         size: Int,
@@ -265,6 +284,7 @@ class HttpIntegrationTest {
         }
     }
 
+    /** Publica una instantánea de prueba y la descarga en una caché privada verificada. */
     private suspend fun prepareSnapshot(server: MockWebServer, api: AnuarioApi): AnuCache {
         val bytes =
             snapshotFixture(

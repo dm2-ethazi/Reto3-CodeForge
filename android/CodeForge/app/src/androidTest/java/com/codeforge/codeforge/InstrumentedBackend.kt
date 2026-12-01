@@ -33,6 +33,10 @@ class InstrumentedBackend : java.io.Closeable {
     init {
         server.dispatcher =
             object : Dispatcher() {
+                /**
+                 * Enruta las peticiones del backend simulado y aplica los fallos o estados definidos por la
+                 * prueba.
+                 */
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     if (offline)
                         return json(
@@ -95,6 +99,7 @@ class InstrumentedBackend : java.io.Closeable {
         server.start()
     }
 
+    /** Valida las credenciales de prueba y devuelve el token o el error de autenticación simulado. */
     private fun loginResponse(request: RecordedRequest): MockResponse {
 
         return if (request.body.readUtf8().contains("incorrect"))
@@ -110,6 +115,7 @@ class InstrumentedBackend : java.io.Closeable {
             )
     }
 
+    /** Devuelve metadatos coherentes con la instantánea .anu generada por el backend de pruebas. */
     private fun cacheStatusResponse(): MockResponse {
 
         val snapshot = snapshot()
@@ -126,6 +132,7 @@ class InstrumentedBackend : java.io.Closeable {
         )
     }
 
+    /** Filtra y pagina los personajes simulados según los parámetros de consulta recibidos. */
     private fun listResponse(request: RecordedRequest): MockResponse {
 
         val query = request.requestUrl?.queryParameter("q").orEmpty()
@@ -148,6 +155,10 @@ class InstrumentedBackend : java.io.Closeable {
         )
     }
 
+    /**
+     * Genera la ficha JSON del personaje de prueba con los medios y la ubicación almacenados por el
+     * servidor simulado.
+     */
     fun detail(): String =
         """
                     {"id":"character",
@@ -172,19 +183,23 @@ class InstrumentedBackend : java.io.Closeable {
                     "actualizadoEn":"2026-11-30T00:00:00Z"}
                     """
 
+    /** Construye una respuesta HTTP JSON con el cuerpo y el estado solicitados. */
     private fun json(body: String, status: Int = 200) =
         MockResponse()
             .setResponseCode(status)
             .setHeader("Content-Type", "application/json")
             .setBody(body)
 
+    /** Cierra el servidor y libera los recursos del backend instrumentado. */
     override fun close() {
         server.shutdown()
     }
 
+    /** Extrae los bytes del archivo de una petición multipart para comprobar el contenido enviado por Android. */
     private fun multipartFile(request: RecordedRequest): ByteArray {
         val bytes = request.body.readByteArray()
         val boundary = request.getHeader("Content-Type")!!.substringAfter("boundary=").trim('"')
+        /** Localiza una secuencia de bytes desde el principio o desde el final del cuerpo multipart. */
         fun find(pattern: ByteArray, fromEnd: Boolean): Int {
             val range =
                 if (fromEnd) (bytes.size - pattern.size downTo 0)
@@ -196,6 +211,10 @@ class InstrumentedBackend : java.io.Closeable {
         return bytes.copyOfRange(start, end)
     }
 
+    /**
+     * Construye una instantánea MessagePack de los personajes con su hash canónico para las pruebas sin
+     * conexión.
+     */
     private fun snapshot(): ByteArray {
         val body =
             JsonObject().apply {
@@ -216,6 +235,7 @@ class InstrumentedBackend : java.io.Closeable {
         }
     }
 
+    /** Serializa recursivamente un valor JSON dentro del empaquetador MessagePack de pruebas. */
     private fun pack(packer: MessagePacker, value: JsonElement) {
         when {
             value.isJsonNull -> packer.packNil()

@@ -11,6 +11,7 @@ import com.codeforge.codeforge.data.createApi
 import com.codeforge.codeforge.data.sha256
 import kotlinx.coroutines.launch
 
+/** Contenedor de dependencias del anuario, preferencias de apariencia y señales de actualización del catálogo. */
 class AnuarioApplication : Application() {
     private val applicationScope =
         kotlinx.coroutines.CoroutineScope(
@@ -18,6 +19,7 @@ class AnuarioApplication : Application() {
         )
     val catalogueVersion = kotlinx.coroutines.flow.MutableStateFlow(0L)
 
+    /** Incrementa la versión observable del catálogo e intenta renovar la caché tras una edición remota. */
     fun onServerMutation() {
         catalogueVersion.value += 1
         val snapshot = cache()
@@ -32,6 +34,7 @@ class AnuarioApplication : Application() {
 
     val networkRecovered = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    /** Restaura la apariencia elegida y registra la notificación de disponibilidad de red. */
     override fun onCreate() {
         super.onCreate()
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
@@ -41,6 +44,7 @@ class AnuarioApplication : Application() {
         val connectivity = getSystemService(android.net.ConnectivityManager::class.java)
         connectivity.registerDefaultNetworkCallback(
             object : android.net.ConnectivityManager.NetworkCallback() {
+                /** Emite una señal de disponibilidad de red para que las pantallas puedan reintentar consultas. */
                 override fun onAvailable(network: android.net.Network) {
                     networkRecovered.tryEmit(Unit)
                 }
@@ -51,6 +55,7 @@ class AnuarioApplication : Application() {
     val session by lazy { SessionStorage(this) }
     private var cachedSnapshot: Pair<String, AnuCache>? = null
 
+    /** Obtiene la caché vinculada a la URL vigente, recreándola cuando cambia el servidor. */
     @Synchronized
     fun cache(): AnuCache {
         val endpoint = session.baseUrl
@@ -62,8 +67,10 @@ class AnuarioApplication : Application() {
                 .also { cachedSnapshot = endpoint to it }
     }
 
+    /** Crea el repositorio de consulta con la API y la caché del servidor actual. */
     fun repository() = CharacterRepository(api(), cache())
 
+    /** Crea el repositorio de escritura condicionado a la sesión editable y al modo conectado. */
     fun mediaRepository() =
         com.codeforge.codeforge.data.MediaRepository(
             api(),
@@ -72,6 +79,7 @@ class AnuarioApplication : Application() {
 
     private var cachedApi: Pair<String, com.codeforge.codeforge.data.AnuarioApi>? = null
 
+    /** Reutiliza el cliente de la URL vigente y limita el uso del token y su invalidación a ese servidor. */
     @Synchronized
     fun api(): com.codeforge.codeforge.data.AnuarioApi {
         val endpoint = session.baseUrl

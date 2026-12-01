@@ -20,20 +20,27 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException
 
+/** Pruebas del contrato HTTP de acceso, paginación, referencias multimedia y detección de servidores locales. */
 class ApiContractTest {
     private lateinit var server: MockWebServer
 
+    /** Inicia un servidor HTTP simulado y crea un cliente con token controlado para cada prueba. */
     @Before
     fun setUp() {
         server = MockWebServer()
         server.start()
     }
 
+    /** Cierra el servidor simulado y libera sus recursos tras cada prueba. */
     @After
     fun tearDown() {
         server.shutdown()
     }
 
+    /**
+     * Verifica normalización de URLs y rechazo de credenciales, consultas y fragmentos en la dirección del
+     * servidor.
+     */
     @Test
     fun `server addresses are normalized and unsafe URL components rejected`() {
         assertEquals("http://10.0.2.2:8000/api/v1/", normalizeApiUrl(" http://10.0.2.2:8000 "))
@@ -53,6 +60,7 @@ class ApiContractTest {
             .forEach { assertNull(it, normalizeApiUrl(it)) }
     }
 
+    /** Comprueba la ruta y los campos del login y que una sesión anterior no añada Authorization a la petición. */
     @Test
     fun `login follows real API contract and does not send a previous token`() = runTest {
         server.enqueue(
@@ -75,6 +83,7 @@ class ApiContractTest {
         )
     }
 
+    /** Comprueba páginas de tamaño fijo, filtros codificados y fin de paginación según la respuesta remota. */
     @Test
     fun `paging uses page and fixed size with encoded filters and stops at the last page`() =
         runTest {
@@ -102,6 +111,7 @@ class ApiContractTest {
             assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
         }
 
+    /** Verifica que un fallo al añadir una página permita repetirla sin saltar resultados. */
     @Test
     fun `failed append can retry the same page without skipping results`() = runTest {
         val source =
@@ -120,6 +130,7 @@ class ApiContractTest {
         assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
     }
 
+    /** Comprueba que una página vacía cierre la paginación aunque el total remoto anuncie páginas adicionales. */
     @Test
     fun `an empty page terminates pagination even if server reports more pages`() = runTest {
         server.enqueue(json("""{"total":10,"pagina":1,"paginas":5,"elementos":[]}"""))
@@ -132,6 +143,10 @@ class ApiContractTest {
         assertNull(server.takeRequest().requestUrl?.queryParameter("q"))
     }
 
+    /**
+     * Verifica que las miniaturas usen el servidor configurado y las referencias ausentes o inválidas no
+     * generen URLs.
+     */
     @Test
     fun `thumbnail URLs stay on configured API and missing portraits use a placeholder`() {
         val hash = "a".repeat(64)
@@ -152,6 +167,10 @@ class ApiContractTest {
         assertNull(mediaUrl("https://example.org/api/v1/", "https://untrusted.example/$hash"))
     }
 
+    /**
+     * Distingue direcciones privadas, nombres locales y hosts públicos o de loopback para decidir el
+     * permiso de LAN.
+     */
     @Test
     fun `local network permission is needed for LAN servers but not public or loopback servers`() {
         listOf(
@@ -171,9 +190,11 @@ class ApiContractTest {
             .forEach { assertFalse(it, isLocalApi(it)) }
     }
 
+    /** Prepara una respuesta HTTP JSON para el servidor simulado. */
     private fun json(body: String) =
         MockResponse().setHeader("Content-Type", "application/json").setBody(body)
 
+    /** Construye una respuesta paginada mínima con número de página, total de páginas e id controlados. */
     private fun page(page: Int, pages: Int, id: String) =
         """
                     {"total":40,

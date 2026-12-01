@@ -15,16 +15,19 @@ import com.codeforge.codeforge.R
 import com.codeforge.codeforge.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
 
+/** Pantalla de autenticación con acceso de visitante, configuración y presentación del estado de sesión. */
 class LoginFragment : ApiAccessFragment() {
     private var binding: FragmentLoginBinding? = null
     private val model: LoginViewModel by viewModels()
 
+    /** Infla el formulario de acceso y conserva su enlace de vistas hasta onDestroyView. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         state: Bundle?,
     ): View = FragmentLoginBinding.inflate(inflater, container, false).also { binding = it }.root
 
+    /** Conecta las acciones de acceso, visitante y configuración y observa el resultado de autenticación. */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
         ui.signIn.setOnClickListener { submit() }
@@ -58,6 +61,7 @@ class LoginFragment : ApiAccessFragment() {
         }
     }
 
+    /** Valida el formulario de credenciales e inicia la autenticación después de comprobar el acceso a la API. */
     private fun submit() {
         val ui = binding ?: return
         if (model.state.value.loading) return
@@ -74,6 +78,7 @@ class LoginFragment : ApiAccessFragment() {
             }
     }
 
+    /** Libera el enlace del formulario al destruirse la vista de acceso. */
     override fun onDestroyView() {
         binding = null
         super.onDestroyView()

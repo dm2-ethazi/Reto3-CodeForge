@@ -5,7 +5,9 @@ import com.codeforge.codeforge.data.MediaRejected
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/** Pruebas de límites y validaciones locales de imágenes, vídeos y ubicaciones. */
 class MediaPolicyTest {
+    /** Verifica los límites de tamaño y la necesidad de dimensiones reales positivas en las imágenes. */
     @Test
     fun imageLimitsAndActualDimensionsAreRequired() {
         listOf("image/jpeg", "image/png", "image/webp").forEach {
@@ -19,6 +21,7 @@ class MediaPolicyTest {
         assertThrows(MediaRejected::class.java) { MediaPolicy.image("image/jpeg", 0, 1, 1) }
     }
 
+    /** Comprueba que el límite de duración acepte 59 y 60 segundos y rechace 61. */
     @Test
     fun videosOf59And60SecondsAreAcceptedBut61IsRejected() {
         MediaPolicy.video("video/mp4", 100, 59_000, 640, 480)
@@ -31,6 +34,7 @@ class MediaPolicyTest {
         }
     }
 
+    /** Verifica el rechazo de vídeos demasiado grandes, formatos no admitidos o metadatos incompletos. */
     @Test
     fun oversizedUnsupportedAndUnmeasurableVideosAreRejected() {
         assertThrows(MediaRejected::class.java) {
@@ -42,6 +46,7 @@ class MediaPolicyTest {
         assertThrows(MediaRejected::class.java) { MediaPolicy.video("video/mp4", 100, 1, 0, 0) }
     }
 
+    /** Comprueba que las coordenadas ausentes, no finitas o fuera de rango no puedan guardarse. */
     @Test
     fun coordinatesRejectOutOfRangeNonFiniteAndMissingValues() {
         MediaPolicy.location(-90.0, -180.0, " South ")

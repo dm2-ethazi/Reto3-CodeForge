@@ -7,6 +7,7 @@ import com.google.gson.JsonParser
 import org.msgpack.core.MessagePack
 import org.msgpack.core.MessagePacker
 
+/** Genera un archivo MessagePack .anu de prueba con SHA-256 canónico y metadatos controlados. */
 fun snapshotFixture(people: String = "[]", version: Int = 1, total: Int? = null): ByteArray {
     val array = JsonParser.parseString(people).asJsonArray
     val body =
@@ -28,6 +29,7 @@ fun snapshotFixture(people: String = "[]", version: Int = 1, total: Int? = null)
     }
 }
 
+/** Serializa recursivamente un valor JSON en el empaquetador MessagePack de la instantánea de prueba. */
 private fun packJson(packer: MessagePacker, json: JsonElement) {
     when {
         json.isJsonNull -> packer.packNil()

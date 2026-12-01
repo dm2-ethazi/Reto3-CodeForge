@@ -27,6 +27,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import kotlinx.coroutines.launch
 
+/** Formulario de ubicación manual o GPS con permisos, precisión y guardado en la ficha del personaje. */
 class LocationFragment : ApiAccessFragment() {
     private val model: LocationViewModel by viewModels()
     private val client by lazy {
@@ -36,6 +37,7 @@ class LocationFragment : ApiAccessFragment() {
     private var precision: TextView? = null
     private val callback =
         object : LocationCallback() {
+            /** Traslada la última ubicación recibida al borrador y anuncia la precisión de la medición. */
             override fun onLocationResult(result: LocationResult) {
                 if (view == null || !tracking) return
                 result.lastLocation?.let {
@@ -48,6 +50,7 @@ class LocationFragment : ApiAccessFragment() {
             startLocation()
         }
 
+    /** Construye campos, acciones y observadores diferidos del formulario de ubicación. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -110,10 +113,12 @@ class LocationFragment : ApiAccessFragment() {
 
     private var viewLifecycleOwnerLiveSetup: (() -> Unit)? = null
 
+    /** Activa la observación preparada cuando el propietario del ciclo de vida de la vista ya existe. */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwnerLiveSetup?.invoke()
     }
 
+    /** Detiene el seguimiento activo o solicita permisos y comienza a recibir coordenadas. */
     private fun toggleLocation() {
 
         if (tracking) stopLocation()
@@ -143,6 +148,10 @@ class LocationFragment : ApiAccessFragment() {
         }
     }
 
+    /**
+     * Solicita actualizaciones GPS con precisión acorde al permiso concedido y anuncia errores de
+     * disponibilidad.
+     */
     private fun startLocation() {
         val fine =
             ContextCompat.checkSelfPermission(
@@ -182,16 +191,19 @@ class LocationFragment : ApiAccessFragment() {
             }
     }
 
+    /** Elimina el callback de ubicación y marca el seguimiento como detenido. */
     private fun stopLocation() {
         client.removeLocationUpdates(callback)
         tracking = false
     }
 
+    /** Detiene las actualizaciones de ubicación cuando la pantalla deja de estar visible. */
     override fun onStop() {
         stopLocation()
         super.onStop()
     }
 
+    /** Descarta la configuración diferida y la vista de precisión asociadas al formulario destruido. */
     override fun onDestroyView() {
         viewLifecycleOwnerLiveSetup = null
         precision = null

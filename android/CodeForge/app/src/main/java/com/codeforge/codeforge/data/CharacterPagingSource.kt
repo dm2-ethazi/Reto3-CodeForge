@@ -3,11 +3,13 @@ package com.codeforge.codeforge.data
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 
+/** Fuente de Paging que mantiene el tamaño de página y descarta personajes repetidos entre páginas. */
 class CharacterPagingSource(
     private val repository: CharacterRepository,
     private val query: String?,
     private val house: String?,
 ) : PagingSource<Int, CharacterSummary>() {
+    /** Crea la fuente paginada a partir de una API, sin configurar una caché local. */
     constructor(
         api: AnuarioApi,
         query: String?,
@@ -16,6 +18,7 @@ class CharacterPagingSource(
 
     private val seen = mutableSetOf<String>()
 
+    /** Carga la página solicitada o la primera, deduplica por id y expone el error para permitir reintentos. */
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, CharacterSummary> {
         val page = params.key ?: 1
         return clientResult<LoadResult<Int, CharacterSummary>> {
@@ -37,6 +40,7 @@ class CharacterPagingSource(
             .getOrElse { error -> LoadResult.Error(error) }
     }
 
+    /** Calcula la página más cercana al ancla visible para conservar la posición al refrescar. */
     override fun getRefreshKey(state: PagingState<Int, CharacterSummary>): Int? =
         state.anchorPosition?.let { anchor ->
             state.closestPageToPosition(anchor)?.let { page ->
@@ -44,6 +48,7 @@ class CharacterPagingSource(
             }
         }
 
+    /** Configuración del tamaño fijo usado en las peticiones del catálogo. */
     companion object {
         const val PAGE_SIZE = 20
     }

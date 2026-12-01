@@ -10,9 +10,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+/** Pruebas del cuerpo de subida por streaming y de su contrato de no repetición. */
 class StreamingFileBodyTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    /** Verifica bytes exactos, progreso creciente y marca de cuerpo de un solo uso. */
     @Test
     fun uploadStreamsExactBytesWithMonotonicProgressAndCannotBeReplayed() {
         val bytes = ByteArray(50_000) { (it % 251).toByte() }

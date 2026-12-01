@@ -23,6 +23,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
+/**
+ * Presenta tarjetas paginadas y resuelve autorretratos alternativos con concurrencia limitada.
+ *
+ * @param baseUrl URL del servidor para las miniaturas.
+ * @param scope Ámbito que controla la vida de las cargas alternativas.
+ * @param loadAutorretrato Consulta de la referencia alternativa de un personaje.
+ * @param onClick Acción que recibe el identificador de la tarjeta pulsada.
+ */
 class CharacterAdapter(
     private val baseUrl: String,
     private val scope: CoroutineScope,
@@ -30,6 +38,10 @@ class CharacterAdapter(
     private val onClick: (String) -> Unit = {},
 ) :
     PagingDataAdapter<CharacterSummary, CharacterAdapter.Holder>(Diff) {
+    /**
+     * Vistas de una tarjeta y personaje actualmente asociado para evitar cargas de retratos en celdas
+     * recicladas.
+     */
     class Holder(val ui: ItemCharacterBinding) : RecyclerView.ViewHolder(ui.root) {
         var characterId: String? = null
     }
@@ -38,9 +50,14 @@ class CharacterAdapter(
     private val autorretratos = mutableMapOf<String, String?>()
     private val pendingFallbacks = mutableMapOf<String, Job>()
 
+    /** Infla una tarjeta de personaje sin adjuntarla aún al contenedor padre. */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         Holder(ItemCharacterBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
+    /**
+     * Asocia los datos, accesibilidad y colores de casa a la tarjeta y solicita un retrato alternativo si
+     * falta.
+     */
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val character = getItem(position) ?: return
         val ui = holder.ui
@@ -66,12 +83,17 @@ class CharacterAdapter(
             loadFallbackPortrait(holder, character.id)
     }
 
+    /** Cancela las consultas de autorretratos pendientes y vacía sus resultados para permitir una nueva carga. */
     fun invalidatePortraitFallbacks() {
         pendingFallbacks.values.forEach(Job::cancel)
         pendingFallbacks.clear()
         autorretratos.clear()
     }
 
+    /**
+     * Consulta una referencia alternativa por id y solo actualiza la celda si sigue vinculada al mismo
+     * personaje.
+     */
     private fun loadFallbackPortrait(holder: Holder, id: String) {
         if (pendingFallbacks.containsKey(id)) return
         pendingFallbacks[id] =
@@ -90,6 +112,10 @@ class CharacterAdapter(
             }
     }
 
+    /**
+     * Carga la miniatura del servidor con esquinas redondeadas, transición y marcador para referencias
+     * ausentes o erróneas.
+     */
     private fun bindPortrait(holder: Holder, hash: String?) {
         val image = holder.ui.portrait
         image.load(thumbnailUrl(baseUrl, hash)) {
@@ -105,23 +131,30 @@ class CharacterAdapter(
         }
     }
 
+    /** Criterios de identidad y contenido usados para actualizar solo las tarjetas modificadas. */
     private object Diff : DiffUtil.ItemCallback<CharacterSummary>() {
+        /** Compara identificadores para determinar si ambos resúmenes representan al mismo personaje. */
         override fun areItemsTheSame(oldItem: CharacterSummary, newItem: CharacterSummary) =
             oldItem.id == newItem.id
 
+        /** Compara todos los datos del resumen para decidir si la tarjeta necesita volver a enlazarse. */
         override fun areContentsTheSame(oldItem: CharacterSummary, newItem: CharacterSummary) =
             oldItem == newItem
     }
 }
 
+/** Pie de paginación que presenta progreso o permite reintentar una carga fallida. */
 class CharacterLoadAdapter(private val retry: () -> Unit) :
     LoadStateAdapter<CharacterLoadAdapter.Holder>() {
+    /** Vistas del pie de carga y del botón de reintento de la paginación. */
     class Holder(val ui: ItemLoadStateBinding) : RecyclerView.ViewHolder(ui.root)
 
+    /** Infla el pie de paginación y conecta el botón al reintento proporcionado. */
     override fun onCreateViewHolder(parent: ViewGroup, loadState: LoadState) =
         Holder(ItemLoadStateBinding.inflate(LayoutInflater.from(parent.context), parent, false))
             .also { it.ui.retry.setOnClickListener { retry() } }
 
+    /** Muestra progreso durante la carga o mensaje y reintento cuando falla la siguiente página. */
     override fun onBindViewHolder(holder: Holder, loadState: LoadState) {
         holder.ui.progress.isVisible = loadState is LoadState.Loading
         holder.ui.retry.isVisible = loadState is LoadState.Error

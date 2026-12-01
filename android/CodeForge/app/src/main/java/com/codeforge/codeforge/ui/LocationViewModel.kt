@@ -11,6 +11,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
+/** Borrador editable de coordenadas y lugar, con precisión en metros y estado de guardado. */
 data class LocationDraft(
     val latitude: String = "",
     val longitude: String = "",
@@ -21,6 +22,7 @@ data class LocationDraft(
     val error: Throwable? = null,
 )
 
+/** Restaura o precarga la ubicación del personaje y conserva las ediciones mientras coordina su guardado. */
 class LocationViewModel(app: Application, private val saved: SavedStateHandle) :
     AndroidViewModel(app) {
     private val application = app as AnuarioApplication
@@ -48,6 +50,7 @@ class LocationViewModel(app: Application, private val saved: SavedStateHandle) :
             }
     }
 
+    /** Actualiza latitude, longitude o el nombre del lugar en el estado observable y en el estado guardado. */
     fun update(field: String, value: String) {
         saved[field] = value
         state.value =
@@ -58,12 +61,17 @@ class LocationViewModel(app: Application, private val saved: SavedStateHandle) :
             }
     }
 
+    /** Actualiza las coordenadas GPS con seis decimales y conserva la precisión recibida en metros. */
     fun coordinates(latitude: Double, longitude: Double, accuracy: Float) {
         update("latitude", String.format(Locale.ROOT, "%.6f", latitude))
         update("longitude", String.format(Locale.ROOT, "%.6f", longitude))
         state.value = state.value.copy(accuracy = accuracy)
     }
 
+    /**
+     * Valida el borrador, admite coma decimal y guarda la ubicación; publica finalización o error sin
+     * duplicar envíos.
+     */
     fun save() {
         if (state.value.busy) return
         val draft = state.value

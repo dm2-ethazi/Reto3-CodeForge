@@ -61,6 +61,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
+/** Pruebas instrumentadas de cámara, galería, vídeo, ubicación, permisos, sesión y funcionamiento sin conexión. */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class FeatureFlowTest {
@@ -71,6 +72,7 @@ class FeatureFlowTest {
     private lateinit var backend: InstrumentedBackend
     private lateinit var originalServer: String
 
+    /** Arranca el backend instrumentado y prepara la configuración y recursos necesarios para cada escenario. */
     @Before
     fun prepare() {
         originalServer = app.session.baseUrl
@@ -79,6 +81,7 @@ class FeatureFlowTest {
         app.session.clearSession()
     }
 
+    /** Cierra los recursos de prueba y restaura la configuración tras cada escenario. */
     @After
     fun cleanup() {
         app.session.clearSession()
@@ -86,6 +89,10 @@ class FeatureFlowTest {
         backend.close()
     }
 
+    /**
+     * Comprueba que denegar permisos no bloquee la importación de galería ni la introducción manual de
+     * ubicación.
+     */
     @Test
     fun aDeniedPermissionsStillAllowGalleryAndManualLocation() {
         editorSession()
@@ -124,6 +131,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Verifica captura, importación por URI y envío multipart incluso después de recrear la actividad. */
     @Test
     fun bCameraPhotoGalleryUriAndMultipartUploadWorkAfterRecreation() {
         grant(Manifest.permission.CAMERA)
@@ -175,6 +183,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Comprueba parada automática al minuto y rechazo de vídeos largos antes de realizar la subida. */
     @Test
     fun cVideoStopsAutomaticallyAtOneMinuteAndRejectsLongMetadataBeforeSending() {
         grant(Manifest.permission.CAMERA)
@@ -227,6 +236,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Verifica consultas sobre una instantánea validada y recuperación automática al volver a disponer de red. */
     @Test
     fun dOfflineQueriesAndAutomaticRecoveryUseTheVerifiedSnapshot() {
         editorSession()
@@ -256,6 +266,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Comprueba credenciales rechazadas, restricciones por rol, cierre de sesión y manejo de sesión vencida. */
     @Test
     fun eLoginRejectionRoleRestrictionsLogoutAndExpiredSessionAreHandled() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -289,6 +300,9 @@ class FeatureFlowTest {
         }
     }
 
+    /**
+     * Copia el vídeo a la galería, lo importa en el modelo y comprueba que la validación termine sin error.
+     */
     private fun importSelectedVideo(
         scenario: ActivityScenario<MainActivity>,
         model: MediaDraftViewModel,
@@ -312,22 +326,26 @@ class FeatureFlowTest {
         }
     }
 
+    /** Copia los bytes de un archivo al contenido de galería identificado por la URI de destino. */
     private fun copyToGallery(file: File, uri: android.net.Uri) {
         app.contentResolver.openOutputStream(uri)!!.use { output ->
             file.inputStream().use { it.copyTo(output) }
         }
     }
 
+    /** Guarda una sesión de prueba con rol editor para los escenarios de escritura. */
     private fun editorSession() {
         app.session.saveSession(
             LoginResponse("instrumented-fixture", 3600, "editor@example.org", "AUROR")
         )
     }
 
+    /** Concede el permiso indicado a la aplicación mediante el entorno de instrumentación. */
     private fun grant(permission: String) {
         instrumentation.uiAutomation.grantRuntimePermission(app.packageName, permission)
     }
 
+    /** Rechaza el diálogo de permiso del sistema si está visible en el dispositivo de pruebas. */
     private fun denySystemPermissionIfShown() {
         val device = UiDevice.getInstance(instrumentation)
         device
@@ -337,6 +355,7 @@ class FeatureFlowTest {
         awaitAppResumed()
     }
 
+    /** Espera a que la aplicación vuelva a estar reanudada tras una interacción con el sistema. */
     private fun awaitAppResumed() {
         await {
             var resumed = false
@@ -350,11 +369,13 @@ class FeatureFlowTest {
         }
     }
 
+    /** Pulsa el botón de interfaz que contiene la etiqueta del recurso indicado. */
     private fun button(title: Int) {
         onView(allOf(withText(title), isAssignableFrom(MaterialButton::class.java)))
             .perform(scrollTo(), click())
     }
 
+    /** Obtiene desde la actividad de prueba el fragmento activo del host de navegación. */
     private fun currentFragment(scenario: ActivityScenario<MainActivity>): Fragment? {
         var fragment: Fragment? = null
         scenario.onActivity { activity ->
@@ -366,6 +387,7 @@ class FeatureFlowTest {
         return fragment
     }
 
+    /** Obtiene el ViewModel del tipo solicitado asociado al fragmento activo de la actividad instrumentada. */
     private inline fun <reified T : ViewModel> viewModel(
         scenario: ActivityScenario<MainActivity>
     ): T {
@@ -376,6 +398,7 @@ class FeatureFlowTest {
         return value!!
     }
 
+    /** Consulta el número de elementos que presenta el adaptador del catálogo en la actividad de prueba. */
     private fun listCount(scenario: ActivityScenario<MainActivity>): Int {
         var count = 0
         scenario.onActivity {
@@ -384,6 +407,7 @@ class FeatureFlowTest {
         return count
     }
 
+    /** Abre la ficha de un personaje desde el catálogo del escenario instrumentado. */
     private fun openDetail(scenario: ActivityScenario<MainActivity>) {
         await { listCount(scenario) > 0 }
         onView(withText("Fixture")).perform(click())
@@ -393,6 +417,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Espera a que el texto exista en la jerarquía accesible de la interfaz. */
     private fun awaitTextExists(text: String) {
         await {
             try {
@@ -406,6 +431,7 @@ class FeatureFlowTest {
         }
     }
 
+    /** Evalúa periódicamente el predicado hasta que se cumpla o transcurra el límite en milisegundos. */
     private fun await(timeout: Long = 20_000, predicate: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + timeout
         while (SystemClock.elapsedRealtime() < deadline) {
@@ -415,6 +441,7 @@ class FeatureFlowTest {
         fail("Timed out waiting for an instrumented state")
     }
 
+    /** Crea una variante temporal del vídeo con duración ampliada para ejercitar el rechazo por metadatos. */
     private fun stretchVideo(input: File): File {
         val output = File.createTempFile("long-test-", ".mp4", app.cacheDir)
         val extractor = MediaExtractor()

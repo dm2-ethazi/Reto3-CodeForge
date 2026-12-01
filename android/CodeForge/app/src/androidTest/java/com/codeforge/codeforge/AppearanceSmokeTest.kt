@@ -16,8 +16,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** Prueba instrumentada de presentación del catálogo en los temas claro y oscuro. */
 @RunWith(AndroidJUnit4::class)
 class AppearanceSmokeTest {
+    /** Comprueba que el servidor configurado permita listar personajes con ambas apariencias. */
     @Test
     fun configuredServerListsCharactersInBothThemes() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -41,6 +43,9 @@ class AppearanceSmokeTest {
         }
     }
 
+    /**
+     * Espera a que el catálogo tenga contenido y guarda una captura identificada con el nombre del tema.
+     */
     private fun verifyAndCapture(
         scenario: ActivityScenario<MainActivity>,
         app: AnuarioApplication,

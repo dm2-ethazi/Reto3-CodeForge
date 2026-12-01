@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
+/** Pruebas de compatibilidad MessagePack, integridad .anu y conservación de la última caché válida. */
 class CacheCodecTest {
     @get:Rule val temporary = TemporaryFolder()
     // Reference produced with Python msgpack.packb(use_bin_type=True), independently of the Java
@@ -35,6 +36,7 @@ class CacheCodecTest {
                     "MTQ3NzA4OWY5MTZiOTIwODZhMg=="
             )
 
+    /** Comprueba la compatibilidad con el formato producido en Python y con el ETag del archivo completo. */
     @Test
     fun pythonEnvelopeAndFullFileEtagAreCompatible() {
         val snapshot = AnuCodec.decode(fixture, "\"${sha256(fixture)}\"")
@@ -45,6 +47,7 @@ class CacheCodecTest {
         assertFalse(snapshot.isStale(Instant.parse("2026-11-30T12:00:00Z")))
     }
 
+    /** Verifica que las sumas incorrectas y los archivos truncados se rechacen como caché corrupta. */
     @Test
     fun invalidChecksumsAndTruncatedFilesAreRejected() {
         listOf(fixture.copyOf(12), fixture + byteArrayOf(0), byteArrayOf()).forEach {
@@ -56,6 +59,7 @@ class CacheCodecTest {
         }
     }
 
+    /** Comprueba que una descarga corrupta no sobrescriba la instantánea previamente verificada. */
     @Test
     fun corruptDownloadDoesNotReplaceVerifiedFile() = runTest {
         MockWebServer().use { server ->
@@ -63,6 +67,10 @@ class CacheCodecTest {
             val api = createApi(server.url("/api/v1/").toString()) { null }
             val cache = AnuCache(temporary.root, "fixture-server")
             val original = AnuCodec.decode(fixture)
+            /**
+             * Construye los metadatos HTTP de estado con el hash solicitado para controlar la descarga
+             * simulada.
+             */
             fun metadata(hash: String) =
                 MockResponse()
                     .setHeader("Content-Type", "application/json")
@@ -89,6 +97,7 @@ class CacheCodecTest {
         }
     }
 
+    /** Valida una instantánea real cuando se proporciona mediante la configuración opcional de la prueba. */
     @Test
     fun snapshotFromConfiguredServerCanBeDecodedWhenProvided() {
         val path = System.getenv("ANU_VERIFY_FILE")

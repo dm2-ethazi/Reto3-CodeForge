@@ -6,7 +6,14 @@ import android.net.Uri
 import java.io.File
 import java.io.IOException
 
+/** Inspección de medios locales e importación acotada de contenido seleccionado por el usuario. */
 object LocalMedia {
+    /**
+     * Extrae duración en milisegundos, MIME y dimensiones, valida los límites y libera el lector
+     * multimedia.
+     *
+     * @throws MediaRejected Si el archivo no es un vídeo MP4 válido dentro de los límites permitidos.
+     */
     fun videoMetadata(file: File): VideoMetadata {
         if (!file.isFile || file.length() !in 1..MediaPolicy.VIDEO_MAX_BYTES)
             throw MediaRejected(MediaIssue.VIDEO)
@@ -50,6 +57,7 @@ object LocalMedia {
         }
     }
 
+    /** Lee solo los metadatos de imagen y devuelve su MIME tras validar formato, tamaño y dimensiones. */
     fun imageMime(file: File): String {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, options)
@@ -57,6 +65,14 @@ object LocalMedia {
         return requireNotNull(options.outMimeType)
     }
 
+    /**
+     * Copia una URI content a un archivo temporal privado y elimina copias incompletas si falla.
+     *
+     * @param context Contexto cuyo ContentResolver abre la URI.
+     * @param uri Contenido seleccionado por el usuario; solo se admite el esquema content.
+     * @param maxBytes Límite de bytes que puede tener la copia.
+     * @return Archivo de borrador creado dentro del directorio captures de la caché.
+     */
     fun copyFromUri(context: Context, uri: Uri, maxBytes: Long): File {
         require(uri.scheme == "content") { "Only content URIs are accepted" }
         val directory = File(context.cacheDir, "captures").apply { mkdirs() }
@@ -77,6 +93,7 @@ object LocalMedia {
     }
 }
 
+/** Copia por bloques sin cerrar los flujos y rechaza contenido vacío o superior a [maxBytes]. */
 private fun copyBounded(source: java.io.InputStream, target: java.io.OutputStream, maxBytes: Long) {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var total = 0L

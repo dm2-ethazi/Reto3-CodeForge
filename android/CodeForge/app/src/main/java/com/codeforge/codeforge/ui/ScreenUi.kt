@@ -13,8 +13,10 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 
+/** Convierte una distancia en dp a píxeles enteros usando la densidad del contexto. */
 fun Context.dp(value: Int): Int = (resources.displayMetrics.density * value).toInt()
 
+/** Crea un contenedor vertical con los márgenes comunes de los formularios del anuario. */
 fun Context.form(): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
@@ -26,12 +28,17 @@ fun Context.form(): LinearLayout =
             )
     }
 
+/** Envuelve el formulario en un contenedor desplazable que rellena el área visible. */
 fun Context.scroll(content: LinearLayout): NestedScrollView =
     NestedScrollView(this).apply {
         isFillViewport = true
         addView(content)
     }
 
+/**
+ * Añade texto al formulario y lo devuelve; los encabezados reciben tipografía, acento y semántica accesible
+ * propios.
+ */
 fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView =
     TextView(context).also {
         it.text = value
@@ -58,6 +65,7 @@ fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView 
             )
     }
 
+/** Añade y devuelve un botón con tamaño táctil mínimo, estilo según la acción y callback de pulsación. */
 fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
     MaterialButton(context).also {
         it.setText(title)
@@ -92,6 +100,7 @@ fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
         addView(it)
     }
 
+/** Añade un campo Material con etiqueta y tipo de entrada configurados, y devuelve el editor de texto. */
 fun LinearLayout.input(
     title: Int,
     type: Int = android.text.InputType.TYPE_CLASS_TEXT,
@@ -112,6 +121,7 @@ fun LinearLayout.input(
     return edit
 }
 
+/** Marca la vista como región accesible de actualización cortés y actualiza el texto solo si ha cambiado. */
 fun View.announceStatus(value: CharSequence) {
     accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     if (this is TextView && text.toString() != value.toString()) text = value

@@ -12,7 +12,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.HttpException
 
+/** Pruebas de permisos por rol, límites de credenciales e invalidación de sesión según la respuesta HTTP. */
 class SessionPolicyTest {
+    /** Comprueba que los roles desconocidos o ausentes reciban exclusivamente permisos de lectura. */
     @Test
     fun rolesFailClosed() {
         listOf(null, "VISITANTE", "LECTOR", "unknown", "").forEach {
@@ -21,6 +23,7 @@ class SessionPolicyTest {
         listOf("ADMIN", "AUROR", "EDITOR").forEach { assertTrue(AccountRole.fromApi(it).canEdit) }
     }
 
+    /** Verifica formato de correo y límites de longitud de las credenciales aceptadas por el cliente. */
     @Test
     fun credentialsHaveContractLimits() {
         assertTrue(validCredentials(" reader@example.org ", "a"))
@@ -29,6 +32,7 @@ class SessionPolicyTest {
         assertFalse(validCredentials("reader@example.org", "a".repeat(129)))
     }
 
+    /** Comprueba que HTTP 401 invalide la sesión y HTTP 403 conserve el token de la cuenta autenticada. */
     @Test
     fun unauthorizedClearsSessionButForbiddenDoesNot() = runTest {
         MockWebServer().use { server ->

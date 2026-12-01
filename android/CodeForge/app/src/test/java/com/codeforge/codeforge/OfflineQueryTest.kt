@@ -7,6 +7,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Pruebas de búsqueda local y validación del contenido de instantáneas sin conexión. */
 class OfflineQueryTest {
     private val people =
         """[
@@ -14,6 +15,7 @@ class OfflineQueryTest {
         {"id":"a","nombre":"Álvaro","casa":"Gryffindor","alias":null,"medios":{"retrato":null}}
     ]"""
 
+    /** Verifica búsqueda normalizada en nombre, alias y descripción junto con el filtro de casa. */
     @Test
     fun offlineSearchSupportsAccentsAliasesDescriptionsAndHouseFilters() {
         val snapshot = AnuCodec.decode(snapshotFixture(people))
@@ -28,6 +30,10 @@ class OfflineQueryTest {
         assertThrows(IllegalArgumentException::class.java) { snapshot.page(0, 1, null, null) }
     }
 
+    /**
+     * Comprueba versión, total, campos obligatorios y ausencia de identificadores duplicados al decodificar
+     * .anu.
+     */
     @Test
     fun versionCountRequiredFieldsAndDuplicateIdsAreVerified() {
         assertThrows(IOException::class.java) {

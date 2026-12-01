@@ -20,8 +20,10 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
 
+/** Credenciales de acceso con los nombres de campo que espera el servidor: correo y clave. */
 data class Credentials(val correo: String, val clave: String)
 
+/** Token de acceso, duración en segundos e identidad devueltos al autenticar una cuenta. */
 data class LoginResponse(
     @SerializedName("access_token") val accessToken: String,
     @SerializedName("expires_in") val expiresIn: Long,
@@ -29,6 +31,7 @@ data class LoginResponse(
     val rol: String,
 )
 
+/** Datos de una tarjeta del catálogo, incluida la referencia opcional del retrato. */
 data class CharacterSummary(
     val id: String,
     val nombre: String,
@@ -37,6 +40,7 @@ data class CharacterSummary(
     val retrato: String?,
 )
 
+/** Página del catálogo con número de página, total de páginas y resúmenes de personajes. */
 data class CharacterPage(
     val total: Int,
     val pagina: Int,
@@ -44,37 +48,62 @@ data class CharacterPage(
     val elementos: List<CharacterSummary>,
 )
 
+/** Contrato Retrofit de la API configurada para autenticación, catálogo, medios y caché .anu. */
 interface AnuarioApi {
+    /** Guarda la ubicación muggle de [id] y devuelve la ficha actualizada. Requiere permiso de edición. */
     @PUT("characters/{id}/ubicacion")
     suspend fun saveLocation(
         @Path("id") id: String,
         @Body location: MuggleLocation,
     ): CharacterDetail
 
+    /** Envía el vídeo multipart de [id] y devuelve la ficha actualizada. [file] debe usar el campo archivo. */
     @Multipart
     @POST("characters/{id}/video")
     suspend fun uploadVideo(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail
 
+    /**
+     * Envía el autorretrato multipart de [id] y devuelve la ficha actualizada. [file] debe usar el campo
+     * archivo.
+     */
     @Multipart
     @POST("characters/{id}/imagen")
     suspend fun uploadImage(@Path("id") id: String, @Part file: MultipartBody.Part): CharacterDetail
 
+    /** Consulta la versión, fecha y suma de comprobación de la instantánea publicada. */
     @GET("cache/anu/estado") suspend fun cacheStatus(): CacheMetadata
 
+    /**
+     * Descarga la instantánea .anu o devuelve HTTP 304 si coincide [etag]. El consumidor debe cerrar el
+     * cuerpo.
+     */
     @Streaming
     @GET("cache/anu")
     suspend fun snapshot(@Header("If-None-Match") etag: String?): Response<ResponseBody>
 
+    /** Obtiene la ficha completa del personaje identificado por [id]. */
     @GET("characters/{id}") suspend fun character(@Path("id") id: String): CharacterDetail
 
+    /** Abre el contenido multimedia identificado por [hash]. El consumidor debe cerrar el cuerpo de respuesta. */
     @Streaming
     @GET("media/{hash}")
     suspend fun media(@Path("hash") hash: String): ResponseBody
 
+    /** Consulta /health en la raíz del servidor para comprobar su disponibilidad. */
     @GET("/health") suspend fun health(): HealthStatus
 
+    /** Solicita un token con [credentials]; esta petición se envía sin reutilizar un token anterior. */
     @POST("auth/token") suspend fun login(@Body credentials: Credentials): LoginResponse
 
+    /**
+     * Obtiene una página ordenada por nombre con filtros opcionales de texto, casa y rol.
+     *
+     * @param page Número de página, empezando en uno.
+     * @param size Cantidad solicitada mediante el parámetro tamano.
+     * @param query Texto de búsqueda; null omite el filtro.
+     * @param house Casa que se desea consultar; null incluye todas.
+     * @param role Rol del personaje; null incluye todos.
+     */
     @GET("characters?orden=nombre")
     suspend fun characters(
         @Query("page") page: Int,
@@ -85,12 +114,18 @@ interface AnuarioApi {
     ): CharacterPage
 }
 
+/** Estado del servicio, versión opcional y resultados de sus dependencias. */
 data class HealthStatus(
     val estado: String,
     val version: String?,
     val dependencias: Map<String, Any>?,
 )
 
+/**
+ * Normaliza una URL HTTP(S) y añade /api/v1/ cuando no tiene ruta.
+ *
+ * @return URL terminada en barra, o null si es inválida o contiene credenciales, consulta o fragmento.
+ */
 fun normalizeApiUrl(value: String): String? {
     val url = value.trim().toHttpUrlOrNull() ?: return null
     val hasUserInfo = url.username.isNotEmpty() || url.password.isNotEmpty()
@@ -104,6 +139,7 @@ fun normalizeApiUrl(value: String): String? {
             .toString()
 }
 
+/** Indica si el host pertenece a una red privada o tiene nombre local; excluye los nombres de loopback. */
 fun isLocalApi(baseUrl: String): Boolean {
     val host = baseUrl.toHttpUrlOrNull()?.host ?: return false
     return privateIpv4.containsMatchIn(host) || isLocalName(host) || isLocalIpv6(host)
@@ -111,14 +147,24 @@ fun isLocalApi(baseUrl: String): Boolean {
 
 private val privateIpv4 = Regex("^(10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|192\\.168\\.|169\\.254\\.)")
 
+/** Reconoce dominios .local, .lan y nombres simples distintos de localhost. */
 private fun isLocalName(host: String): Boolean =
     host.endsWith(".local") ||
         host.endsWith(".lan") ||
         (host.none { it == '.' || it == ':' } && host != "localhost")
 
+/** Reconoce los prefijos IPv6 locales fc, fd y fe80 usados por la comprobación de acceso a la LAN. */
 private fun isLocalIpv6(host: String): Boolean =
     host.contains(':') && listOf("fc", "fd", "fe80").any { host.startsWith(it) }
 
+/**
+ * Construye el cliente Retrofit para el servidor configurado.
+ *
+ * El token solo se adjunta a rutas de la misma base y se omite al iniciar sesión.
+ * @param baseUrl URL base válida y terminada en barra.
+ * @param onUnauthorized Acción ejecutada ante un 401 fuera del inicio de sesión.
+ * @param token Proveedor del token vigente, consultado en cada petición.
+ */
 fun createApi(baseUrl: String, onUnauthorized: () -> Unit = {}, token: () -> String?): AnuarioApi {
     val endpoint = requireNotNull(baseUrl.toHttpUrlOrNull())
     val client =
@@ -163,9 +209,14 @@ fun createApi(baseUrl: String, onUnauthorized: () -> Unit = {}, token: () -> Str
         .create(AnuarioApi::class.java)
 }
 
+/** Construye la URL de miniatura en [baseUrl]; devuelve null si [hash] no es una referencia multimedia válida. */
 fun thumbnailUrl(baseUrl: String, hash: String?): String? =
     mediaHash(hash)?.let { "${baseUrl}media/$it/miniatura" }
 
+/**
+ * Extrae un hash hexadecimal de 64 caracteres, solo o con prefijo /media/; devuelve null para otras
+ * referencias.
+ */
 fun mediaHash(reference: String?): String? =
     reference
         ?.let { MEDIA_REFERENCE.matchEntire(it)?.groupValues?.get(1) }

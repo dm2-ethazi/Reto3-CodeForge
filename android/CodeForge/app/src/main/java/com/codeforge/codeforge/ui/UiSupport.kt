@@ -22,6 +22,7 @@ val Fragment.application: AnuarioApplication
 /** Un par de colores legible: acento de casa sobre el que se puede escribir. */
 class Accent(val background: Int, val foreground: Int)
 
+/** Devuelve el recurso de color asociado a la casa, o ceniza para una casa desconocida o ausente. */
 fun houseAccentColor(house: String?): Int =
     when (house) {
         "Gryffindor" -> R.color.gryffindor
@@ -31,6 +32,7 @@ fun houseAccentColor(house: String?): Int =
         else -> R.color.ash
     }
 
+/** Resuelve el color de la casa y el tono de texto que ofrece mayor contraste con él. */
 fun houseAccent(context: Context, house: String?): Accent =
     readableAccent(context, houseAccentColor(house))
 
@@ -77,6 +79,7 @@ fun Chip.applyHouseAccent(colorRes: Int) {
     )
 }
 
+/** Navega al destino con transición y vacía la pila previa para establecer una nueva raíz de sesión. */
 fun Fragment.resetNavigation(destination: Int) {
     val controller = findNavController()
     val animations = screenTransitionOptions()
@@ -94,6 +97,7 @@ fun Fragment.resetNavigation(destination: Int) {
     )
 }
 
+/** Abre [destination] con los argumentos opcionales y las animaciones comunes de avance y retorno. */
 fun Fragment.navigateWithTransition(destination: Int, args: android.os.Bundle? = null) {
     findNavController().navigate(
         destination,
@@ -102,6 +106,7 @@ fun Fragment.navigateWithTransition(destination: Int, args: android.os.Bundle? =
     )
 }
 
+/** Construye las animaciones compartidas al entrar, salir y volver atrás entre pantallas. */
 private fun screenTransitionOptions(): NavOptions =
     NavOptions.Builder()
         .setEnterAnim(R.anim.screen_enter)
@@ -110,6 +115,10 @@ private fun screenTransitionOptions(): NavOptions =
         .setPopExitAnim(R.anim.screen_pop_exit)
         .build()
 
+/**
+ * Traduce errores de medios, HTTP y red a un mensaje de interfaz, priorizando el mensaje estructurado del
+ * servidor.
+ */
 fun Throwable.userMessage(context: Context): String {
     if (this is com.codeforge.codeforge.data.MediaRejected)
         return context.getString(

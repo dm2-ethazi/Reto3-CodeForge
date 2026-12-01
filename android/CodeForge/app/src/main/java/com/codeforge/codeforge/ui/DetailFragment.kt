@@ -43,6 +43,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Carga la ficha cuyo identificador está en el estado guardado y conserva los datos durante los refrescos. */
 class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
     val characterId: String = requireNotNull(saved["characterId"])
     private val application = app as AnuarioApplication
@@ -54,11 +55,13 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
         refresh()
     }
 
+    /** Solicita la ficha actualizada mediante el controlador que evita cargas simultáneas. */
     fun refresh() {
         request.load { application.repository().detail(characterId) }
     }
 }
 
+/** Presenta la ficha, sus acciones de edición y el vídeo con controles, repetición y pantalla completa. */
 class DetailFragment : ApiAccessFragment() {
     private val model: DetailViewModel by viewModels()
     private var content: LinearLayout? = null
@@ -78,6 +81,10 @@ class DetailFragment : ApiAccessFragment() {
     private val controlsHandler = Handler(Looper.getMainLooper())
     private val updateControls =
         object : Runnable {
+            /**
+             * Sincroniza tiempo y barra de búsqueda con el reproductor y programa la próxima actualización
+             * de controles.
+             */
             override fun run() {
                 val mediaPlayer = player ?: return
                 if (mediaPlayer.isPlaying) {
@@ -88,6 +95,7 @@ class DetailFragment : ApiAccessFragment() {
             }
         }
 
+    /** Crea el formulario desplazable donde se renderiza la ficha. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -97,6 +105,7 @@ class DetailFragment : ApiAccessFragment() {
         return requireContext().scroll(form)
     }
 
+    /** Observa la ficha mientras la vista está iniciada y reconstruye su presentación con cada estado. */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -105,6 +114,7 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Reconstruye la ficha con carga, errores, datos y acciones acordes al modo conectado o sin conexión. */
     private fun render(state: ScreenState<CharacterDetail>) {
         val form = content ?: return
         releasePlayer()
@@ -134,6 +144,10 @@ class DetailFragment : ApiAccessFragment() {
         renderVideo(form, person, offline)
     }
 
+    /**
+     * Descarga el vídeo de una ficha conectada y crea su superficie y controles; informa si no está
+     * disponible.
+     */
     private fun renderVideo(form: LinearLayout, person: CharacterDetail, offline: Boolean) {
         val hash = mediaHash(person.medios?.video)
         videoLoad?.cancel()
@@ -199,6 +213,7 @@ class DetailFragment : ApiAccessFragment() {
                     button.alpha = 0.5f
                     texture.surfaceTextureListener =
                         object : TextureView.SurfaceTextureListener {
+                            /** Guarda la superficie del reproductor integrado y prepara el archivo descargado. */
                             override fun onSurfaceTextureAvailable(
                                 surfaceTexture: SurfaceTexture,
                                 width: Int,
@@ -208,17 +223,26 @@ class DetailFragment : ApiAccessFragment() {
                                 prepareVideo(file, surfaceTexture, form)
                             }
 
+                            /** Reajusta la textura integrada a las dimensiones notificadas por la superficie. */
                             override fun onSurfaceTextureSizeChanged(
                                 surface: SurfaceTexture,
                                 width: Int,
                                 height: Int,
                             ) = fitVideo(texture, width, height)
 
+                            /**
+                             * Libera el reproductor integrado si no está activo en pantalla completa y
+                             * permite liberar la textura.
+                             */
                             override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
                                 if (!fullscreenActive) releasePlayer()
                                 return true
                             }
 
+                            /**
+                             * Recibe cada actualización de textura sin trabajo adicional; el reproductor
+                             * gestiona el contenido.
+                             */
                             override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
                         }
                     button.setOnClickListener { togglePlayback() }
@@ -233,6 +257,10 @@ class DetailFragment : ApiAccessFragment() {
             form.label("${getString(R.string.video_label)}: ${getString(R.string.not_available)}")
     }
 
+    /**
+     * Prepara el archivo de forma asíncrona, activa el bucle y habilita los controles cuando el reproductor
+     * está listo.
+     */
     private fun prepareVideo(file: File, texture: SurfaceTexture, form: LinearLayout) {
         val mediaPlayer = player ?: return
         try {
@@ -270,6 +298,10 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /**
+     * Crea controles de pausa, avance, tiempos y pantalla completa con colores del tema y estado del
+     * reproductor.
+     */
     private fun createVideoControls(fullscreen: Boolean): LinearLayout {
         val context = requireContext()
         val row =
@@ -331,12 +363,18 @@ class DetailFragment : ApiAccessFragment() {
                 layoutParams = LinearLayout.LayoutParams(0, context.dp(40), 1f)
                 setOnSeekBarChangeListener(
                     object : SeekBar.OnSeekBarChangeListener {
+                        /**
+                         * Actualiza el tiempo mostrado al arrastrar la barra sin adelantar todavía el
+                         * reproductor.
+                         */
                         override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                             if (fromUser) currentTime?.text = formatTime(value)
                         }
 
+                        /** Recibe el inicio del arrastre sin pausar ni modificar la reproducción. */
                         override fun onStartTrackingTouch(bar: SeekBar) = Unit
 
+                        /** Mueve la reproducción a la posición elegida al terminar el arrastre. */
                         override fun onStopTrackingTouch(bar: SeekBar) {
                             player?.seekTo(bar.progress)
                         }
@@ -386,6 +424,10 @@ class DetailFragment : ApiAccessFragment() {
         return row
     }
 
+    /**
+     * Abre un diálogo inmersivo y transfiere el reproductor a su textura; al cerrarlo restaura superficie y
+     * controles.
+     */
     private fun showFullscreen() {
         if (fullscreenDialog?.isShowing == true) return
         val inlinePlay = controlPlayButton
@@ -436,16 +478,22 @@ class DetailFragment : ApiAccessFragment() {
         )
         texture.surfaceTextureListener =
             object : TextureView.SurfaceTextureListener {
+                /** Activa la pantalla completa y conecta su superficie al reproductor existente. */
                 override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
                     fullscreenActive = true
                     attachPlayerSurface(surface)
                 }
 
+                /** Recalcula el encaje del vídeo en pantalla completa usando las dimensiones del contenido. */
                 override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
                     val mediaPlayer = player ?: return
                     fitVideo(texture, mediaPlayer.videoWidth, mediaPlayer.videoHeight)
                 }
 
+                /**
+                 * Descarta la textura de pantalla completa y vuelve a conectar la superficie integrada si
+                 * procede.
+                 */
                 override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
                     fullscreenTexture = null
                     if (fullscreenActive) {
@@ -455,6 +503,10 @@ class DetailFragment : ApiAccessFragment() {
                     return true
                 }
 
+                /**
+                 * Recibe cada actualización de textura sin trabajo adicional; el reproductor gestiona el
+                 * contenido.
+                 */
                 override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
             }
         dialog.setContentView(root)
@@ -485,6 +537,7 @@ class DetailFragment : ApiAccessFragment() {
         dialog.show()
     }
 
+    /** Conecta el reproductor a una nueva superficie y libera la anterior sin reiniciar el contenido. */
     private fun attachPlayerSurface(surfaceTexture: SurfaceTexture) {
         val mediaPlayer = player ?: return
         val nextSurface = Surface(surfaceTexture)
@@ -493,6 +546,7 @@ class DetailFragment : ApiAccessFragment() {
         videoSurface = nextSurface
     }
 
+    /** Escala la textura alrededor de su centro para encajar la relación de aspecto del vídeo sin deformarlo. */
     private fun fitVideo(texture: TextureView, videoWidth: Int, videoHeight: Int) {
         if (videoWidth <= 0 || videoHeight <= 0) return
         texture.post {
@@ -510,6 +564,7 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Alterna entre reproducción y pausa y actualiza los iconos si el reproductor está en un estado válido. */
     private fun togglePlayback() {
         val mediaPlayer = player ?: return
         try {
@@ -525,17 +580,23 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Sincroniza los iconos central y de controles con el estado de reproducción indicado. */
     private fun updatePlayButtons(playing: Boolean) {
         val icon = if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
         playButton?.setImageResource(icon)
         controlPlayButton?.setImageResource(icon)
     }
 
+    /** Convierte milisegundos en minutos y segundos con formato m:ss, tratando valores negativos como cero. */
     private fun formatTime(milliseconds: Int): String {
         val seconds = milliseconds.coerceAtLeast(0) / 1000
         return "%d:%02d".format(seconds / 60, seconds % 60)
     }
 
+    /**
+     * Detiene actualizaciones, cierra la pantalla completa y libera reproductor, superficies y referencias
+     * de controles.
+     */
     private fun releasePlayer() {
         controlsHandler.removeCallbacks(updateControls)
         fullscreenDialog?.dismiss()
@@ -555,6 +616,14 @@ class DetailFragment : ApiAccessFragment() {
         fullscreenActive = false
     }
 
+    /**
+     * Reutiliza o descarga el MP4 del servidor en IO, con límite de 50 MiB y eliminación de descargas
+     * incompletas.
+     *
+     * @param hash Identificador multimedia validado por la ficha.
+     * @return Archivo local completo disponible para el reproductor.
+     * @throws IOException Si el contenido está vacío, supera el límite o no puede guardarse.
+     */
     private suspend fun downloadVideo(hash: String): File =
         withContext(Dispatchers.IO) {
             val directory = File(requireContext().cacheDir, "media").apply { mkdirs() }
@@ -589,6 +658,10 @@ class DetailFragment : ApiAccessFragment() {
             }
     }
 
+    /**
+     * Añade acciones de foto, vídeo y ubicación para sesiones editoras conectadas y marca la ficha para
+     * refrescar al volver.
+     */
     private fun renderEditActions(form: LinearLayout, person: CharacterDetail, offline: Boolean) {
         if (application.session.canEdit && !offline) {
             form.action(R.string.photo_label) {
@@ -624,6 +697,7 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Presenta el nombre y el autorretrato o retrato de la ficha con un marcador si no puede cargar el medio. */
     private fun renderInformation(form: LinearLayout, person: CharacterDetail, offline: Boolean) {
         form.label(person.nombre, true)
         val image =
@@ -659,7 +733,12 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Añade los datos descriptivos, editoriales y geográficos con un texto alternativo para campos vacíos. */
     private fun renderFields(form: LinearLayout, person: CharacterDetail) {
+        /**
+         * Añade una etiqueta y su valor, sustituyendo ausencias o texto vacío por el mensaje de dato no
+         * disponible.
+         */
         fun field(title: Int, value: String?) {
             form.label(
                 "${getString(title)}: ${value?.takeIf { it.isNotBlank() } ?: getString(R.string.not_available)}"
@@ -691,11 +770,13 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Libera el reproductor al dejar de estar visible la pantalla. */
     override fun onStop() {
         releasePlayer()
         super.onStop()
     }
 
+    /** Consume las marcas de edición al volver y solicita una nueva ficha con posibilidad de reintentar la red. */
     override fun onResume() {
         super.onResume()
         val saved = findNavController().currentBackStackEntry?.savedStateHandle
@@ -706,6 +787,7 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
+    /** Cancela la descarga de vídeo, libera la reproducción y descarta el formulario destruido. */
     override fun onDestroyView() {
         videoLoad?.cancel()
         videoLoad = null

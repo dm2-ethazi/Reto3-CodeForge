@@ -36,6 +36,7 @@ import com.codeforge.codeforge.data.clientResult
 import java.io.File
 import kotlinx.coroutines.launch
 
+/** Graba o importa un vídeo de presentación, muestra su borrador y coordina el envío con límite de un minuto. */
 class VideoFragment : ApiAccessFragment() {
     private val model: MediaDraftViewModel by viewModels()
     private var provider: ProcessCameraProvider? = null
@@ -58,6 +59,10 @@ class VideoFragment : ApiAccessFragment() {
             else status?.announceStatus(getString(R.string.video_permission_help))
         }
 
+    /**
+     * Construye el formulario con cámara, reproductor de borrador, estado y acciones de grabación e
+     * importación.
+     */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -111,6 +116,10 @@ class VideoFragment : ApiAccessFragment() {
         return requireContext().scroll(form)
     }
 
+    /**
+     * Observa selección y subida para alternar cámara y reproducción, actualizar controles y volver tras
+     * completar el envío.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -156,12 +165,17 @@ class VideoFragment : ApiAccessFragment() {
         }
     }
 
+    /** Comprueba que estén concedidos tanto el permiso de cámara como el de micrófono. */
     private fun hasRecordingPermissions(): Boolean =
         listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO).all {
             ContextCompat.checkSelfPermission(requireContext(), it) ==
                 PackageManager.PERMISSION_GRANTED
         }
 
+    /**
+     * Exige una sesión editable conectada y obtiene los permisos de cámara y audio antes de iniciar la
+     * captura.
+     */
     private fun requestCamera() {
         if (!application.session.canEdit || application.cache().use.value.offline) {
             status?.announceStatus(getString(R.string.edit_unavailable))
@@ -172,6 +186,7 @@ class VideoFragment : ApiAccessFragment() {
             permission.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
     }
 
+    /** Vincula cámara frontal, vista previa y grabador SD al ciclo de vida si la pantalla sigue activa. */
     private fun startCamera() {
         if (view == null || recording != null) return
         val future = ProcessCameraProvider.getInstance(requireContext())
@@ -218,6 +233,7 @@ class VideoFragment : ApiAccessFragment() {
         )
     }
 
+    /** Detiene una grabación activa o inicia una nueva si hay permisos y no existe un borrador seleccionado. */
     private fun toggleRecording() {
         when {
             recording != null -> recording?.stop()
@@ -227,6 +243,7 @@ class VideoFragment : ApiAccessFragment() {
         }
     }
 
+    /** Inicia una captura MP4 con audio, límites de duración y tamaño, y borra el temporal si el inicio falla. */
     private fun beginRecording(activeRecorder: Recorder) {
         if (
             ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) !=
@@ -260,6 +277,10 @@ class VideoFragment : ApiAccessFragment() {
             }
     }
 
+    /**
+     * Actualiza el temporizador y procesa el cierre, conservando capturas válidas incluso al alcanzar el
+     * límite.
+     */
     private fun onRecordingEvent(event: VideoRecordEvent, file: File) {
         when (event) {
             is VideoRecordEvent.Start -> {
@@ -299,6 +320,10 @@ class VideoFragment : ApiAccessFragment() {
         }
     }
 
+    /**
+     * Cancela temporizador, descarta una captura en curso y detiene cámara y reproducción al ocultarse la
+     * pantalla.
+     */
     override fun onStop() {
         discardRecording = true
         recordingTimer?.cancel()
@@ -311,6 +336,7 @@ class VideoFragment : ApiAccessFragment() {
         super.onStop()
     }
 
+    /** Libera referencias a la previsualización, al reproductor y al texto de estado. */
     override fun onDestroyView() {
         preview = null
         player = null
@@ -322,6 +348,7 @@ class VideoFragment : ApiAccessFragment() {
 private const val MILLIS_PER_SECOND = 1000L
 private const val TIMER_TICK_MILLIS = 250L
 
+/** Añade un reproductor de borrador con controles nativos y dirige los fallos al callback indicado. */
 private fun createVideoPlayer(form: LinearLayout, onError: () -> Unit): VideoView =
     VideoView(form.context).also { video ->
         video.setBackgroundResource(R.drawable.bg_media_frame)

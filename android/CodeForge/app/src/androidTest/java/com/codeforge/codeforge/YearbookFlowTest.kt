@@ -40,12 +40,14 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** Pruebas instrumentadas de sesión cifrada, paginación y cambios de servidor desde configuración. */
 @RunWith(AndroidJUnit4::class)
 class YearbookFlowTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app
         get() = instrumentation.targetContext.applicationContext as AnuarioApplication
 
+    /** Concede acceso de red local en las versiones de Android que incorporan ese permiso. */
     @Before
     fun grantLocalNetworkAccess() {
         if (Build.VERSION.SDK_INT >= 37) {
@@ -56,12 +58,14 @@ class YearbookFlowTest {
         }
     }
 
+    /** Restaura la URL y sesión usadas por las pruebas para no dejar configuración temporal. */
     @After
     fun restoreSettings() {
         app.session.changeServer(SessionStorage.DEFAULT_URL)
         app.session.clearSession()
     }
 
+    /** Verifica almacenamiento cifrado, caducidad e invalidación de sesión cuando cambia la API. */
     @Test
     fun sessionIsEncryptedAndBoundToServer() {
         app.session.changeServer(SessionStorage.DEFAULT_URL)
@@ -79,6 +83,7 @@ class YearbookFlowTest {
         assertEquals("https://example.org/api/v1/", SessionStorage(app).baseUrl)
     }
 
+    /** Recorre tres páginas del catálogo y comprueba el reintento de una carga intermedia fallida. */
     @Test
     fun listLoadsThreePagesAndRetriesFailedAppend() {
         val pages = CopyOnWriteArrayList<Int>()
@@ -95,6 +100,10 @@ class YearbookFlowTest {
         val server = MockWebServer()
         server.dispatcher =
             object : Dispatcher() {
+                /**
+                 * Responde a las solicitudes de paginación con datos y fallos controlados para ejercitar el
+                 * reintento.
+                 */
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     return when {
                         request.path?.startsWith("/api/v1/cache/") == true ->
@@ -109,6 +118,10 @@ class YearbookFlowTest {
                     }
                 }
 
+                /**
+                 * Construye la respuesta de página correspondiente a los parámetros recibidos por el
+                 * servidor simulado.
+                 */
                 private fun pageResponse(request: RecordedRequest): MockResponse {
                     val page = request.requestUrl?.queryParameter("page")?.toInt() ?: 1
                     assertEquals("20", request.requestUrl?.queryParameter("tamano"))
@@ -176,6 +189,7 @@ class YearbookFlowTest {
         }
     }
 
+    /** Comprueba el flujo de login y catálogo y que cambiar el servidor desde configuración cierre la sesión. */
     @Test
     fun liveLoginListsYearbookAndSettingsInvalidateSession() {
         val args = InstrumentationRegistry.getArguments()
@@ -222,6 +236,7 @@ class YearbookFlowTest {
         }
     }
 
+    /** Espera con límite de tiempo a que el texto esperado aparezca en la interfaz. */
     private fun awaitText(text: String) {
         val deadline = SystemClock.elapsedRealtime() + 20_000
         var last: Throwable? = null
@@ -239,6 +254,7 @@ class YearbookFlowTest {
         throw AssertionError("Text did not appear: $text", last)
     }
 
+    /** Reintenta una condición de prueba hasta cumplirse o agotar el tiempo disponible. */
     private fun awaitCondition(condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + 20_000
         while (SystemClock.elapsedRealtime() < deadline) {

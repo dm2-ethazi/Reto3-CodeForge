@@ -11,7 +11,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Pruebas de deserialización de fichas, ubicaciones y variantes de errores de la API. */
 class DtoAndErrorsTest {
+    /** Verifica que ambas variantes de error conserven mensaje y datos de trazabilidad. */
     @Test
     fun realAndReferenceErrorsRetainServerMessages() {
         val real =
@@ -38,6 +40,7 @@ class DtoAndErrorsTest {
         assertNull(parseApiProblem(null))
     }
 
+    /** Comprueba que los campos opcionales y el contenido editorial se deserialicen correctamente. */
     @Test
     fun nullableCharacterFieldsAndEditorialAreDecoded() {
         val person =
@@ -69,6 +72,7 @@ class DtoAndErrorsTest {
         assertEquals("slug", person.slug)
     }
 
+    /** Verifica que ficha y ubicación usen los nombres de campo definidos por el backend. */
     @Test
     fun fullCharacterAndLocationUseBackendFieldNames() {
         val person =

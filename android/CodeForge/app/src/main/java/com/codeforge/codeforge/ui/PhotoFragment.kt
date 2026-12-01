@@ -28,6 +28,7 @@ import com.codeforge.codeforge.R
 import com.codeforge.codeforge.data.clientResult
 import kotlinx.coroutines.launch
 
+/** Captura o importa un autorretrato y permite revisar y subir el borrador validado. */
 class PhotoFragment : ApiAccessFragment() {
     private val model: MediaDraftViewModel by viewModels()
     private var provider: ProcessCameraProvider? = null
@@ -46,6 +47,7 @@ class PhotoFragment : ApiAccessFragment() {
             else status?.announceStatus(getString(R.string.camera_permission_help))
         }
 
+    /** Construye el formulario de captura, la previsualización, el estado y las acciones de selección y envío. */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -111,6 +113,10 @@ class PhotoFragment : ApiAccessFragment() {
         return requireContext().scroll(form)
     }
 
+    /**
+     * Observa borrador y operación mientras la vista está activa para presentar la imagen y el progreso de
+     * subida.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -156,6 +162,7 @@ class PhotoFragment : ApiAccessFragment() {
         }
     }
 
+    /** Comprueba permiso de edición y conexión antes de abrir o solicitar acceso a la cámara. */
     private fun requestCamera() {
         if (!application.session.canEdit || application.cache().use.value.offline) {
             status?.announceStatus(getString(R.string.edit_unavailable))
@@ -169,6 +176,7 @@ class PhotoFragment : ApiAccessFragment() {
         else cameraPermission.launch(Manifest.permission.CAMERA)
     }
 
+    /** Vincula la cámara frontal y la captura de imagen al ciclo de vida de la vista si sigue iniciada. */
     private fun startCamera() {
         if (view == null) return
         val future = ProcessCameraProvider.getInstance(requireContext())
@@ -210,6 +218,10 @@ class PhotoFragment : ApiAccessFragment() {
         )
     }
 
+    /**
+     * Captura un JPEG temporal y lo selecciona al completarse; elimina el archivo e informa si la captura
+     * falla.
+     */
     private fun takePhoto() {
         val imageCapture = capture ?: return
         if (shooting || model.selected.value != null) return
@@ -219,11 +231,13 @@ class PhotoFragment : ApiAccessFragment() {
             ImageCapture.OutputFileOptions.Builder(output).build(),
             ContextCompat.getMainExecutor(requireContext()),
             object : ImageCapture.OnImageSavedCallback {
+                /** Selecciona la captura completada como borrador para revisión y posterior envío. */
                 override fun onImageSaved(result: ImageCapture.OutputFileResults) {
                     shooting = false
                     if (view == null) output.delete() else model.select(output)
                 }
 
+                /** Elimina la captura fallida y comunica que no se pudo obtener la fotografía. */
                 override fun onError(exception: ImageCaptureException) {
                     shooting = false
                     output.delete()
@@ -233,12 +247,14 @@ class PhotoFragment : ApiAccessFragment() {
         )
     }
 
+    /** Desvincula los casos de uso de cámara al dejar de estar visible la pantalla. */
     override fun onStop() {
         provider?.unbindAll()
         capture = null
         super.onStop()
     }
 
+    /** Libera referencias a las vistas de captura y previsualización destruidas. */
     override fun onDestroyView() {
         preview = null
         photo = null
