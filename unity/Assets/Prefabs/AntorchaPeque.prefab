@@ -103,6 +103,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5816582238028519369}
     m_Modifications:
+    - target: {fileID: 275541108803951443, guid: 023cf460f6b5dc04e9e0d9705df10af4, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4219285988867198849, guid: 023cf460f6b5dc04e9e0d9705df10af4, type: 3}
       propertyPath: InitialModule.startSizeY.minMaxState
       value: 3
