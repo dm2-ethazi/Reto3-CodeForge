@@ -1,3 +1,4 @@
+
 # Unity generated folders
 [Ll]ibrary/
 [Tt]emp/
@@ -8,6 +9,13 @@
 [Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
 [Rr]ecordings/
+
+# Keep project materials even if folders are named Build or Obj
+!unity/Assets/Materials/
+!unity/Assets/Materials/build/
+!unity/Assets/Materials/obj/
+!unity/Assets/Materials/build/**
+!unity/Assets/Materials/obj/**
 
 # IDE and editor files
 .vs/
