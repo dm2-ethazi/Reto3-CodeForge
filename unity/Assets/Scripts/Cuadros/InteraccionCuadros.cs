@@ -1,13 +1,17 @@
+
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
+using Newtonsoft.Json.Linq;
 
 public class InteraccionCuadros : MonoBehaviour
 {
     [Header("Referencias del jugador")]
     public Camera camaraJugador;
     public PlayerMovement movimientoJugador;
+    public ApiAnuario api;
 
     [Header("Texto de interaccion")]
     public TMP_Text textoInteraccion;
@@ -24,32 +28,31 @@ public class InteraccionCuadros : MonoBehaviour
     public float distanciaInteraccion = 3f;
 
     private CuadroInteractuable cuadroActual;
-    private bool fichaAbierta = false;
+    private bool fichaAbierta;
+    private bool consultandoAPI;
 
     private void Start()
     {
-        // Ocultar elementos al iniciar.
         if (textoInteraccion != null)
             textoInteraccion.gameObject.SetActive(false);
 
         if (panelFicha != null)
             panelFicha.SetActive(false);
 
-        // Bloquear el cursor para jugar en primera persona.
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
     private void Update()
     {
-        // No detectar cuadros mientras la ficha está abierta.
-        if (fichaAbierta)
+        if (fichaAbierta || consultandoAPI)
             return;
 
         DetectarCuadro();
         ComprobarTeclaInteraccion();
     }
 
+   
     private void DetectarCuadro()
     {
         if (camaraJugador == null)
@@ -60,35 +63,67 @@ public class InteraccionCuadros : MonoBehaviour
             camaraJugador.transform.forward
         );
 
-        if (Physics.Raycast(
+        Debug.DrawRay(
+            rayo.origin,
+            rayo.direction * distanciaInteraccion,
+            Color.red
+        );
+
+        // Obtener todos los objetos que alcanza el rayo.
+        RaycastHit[] impactos = Physics.RaycastAll(
             rayo,
-            out RaycastHit impacto,
             distanciaInteraccion
-        ))
+        );
+
+        // Ordenar los impactos por distancia.
+        System.Array.Sort(
+            impactos,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        foreach (RaycastHit impacto in impactos)
         {
+            // Ignorar los colliders del propio jugador.
+            if (movimientoJugador != null &&
+                (impacto.collider.transform == movimientoJugador.transform ||
+                impacto.collider.transform.IsChildOf(
+                    movimientoJugador.transform)))
+            {
+                continue;
+            }
+
+            Debug.Log("RAYCAST: " + impacto.collider.name);
+
             CuadroInteractuable cuadro =
                 impacto.collider.GetComponentInParent<CuadroInteractuable>();
 
             if (cuadro != null)
             {
+                Debug.Log("CUADRO DETECTADO: " + cuadro.name);
+
                 CambiarCuadroActual(cuadro);
                 return;
             }
+
+            Debug.Log("Objeto detectado sin CuadroInteractuable");
+
+            // No atravesar paredes u otros objetos.
+            CambiarCuadroActual(null);
+            return;
         }
 
         CambiarCuadroActual(null);
     }
 
-    private void CambiarCuadroActual(CuadroInteractuable nuevoCuadro)
+
+    private void CambiarCuadroActual(
+        CuadroInteractuable nuevoCuadro)
     {
         if (cuadroActual == nuevoCuadro)
             return;
 
-        // Quitar iluminación del cuadro anterior.
         if (cuadroActual != null)
-        {
             cuadroActual.QuitarResaltado();
-        }
 
         cuadroActual = nuevoCuadro;
 
@@ -96,7 +131,9 @@ public class InteraccionCuadros : MonoBehaviour
         {
             cuadroActual.Resaltar();
 
-            textoInteraccion.text = "Pulsa E para interactuar";
+            textoInteraccion.text =
+                "Pulsa E para interactuar";
+
             textoInteraccion.gameObject.SetActive(true);
         }
         else
@@ -122,47 +159,113 @@ public class InteraccionCuadros : MonoBehaviour
         if (cuadroActual == null)
             return;
 
-        // Comprobar si el cuadro está robado.
         if (cuadroActual.estaRobado)
         {
-            textoInteraccion.text = "Este cuadro ha sido robado";
+            textoInteraccion.text =
+                "Este cuadro ha sido robado";
+
             return;
         }
 
-        MostrarFicha();
+        if (api == null)
+        {
+            MostrarError("No se ha asignado ApiAnuario.");
+            return;
+        }
+
+        consultandoAPI = true;
+
+        textoInteraccion.text = "Consultando anuario...";
+
+        StartCoroutine(
+            api.ObtenerPersonaje(
+                cuadroActual.personajeId,
+                MostrarPersonaje,
+                MostrarError
+            )
+        );
     }
 
-    private void MostrarFicha()
+    private void MostrarPersonaje(JObject datos)
     {
-        if (panelFicha == null)
-            return;
+        consultandoAPI = false;
 
-        // Mostrar información.
-        panelFicha.SetActive(true);
-
-        textoNombre.text = cuadroActual.nombrePersonaje;
-        textoCasa.text = cuadroActual.casa;
-        textoRol.text = cuadroActual.rol;
-        textoDescripcion.text = cuadroActual.descripcion;
-
-        // Mostrar imagen si existe.
-        if (imagenPersonaje != null)
+        if (datos == null)
         {
-            imagenPersonaje.sprite = cuadroActual.imagenPersonaje;
-            imagenPersonaje.gameObject.SetActive(
-                cuadroActual.imagenPersonaje != null
-            );
+            MostrarError("La API no ha devuelto ningún personaje.");
+            return;
         }
+
+        // Los nombres exactos de las propiedades se ajustarán
+        // al JSON real de vuestro backend.
+        textoNombre.text = LeerCampo(
+            datos, "nombre", "name"
+        );
+
+        textoCasa.text = LeerCampo(
+            datos, "casa", "house"
+        );
+
+        textoRol.text = LeerCampo(
+            datos, "rol", "role"
+        );
+
+        textoDescripcion.text = LeerCampo(
+            datos, "descripcion", "description"
+        );
+
+        // Ocultar imagen si todavía no tenemos una URL compatible.
+        if (imagenPersonaje != null)
+            imagenPersonaje.gameObject.SetActive(false);
+
+        AbrirFicha();
+    }
+
+    private string LeerCampo(
+        JObject datos,
+        params string[] nombres)
+    {
+        foreach (string nombre in nombres)
+        {
+            JToken valor = datos[nombre];
+
+            if (valor != null &&
+                valor.Type != JTokenType.Null)
+            {
+                return valor.ToString();
+            }
+        }
+
+        return "Información no disponible";
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        consultandoAPI = false;
+
+        if (textoInteraccion != null)
+        {
+            textoInteraccion.text = mensaje;
+            textoInteraccion.gameObject.SetActive(true);
+        }
+
+        Debug.LogError("[Anuario Unity] " + mensaje);
+    }
+
+    private void AbrirFicha()
+    {
+        panelFicha.SetActive(true);
 
         fichaAbierta = true;
 
         textoInteraccion.gameObject.SetActive(false);
 
-        // Desactivar movimiento y control de cámara.
+        if (cuadroActual != null)
+            cuadroActual.QuitarResaltado();
+
         if (movimientoJugador != null)
             movimientoJugador.enabled = false;
 
-        // Desbloquear cursor.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -175,15 +278,12 @@ public class InteraccionCuadros : MonoBehaviour
         panelFicha.SetActive(false);
         fichaAbierta = false;
 
-        // Recuperar movimiento.
         if (movimientoJugador != null)
             movimientoJugador.enabled = true;
 
-        // Volver a bloquear cursor.
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        // Actualizar detección del cuadro.
         DetectarCuadro();
     }
 

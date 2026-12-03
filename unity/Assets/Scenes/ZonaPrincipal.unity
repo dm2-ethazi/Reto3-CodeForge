@@ -4610,7 +4610,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: Cuadro1
+      value: CuadroDumbledore
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
@@ -18207,6 +18207,7 @@ GameObject:
   - component: {fileID: 816155058}
   - component: {fileID: 816155060}
   - component: {fileID: 816155061}
+  - component: {fileID: 816155062}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -18268,7 +18269,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   speed: 15
-  sprintMultiplier: 1.5
+  sprintMultiplier: 2
   jumpHeight: 1.5
   gravity: -20
   playerCamera: {fileID: 71316308}
@@ -18288,6 +18289,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteraccionCuadros
   camaraJugador: {fileID: 71316311}
   movimientoJugador: {fileID: 816155060}
+  api: {fileID: 816155062}
   textoInteraccion: {fileID: 673120272}
   panelFicha: {fileID: 1479267881}
   textoNombre: {fileID: 806079684}
@@ -18295,7 +18297,21 @@ MonoBehaviour:
   textoRol: {fileID: 399366942}
   textoDescripcion: {fileID: 419498896}
   imagenPersonaje: {fileID: 566754360}
-  distanciaInteraccion: 3
+  distanciaInteraccion: 40
+--- !u!114 &816155062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 816155057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3ea76b4da522b8468c39199854b4438, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ApiAnuario
+  urlBase: https://anuario-api.tailcfa8c2.ts.net/api/v1
+  tiempoEspera: 15
 --- !u!1001 &817864839
 PrefabInstance:
   m_ObjectHideFlags: 0
