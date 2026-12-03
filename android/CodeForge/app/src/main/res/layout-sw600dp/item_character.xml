@@ -1,74 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
+    android:layout_margin="5dp"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/parchment"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="3dp"
-    app:strokeColor="@color/bronze_muted"
-    app:strokeWidth="1dp">
-
+    app:cardBackgroundColor="@color/green"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-
         <View
             android:id="@+id/house_accent"
             android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:background="@color/bronze" />
-
+            android:layout_height="0dp"
+            android:importantForAccessibility="no" />
         <ImageView
             android:id="@+id/portrait"
             android:layout_width="match_parent"
-            android:layout_height="176dp"
+            android:layout_height="@dimen/card_portrait_height"
             android:contentDescription="@null"
             android:scaleType="centerCrop"
             android:src="@drawable/portrait_placeholder" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
-
+            android:padding="10dp">
             <TextView
                 android:id="@+id/name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
                 android:fontFamily="serif"
+                android:textColor="@color/parchment"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:minLines="2"
                 android:maxLines="2"
-                android:textColor="@color/night"
-                android:textSize="21sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/house"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_house_chip"
-                android:letterSpacing="0.06"
-                android:paddingHorizontal="9dp"
-                android:paddingVertical="3dp"
-                android:textColor="@color/night"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/role"
+                android:ellipsize="end" />
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textColor="@color/ash"
-                android:textSize="14sp" />
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/house"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/parchment_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/role"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/parchment_muted"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

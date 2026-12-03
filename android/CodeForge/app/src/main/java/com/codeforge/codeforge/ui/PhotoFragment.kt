@@ -35,6 +35,7 @@ class PhotoFragment : ApiAccessFragment() {
     private var preview: PreviewView? = null
     private var status: LoadingStatusView? = null
     private var photo: ImageView? = null
+    private var currentPortrait: String? = null
     private var shooting = false
     private val gallery =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -46,21 +47,22 @@ class PhotoFragment : ApiAccessFragment() {
             else status?.showStatus(getString(R.string.camera_permission_help))
         }
 
-    /** Construye el formulario de captura, la previsualización, el estado y las acciones de selección y envío. */
+    /**
+     * Construye el formulario de captura, la previsualización, el estado y las acciones de
+     * selección y envío.
+     */
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         state: Bundle?,
     ): View {
         val form = requireContext().form()
-        form
-            .action(R.string.back) {
-                model.cancelOperation()
-                findNavController().popBackStack()
-            }
-            .tag = "cancel"
-        form.label(getString(R.string.photo_label), true)
-        status = form.loadingStatus().apply { showStatus(getString(R.string.camera_permission_help)) }
+        form.screenBar(R.string.photo_label, R.drawable.ic_camera) {
+            model.cancelOperation()
+            findNavController().popBackStack()
+        }
+        form.label(getString(R.string.photo_title), true)
+        form.label(getString(R.string.photo_specs)).apply { textSize = UiDimensions.CAPTION_SP }
         preview =
             PreviewView(requireContext()).also {
                 it.setBackgroundResource(R.drawable.bg_media_frame)
@@ -78,10 +80,10 @@ class PhotoFragment : ApiAccessFragment() {
                 it.setBackgroundResource(R.drawable.bg_media_frame)
                 it.clipToOutline = true
                 it.setPadding(
-                    requireContext().dp(FORM_MARGIN_DP),
-                    requireContext().dp(FIELD_SPACING_DP),
-                    requireContext().dp(FORM_MARGIN_DP),
-                    requireContext().dp(FIELD_SPACING_DP),
+                    requireContext().dp(UiDimensions.PHOTO_INSET_DP),
+                    requireContext().dp(UiDimensions.PHOTO_INSET_DP),
+                    requireContext().dp(UiDimensions.PHOTO_INSET_DP),
+                    requireContext().dp(UiDimensions.PHOTO_INSET_DP),
                 )
                 it.layoutParams =
                     LinearLayout.LayoutParams(
@@ -92,8 +94,7 @@ class PhotoFragment : ApiAccessFragment() {
                 it.contentDescription = getString(R.string.photo_preview)
                 form.addView(it)
             }
-        form.action(R.string.camera_start) { requestCamera() }
-        form.action(R.string.photo_capture) { takePhoto() }
+        status = form.loadingStatus()
         form.action(R.string.photo_gallery) {
             provider?.unbindAll()
             capture = null
@@ -103,31 +104,44 @@ class PhotoFragment : ApiAccessFragment() {
                 )
             )
         }
-        form.action(R.string.retake) {
-            model.clear()
-            requestCamera()
-        }
-        form.action(R.string.send_photo) { withApiAccess { model.uploadImage() } }
+        form.action(R.string.camera_start) { requestCamera() }
+        form.action(R.string.photo_capture) { takePhoto() }.tag = "capture"
+        form
+            .action(R.string.retake) {
+                model.clear()
+                requestCamera()
+            }
+            .tag = "draft"
+        form.action(R.string.remove_draft) { model.clear() }.tag = "draft"
+        form.action(R.string.send_photo) { withApiAccess { model.uploadImage() } }.tag = "draft"
         form.action(R.string.cancel_upload) { model.cancelOperation() }.tag = "cancel"
+        if (!application.session.canEdit) form.label(getString(R.string.edit_unavailable))
         return requireContext().scroll(form)
     }
 
     /**
-     * Observa borrador y operación mientras la vista está activa para presentar la imagen y el progreso de
-     * subida.
+     * Observa borrador y operación mientras la vista está activa para presentar la imagen y el
+     * progreso de subida.
      */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.codeforge.codeforge.data.clientResult {
+                val media = application.repository().detail(model.characterId).medios
+                currentPortrait =
+                    com.codeforge.codeforge.data.mediaUrl(
+                        application.session.baseUrl,
+                        media?.autorretrato ?: media?.retrato,
+                    )
+                if (model.selected.value == null) showPortrait(null)
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     model.selected.collect { path ->
-                        photo?.isVisible = path != null
-                        preview?.isVisible = path == null
-                        if (path != null) {
-                            provider?.unbindAll()
-                            photo?.load(java.io.File(path))
-                            status?.showStatus(getString(R.string.photo_preview))
-                        }
+                        provider?.unbindAll()
+                        capture = null
+                        showPortrait(path)
                     }
                 }
                 launch {
@@ -136,7 +150,18 @@ class PhotoFragment : ApiAccessFragment() {
                             for (index in 0 until form.childCount) {
                                 (form.getChildAt(index)
                                         as? com.google.android.material.button.MaterialButton)
-                                    ?.let { it.isEnabled = it.tag == "cancel" || !operation.busy }
+                                    ?.let {
+                                        it.isEnabled =
+                                            (it.tag == "cancel" || !operation.busy) &&
+                                                application.session.canEdit
+                                        it.isVisible =
+                                            when (it.tag) {
+                                                "capture" -> capture != null
+                                                "draft" -> model.selected.value != null
+                                                "cancel" -> operation.busy
+                                                else -> true
+                                            }
+                                    }
                             }
                         }
                         status?.showOperation(operation)
@@ -153,6 +178,26 @@ class PhotoFragment : ApiAccessFragment() {
         }
     }
 
+    /** Presenta el borrador circular o el retrato actual dentro del marco verde. */
+    private fun showPortrait(path: String?) {
+        photo?.isVisible = true
+        preview?.isVisible = false
+        photo?.load(path?.let { java.io.File(it) } ?: currentPortrait) {
+            transformations(coil.transform.CircleCropTransformation())
+            placeholder(R.drawable.portrait_placeholder)
+            error(R.drawable.portrait_placeholder)
+            fallback(R.drawable.portrait_placeholder)
+        }
+        (photo?.parent as? LinearLayout)?.let { form ->
+            for (index in 0 until form.childCount) {
+                val button = form.getChildAt(index)
+                if (button.tag == "draft") button.isVisible = path != null
+                if (button.tag == "capture") button.isVisible = false
+            }
+        }
+        status?.showStatus(if (path != null) getString(R.string.photo_preview) else "")
+    }
+
     /** Comprueba permiso de edición y conexión antes de abrir o solicitar acceso a la cámara. */
     private fun requestCamera() {
         if (!application.session.canEdit || application.cache().use.value.offline) {
@@ -167,7 +212,10 @@ class PhotoFragment : ApiAccessFragment() {
         else cameraPermission.launch(Manifest.permission.CAMERA)
     }
 
-    /** Vincula la cámara frontal y la captura de imagen al ciclo de vida de la vista si sigue iniciada. */
+    /**
+     * Vincula la cámara frontal y la captura de imagen al ciclo de vida de la vista si sigue
+     * iniciada.
+     */
     private fun startCamera() {
         if (view == null) return
         status?.showStatus(getString(R.string.opening_camera), loading = true)
@@ -200,6 +248,12 @@ class PhotoFragment : ApiAccessFragment() {
                         )
                         preview?.isVisible = true
                         photo?.isVisible = false
+                        (preview?.parent as? LinearLayout)?.let { form ->
+                            for (index in 0 until form.childCount) {
+                                val button = form.getChildAt(index)
+                                if (button.tag == "capture") button.isVisible = true
+                            }
+                        }
                         status?.showStatus(getString(R.string.camera_ready))
                     }
                     .getOrElse { error ->
@@ -211,8 +265,8 @@ class PhotoFragment : ApiAccessFragment() {
     }
 
     /**
-     * Captura un JPEG temporal y lo selecciona al completarse; elimina el archivo e informa si la captura
-     * falla.
+     * Captura un JPEG temporal y lo selecciona al completarse; elimina el archivo e informa si la
+     * captura falla.
      */
     private fun takePhoto() {
         val imageCapture = capture ?: return
@@ -224,7 +278,9 @@ class PhotoFragment : ApiAccessFragment() {
             ImageCapture.OutputFileOptions.Builder(output).build(),
             ContextCompat.getMainExecutor(requireContext()),
             object : ImageCapture.OnImageSavedCallback {
-                /** Selecciona la captura completada como borrador para revisión y posterior envío. */
+                /**
+                 * Selecciona la captura completada como borrador para revisión y posterior envío.
+                 */
                 override fun onImageSaved(result: ImageCapture.OutputFileResults) {
                     shooting = false
                     if (view == null) output.delete() else model.select(output)

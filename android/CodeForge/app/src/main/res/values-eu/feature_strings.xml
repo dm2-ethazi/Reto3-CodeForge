@@ -22,7 +22,7 @@
     <string name="photo_preview">Argazkiaren aurrebista</string>
     <string name="camera_ready">Kamera prest</string>
     <string name="camera_unavailable">Kamera ez dago erabilgarri.</string>
-    <string name="camera_start">Aktibatu aurreko kamera</string>
+    <string name="camera_start">Atera argazkia</string>
     <string name="retake">Atera berriro</string>
     <string name="photo_label">Muggle autoerretratua</string>
     <string name="camera_permission_help">Baimendu kamera autoerretratua ateratzeko. Bestela, erabili galeria.</string>
@@ -32,7 +32,7 @@
     <string name="image_invalid">Irudiak JPEG, PNG edo WebP balioduna izan behar du, gehienez 5 MiB.</string>
     <string name="send_photo">Berretsi eta igo argazkia</string>
     <string name="upload_progress">Bidalketa prozesatzen: %1$d %%</string>
-    <string name="photo_gallery">Aukeratu galeriako irudia</string>
+    <string name="photo_gallery">Aukeratu galeriatik</string>
     <string name="recording_limit">Grabaketa mugara iristean gelditu da. Egiaztatu bideoa bidali aurretik.</string>
     <string name="confirm_video">Berretsi bideoa</string>
     <string name="record_video">Hasi edo gelditu grabaketa</string>
@@ -45,9 +45,9 @@
     <string name="latitude_label">Latitudea</string>
     <string name="location_accuracy">Zehaztasuna: %1$.1f metro</string>
     <string name="longitude_label">Longitudea</string>
-    <string name="save_location">Gorde muggle lekua</string>
+    <string name="save_location">Gorde lekua</string>
     <string name="location_invalid">Latitudea -90 eta 90 artean, longitudea -180 eta 180 artean, eta 1-100 karaktereko izena.</string>
-    <string name="gps_toggle">Hasi edo gelditu GPSa</string>
+    <string name="gps_toggle">Erabili nire kokapena</string>
     <string name="location_help">Erabili GPSa edo idatzi koordenatuak eskuz, baimenik edo seinalerik ez badago.</string>
     <string name="location_waiting">Kokapenaren zain. Koordenatuak eskuz idatz ditzakezu.</string>
     <string name="upload_cancelled">Bidalketa bertan behera utzi da. Egiaztatu fitxa berriro saiatu aurretik.</string>

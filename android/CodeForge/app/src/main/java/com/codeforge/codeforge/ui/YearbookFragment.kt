@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
@@ -34,8 +35,8 @@ class YearbookFragment : ApiAccessFragment() {
     ): View = FragmentYearbookBinding.inflate(inflater, container, false).also { binding = it }.root
 
     /**
-     * Crea el adaptador y el aviso sin conexión, configura acciones y filtros y comienza a observar el
-     * catálogo.
+     * Crea el adaptador y el aviso sin conexión, configura acciones y filtros y comienza a observar
+     * el catálogo.
      */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
@@ -72,13 +73,19 @@ class YearbookFragment : ApiAccessFragment() {
         withApiAccess { characters.retry() }
     }
 
-    /** Configura el número de columnas según el dispositivo y un pie de carga que ocupa la fila completa. */
+    /**
+     * Configura el número de columnas según el dispositivo y un pie de carga que ocupa la fila
+     * completa.
+     */
     private fun setUpGrid(ui: FragmentYearbookBinding, characters: CharacterAdapter) {
         val columns = resources.getInteger(R.integer.yearbook_columns)
         val grid = GridLayoutManager(requireContext(), columns)
         grid.spanSizeLookup =
             object : GridLayoutManager.SpanSizeLookup() {
-                    /** Asigna una columna a cada personaje y todas las columnas al pie de estado de carga. */
+                    /**
+                     * Asigna una columna a cada personaje y todas las columnas al pie de estado de
+                     * carga.
+                     */
                     // The load-state footer always takes the full row, whatever the column count.
                     override fun getSpanSize(position: Int): Int =
                         if (position < characters.itemCount) 1 else columns
@@ -89,15 +96,44 @@ class YearbookFragment : ApiAccessFragment() {
             characters.withLoadStateFooter(CharacterLoadAdapter { characters.retry() })
     }
 
-    /** Conecta reintento, configuración, refresco e inicio o cierre de sesión en las acciones del catálogo. */
+    /**
+     * Conecta reintento, configuración, refresco e inicio o cierre de sesión en las acciones del
+     * catálogo.
+     */
     private fun setUpToolbar(ui: FragmentYearbookBinding, characters: CharacterAdapter) {
         ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
-        // The branded header below carries the screen title; keep the app bar clear for actions.
-        ui.toolbar.title = null
-        ui.toolbar.menu.add(R.string.settings).setOnMenuItemClickListener {
-            navigateWithTransition(R.id.settingsFragment)
-            true
+        ui.toolbar.title =
+            getString(R.string.yearbook_eyebrow).uppercase(java.util.Locale.getDefault())
+        ui.toolbar.setTitleTextColor(
+            com.google.android.material.color.MaterialColors.getColor(
+                ui.toolbar,
+                com.google.android.material.R.attr.colorSecondary,
+            )
+        )
+        ui.toolbar.logo = requireContext().toolbarLogo()
+        ui.toolbar.menu.add(R.string.search).apply {
+            setIcon(R.drawable.ic_search)
+            setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
+            setOnMenuItemClickListener {
+                ui.search.requestFocus()
+                androidx.core.view.WindowCompat.getInsetsController(
+                        requireActivity().window,
+                        ui.search,
+                    )
+                    .show(androidx.core.view.WindowInsetsCompat.Type.ime())
+                true
+            }
         }
+        ui.toolbar.menu
+            .add(R.string.settings)
+            .apply {
+                setIcon(R.drawable.ic_settings)
+                setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
+            }
+            .setOnMenuItemClickListener {
+                navigateWithTransition(R.id.settingsFragment)
+                true
+            }
         ui.toolbar.menu.add(R.string.refresh).setOnMenuItemClickListener {
             withApiAccess {
                 application.cache().requestNetworkRetry()
@@ -114,7 +150,9 @@ class YearbookFragment : ApiAccessFragment() {
             }
     }
 
-    /** Restaura la búsqueda y crea filtros de casa con selección persistente y colores accesibles. */
+    /**
+     * Restaura la búsqueda y crea filtros de casa con selección persistente y colores accesibles.
+     */
     private fun setUpSearch(ui: FragmentYearbookBinding) {
         ui.search.setText(model.query.value)
         ui.search.doAfterTextChanged { model.search(it?.toString().orEmpty()) }
@@ -139,8 +177,8 @@ class YearbookFragment : ApiAccessFragment() {
     }
 
     /**
-     * Observa páginas, cambios remotos y estado de caché mientras la vista está iniciada, y reintenta tras
-     * recuperar red.
+     * Observa páginas, cambios remotos y estado de caché mientras la vista está iniciada, y
+     * reintenta tras recuperar red.
      */
     private fun observeCatalogue(
         ui: FragmentYearbookBinding,
@@ -192,8 +230,8 @@ class YearbookFragment : ApiAccessFragment() {
     }
 
     /**
-     * Actualiza carga, errores, contador y estado vacío; redirige al acceso ante respuestas de sesión no
-     * autorizada.
+     * Actualiza carga, errores, contador y estado vacío; redirige al acceso ante respuestas de
+     * sesión no autorizada.
      */
     private suspend fun observeLoadState(
         ui: FragmentYearbookBinding,
@@ -224,14 +262,20 @@ class YearbookFragment : ApiAccessFragment() {
         }
     }
 
-    /** Comprueba al volver si una sesión que tenía identidad ha caducado y necesita autenticarse de nuevo. */
+    /**
+     * Comprueba al volver si una sesión que tenía identidad ha caducado y necesita autenticarse de
+     * nuevo.
+     */
     override fun onResume() {
         super.onResume()
         if (application.session.email.isNotEmpty() && !application.session.hasSession)
             expireSession()
     }
 
-    /** Borra la sesión, informa de su vencimiento y establece el formulario de acceso como nueva raíz. */
+    /**
+     * Borra la sesión, informa de su vencimiento y establece el formulario de acceso como nueva
+     * raíz.
+     */
     private fun expireSession() {
         application.session.clearSession()
         Toast.makeText(requireContext(), R.string.session_expired, Toast.LENGTH_LONG).show()
@@ -247,3 +291,17 @@ class YearbookFragment : ApiAccessFragment() {
 }
 
 private const val OFFLINE_RETRY_MILLIS = 15_000L
+
+/** Reduce el escudo al tamaño del icono de navegación. */
+private fun android.content.Context.toolbarLogo(): android.graphics.drawable.Drawable {
+    return android.graphics.drawable.BitmapDrawable(
+        resources,
+        requireNotNull(
+                androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_crest_logo)
+            )
+            .toBitmap(
+                this.dp(UiDimensions.ROUND_ACTION_RADIUS_DP),
+                this.dp(UiDimensions.ROUND_ACTION_RADIUS_DP),
+            ),
+    )
+}

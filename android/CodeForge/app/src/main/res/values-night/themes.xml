@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-<style name="Base.Theme.CodeForge" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/bronze</item>
+    <style name="Base.Theme.CodeForge" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gold</item>
         <item name="colorOnPrimary">@color/night</item>
         <item name="colorPrimaryContainer">@color/green</item>
         <item name="colorOnPrimaryContainer">@color/parchment</item>
@@ -10,7 +11,7 @@
         <item name="colorOnSecondaryContainer">@color/parchment</item>
         <item name="colorSurface">@color/night</item>
         <item name="colorOnSurface">@color/parchment</item>
-        <item name="colorSurfaceVariant">@color/green</item>
+        <item name="colorSurfaceVariant">@color/night</item>
         <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
         <item name="colorSurfaceContainer">@color/green</item>
         <item name="colorSurfaceContainerHigh">@color/green</item>
@@ -31,7 +32,7 @@
     </style>
     <style name="Theme.CodeForge" parent="Base.Theme.CodeForge" />
     <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorPrimary">@color/gold</item>
         <item name="colorOnPrimary">@color/night</item>
         <item name="colorSurface">@color/green</item>
         <item name="colorOnSurface">@color/parchment</item>

@@ -7,7 +7,6 @@ import android.os.SystemClock
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
@@ -17,6 +16,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -175,8 +175,7 @@ class YearbookFlowTest {
                 awaitText("Personaje 45")
                 scenario.recreate()
                 awaitText("45 personajes cargados")
-                openActionBarOverflowOrOptionsMenu(app)
-                onView(withText(R.string.settings)).perform(click())
+                onView(withContentDescription(R.string.settings)).perform(click())
                 onView(withId(R.id.server))
                     .check(matches(withText(server.url("/api/v1/").toString())))
                 onView(withId(R.id.back)).perform(click())
@@ -221,8 +220,7 @@ class YearbookFlowTest {
             onView(allOf(withText("Gryffindor"), isDescendantOfA(withId(R.id.houses))))
                 .perform(click())
             awaitText(app.getString(R.string.empty))
-            openActionBarOverflowOrOptionsMenu(app)
-            onView(withText(R.string.settings)).perform(click())
+            onView(withContentDescription(R.string.settings)).perform(click())
             onView(withId(R.id.server)).perform(replaceText("invalid"))
             onView(withId(R.id.save)).perform(scrollTo(), click())
             awaitText(app.getString(R.string.server_invalid))

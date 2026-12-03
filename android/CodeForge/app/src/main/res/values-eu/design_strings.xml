@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="identify">Identifika zaitez</string>
+    <string name="app_signature">Reto 3 · CodeForge · v1.0</string>
+    <string name="photo_title">Zure erretratua</string>
+    <string name="photo_specs">JPG, PNG edo WebP · gehienez 5 MiB</string>
+    <string name="location_title">Non hazi zinen</string>
+    <string name="location_subtitle">Kokapen zehatza edo eskuzko koordenatuak</string>
+    <string name="location_eyebrow">Muggle lekua</string>
+    <string name="place_name">Lekuaren izena</string>
+    <string name="manual_coordinates">Idatzi koordenatuak</string>
+    <string name="location_illustration">Kokapenaren ilustrazioa</string>
+    <string name="story_title">Historia</string>
+    <string name="edit_profile">Editatu fitxa</string>
+    <string name="portrait_short">Erretratua</string>
+    <string name="video_short">Bideoa</string>
+    <string name="place_short">Lekua</string>
+    <string name="remove_draft">Kendu hautapena</string>
+    <string name="email_placeholder">name@school.org</string>
+    <string name="password_placeholder">••••••••</string>
+</resources>

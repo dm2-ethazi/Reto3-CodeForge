@@ -23,6 +23,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withHint
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -48,6 +49,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.util.regex.Pattern
 import org.hamcrest.Matchers.allOf
+import org.hamcrest.Matchers.anyOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,7 +63,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
-/** Pruebas instrumentadas de cámara, galería, vídeo, ubicación, permisos, sesión y funcionamiento sin conexión. */
+/**
+ * Pruebas instrumentadas de cámara, galería, vídeo, ubicación, permisos, sesión y funcionamiento
+ * sin conexión.
+ */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class FeatureFlowTest {
@@ -72,7 +77,10 @@ class FeatureFlowTest {
     private lateinit var backend: InstrumentedBackend
     private lateinit var originalServer: String
 
-    /** Arranca el backend instrumentado y prepara la configuración y recursos necesarios para cada escenario. */
+    /**
+     * Arranca el backend instrumentado y prepara la configuración y recursos necesarios para cada
+     * escenario.
+     */
     @Before
     fun prepare() {
         originalServer = app.session.baseUrl
@@ -90,16 +98,18 @@ class FeatureFlowTest {
     }
 
     /**
-     * Comprueba que denegar permisos no bloquee la importación de galería ni la introducción manual de
-     * ubicación.
+     * Comprueba que denegar permisos no bloquee la importación de galería ni la introducción manual
+     * de ubicación.
      */
     @Test
     fun aDeniedPermissionsStillAllowGalleryAndManualLocation() {
         editorSession()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             openDetail(scenario)
+            captureScreen("redesign-detail")
             button(R.string.photo_label)
             await { currentFragment(scenario) is PhotoFragment }
+            captureScreen("redesign-photo")
             button(R.string.camera_start)
             denySystemPermissionIfShown()
             assertFalse(viewModel<MediaDraftViewModel>(scenario).operation.value.busy)
@@ -111,11 +121,12 @@ class FeatureFlowTest {
             await { currentFragment(scenario) is DetailFragment }
             button(R.string.save_location)
             await { currentFragment(scenario) is LocationFragment }
+            captureScreen("redesign-location")
             button(R.string.gps_toggle)
             denySystemPermissionIfShown()
             onView(withHint(R.string.latitude_label)).perform(replaceText("40.123456"))
             onView(withHint(R.string.longitude_label)).perform(replaceText("-3.123456"))
-            onView(withHint(R.string.place_label)).perform(replaceText("Lugar de prueba"))
+            onView(withHint(R.string.place_name)).perform(replaceText("Lugar de prueba"))
             button(R.string.save_location)
             await { backend.locations.get() == 1 && currentFragment(scenario) is DetailFragment }
             assertEquals(40.123456, backend.location!!.get("latitud").asDouble, 0.000001)
@@ -131,7 +142,10 @@ class FeatureFlowTest {
         }
     }
 
-    /** Verifica captura, importación por URI y envío multipart incluso después de recrear la actividad. */
+    /**
+     * Verifica captura, importación por URI y envío multipart incluso después de recrear la
+     * actividad.
+     */
     @Test
     fun bCameraPhotoGalleryUriAndMultipartUploadWorkAfterRecreation() {
         grant(Manifest.permission.CAMERA)
@@ -183,7 +197,9 @@ class FeatureFlowTest {
         }
     }
 
-    /** Comprueba parada automática al minuto y rechazo de vídeos largos antes de realizar la subida. */
+    /**
+     * Comprueba parada automática al minuto y rechazo de vídeos largos antes de realizar la subida.
+     */
     @Test
     fun cVideoStopsAutomaticallyAtOneMinuteAndRejectsLongMetadataBeforeSending() {
         grant(Manifest.permission.CAMERA)
@@ -236,7 +252,10 @@ class FeatureFlowTest {
         }
     }
 
-    /** Verifica consultas sobre una instantánea validada y recuperación automática al volver a disponer de red. */
+    /**
+     * Verifica consultas sobre una instantánea validada y recuperación automática al volver a
+     * disponer de red.
+     */
     @Test
     fun dOfflineQueriesAndAutomaticRecoveryUseTheVerifiedSnapshot() {
         editorSession()
@@ -266,7 +285,10 @@ class FeatureFlowTest {
         }
     }
 
-    /** Comprueba credenciales rechazadas, restricciones por rol, cierre de sesión y manejo de sesión vencida. */
+    /**
+     * Comprueba credenciales rechazadas, restricciones por rol, cierre de sesión y manejo de sesión
+     * vencida.
+     */
     @Test
     fun eLoginRejectionRoleRestrictionsLogoutAndExpiredSessionAreHandled() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -301,7 +323,8 @@ class FeatureFlowTest {
     }
 
     /**
-     * Copia el vídeo a la galería, lo importa en el modelo y comprueba que la validación termine sin error.
+     * Copia el vídeo a la galería, lo importa en el modelo y comprueba que la validación termine
+     * sin error.
      */
     private fun importSelectedVideo(
         scenario: ActivityScenario<MainActivity>,
@@ -371,8 +394,23 @@ class FeatureFlowTest {
 
     /** Pulsa el botón de interfaz que contiene la etiqueta del recurso indicado. */
     private fun button(title: Int) {
-        onView(allOf(withText(title), isAssignableFrom(MaterialButton::class.java)))
+        onView(
+                anyOf(
+                    allOf(withText(title), isAssignableFrom(MaterialButton::class.java)),
+                    withContentDescription(title),
+                )
+            )
             .perform(scrollTo(), click())
+    }
+
+    /** Guarda las pantallas rediseñadas para comparar tamaños y espaciado con la maqueta. */
+    private fun captureScreen(name: String) {
+        instrumentation.waitForIdleSync()
+        File(app.getExternalFilesDir(null), "$name.png").outputStream().use { stream ->
+            instrumentation.uiAutomation
+                .takeScreenshot()
+                .compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+        }
     }
 
     /** Obtiene desde la actividad de prueba el fragmento activo del host de navegación. */
@@ -387,7 +425,10 @@ class FeatureFlowTest {
         return fragment
     }
 
-    /** Obtiene el ViewModel del tipo solicitado asociado al fragmento activo de la actividad instrumentada. */
+    /**
+     * Obtiene el ViewModel del tipo solicitado asociado al fragmento activo de la actividad
+     * instrumentada.
+     */
     private inline fun <reified T : ViewModel> viewModel(
         scenario: ActivityScenario<MainActivity>
     ): T {
@@ -398,7 +439,10 @@ class FeatureFlowTest {
         return value!!
     }
 
-    /** Consulta el número de elementos que presenta el adaptador del catálogo en la actividad de prueba. */
+    /**
+     * Consulta el número de elementos que presenta el adaptador del catálogo en la actividad de
+     * prueba.
+     */
     private fun listCount(scenario: ActivityScenario<MainActivity>): Int {
         var count = 0
         scenario.onActivity {
@@ -431,7 +475,10 @@ class FeatureFlowTest {
         }
     }
 
-    /** Evalúa periódicamente el predicado hasta que se cumpla o transcurra el límite en milisegundos. */
+    /**
+     * Evalúa periódicamente el predicado hasta que se cumpla o transcurra el límite en
+     * milisegundos.
+     */
     private fun await(timeout: Long = 20_000, predicate: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + timeout
         while (SystemClock.elapsedRealtime() < deadline) {
@@ -441,7 +488,10 @@ class FeatureFlowTest {
         fail("Timed out waiting for an instrumented state")
     }
 
-    /** Crea una variante temporal del vídeo con duración ampliada para ejercitar el rechazo por metadatos. */
+    /**
+     * Crea una variante temporal del vídeo con duración ampliada para ejercitar el rechazo por
+     * metadatos.
+     */
     private fun stretchVideo(input: File): File {
         val output = File.createTempFile("long-test-", ".mp4", app.cacheDir)
         val extractor = MediaExtractor()

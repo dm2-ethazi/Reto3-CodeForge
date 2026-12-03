@@ -16,7 +16,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
@@ -43,7 +42,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Carga la ficha cuyo identificador está en el estado guardado y conserva los datos durante los refrescos. */
+/**
+ * Carga la ficha cuyo identificador está en el estado guardado y conserva los datos durante los
+ * refrescos.
+ */
 class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
     val characterId: String = requireNotNull(saved["characterId"])
     private val application = app as AnuarioApplication
@@ -61,7 +63,10 @@ class DetailViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMo
     }
 }
 
-/** Presenta la ficha, sus acciones de edición y el vídeo con controles, repetición y pantalla completa. */
+/**
+ * Presenta la ficha, sus acciones de edición y el vídeo con controles, repetición y pantalla
+ * completa.
+ */
 class DetailFragment : ApiAccessFragment() {
     private val model: DetailViewModel by viewModels()
     private var content: LinearLayout? = null
@@ -82,8 +87,8 @@ class DetailFragment : ApiAccessFragment() {
     private val updateControls =
         object : Runnable {
             /**
-             * Sincroniza tiempo y barra de búsqueda con el reproductor y programa la próxima actualización
-             * de controles.
+             * Sincroniza tiempo y barra de búsqueda con el reproductor y programa la próxima
+             * actualización de controles.
              */
             override fun run() {
                 val mediaPlayer = player ?: return
@@ -101,11 +106,18 @@ class DetailFragment : ApiAccessFragment() {
         container: ViewGroup?,
         state: Bundle?,
     ): View {
-        val form = requireContext().form().also { content = it }
+        val form =
+            requireContext().form().also {
+                content = it
+                it.setPadding(0, 0, 0, 0)
+            }
         return requireContext().scroll(form)
     }
 
-    /** Observa la ficha mientras la vista está iniciada y reconstruye su presentación con cada estado. */
+    /**
+     * Observa la ficha mientras la vista está iniciada y reconstruye su presentación con cada
+     * estado.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -114,35 +126,56 @@ class DetailFragment : ApiAccessFragment() {
         }
     }
 
-    /** Reconstruye la ficha con carga, errores, datos y acciones acordes al modo conectado o sin conexión. */
+    /**
+     * Reconstruye la ficha con carga, errores, datos y acciones acordes al modo conectado o sin
+     * conexión.
+     */
     private fun render(state: ScreenState<CharacterDetail>) {
         val form = content ?: return
         videoLoad?.cancel()
         releasePlayer()
         form.removeAllViews()
-        form.action(R.string.back) { findNavController().popBackStack() }
+        if (state.data == null) {
+            form.screenBar(R.string.character_detail, R.drawable.ic_crest_logo) {
+                findNavController().popBackStack()
+            }
+        }
         if (state.loading)
             form.loadingStatus().showStatus(getString(R.string.loading), loading = true)
         state.error?.let { error ->
             form
                 .label(error.userMessage(requireContext()))
                 .announceStatus(error.userMessage(requireContext()))
+            form.action(R.string.refresh) { withApiAccess { model.refresh() } }.isEnabled =
+                !state.loading
         }
-        form.action(R.string.refresh) { withApiAccess { model.refresh() } }.isEnabled =
-            !state.loading
         val person = state.data ?: return
         val offline = application.cache().use.value.offline
+        form.characterCover(
+            person,
+            if (offline) null
+            else
+                mediaUrl(
+                    application.session.baseUrl,
+                    person.medios?.autorretrato ?: person.medios?.retrato,
+                ),
+            onBack = { findNavController().popBackStack() },
+            onSettings = { navigateWithTransition(R.id.settingsFragment) },
+            onRefresh = { withApiAccess { model.refresh() } },
+        )
+        val body = requireContext().form()
+        form.addView(body)
         if (offline)
-            form.label(
+            body.label(
                 getString(
                     R.string.offline_label,
                     application.cache().use.value.generatedAt.orEmpty(),
                 )
             )
-        renderInformation(form, person, offline)
-        renderEditActions(form, person, offline)
-        renderFields(form, person)
-        renderVideo(form, person, offline)
+        body.characterStory(person)
+        renderEditActions(body, person, offline)
+        renderVideo(body, person, offline)
+        body.characterExtraFields(person)
     }
 
     /**
@@ -154,119 +187,134 @@ class DetailFragment : ApiAccessFragment() {
         videoLoad?.cancel()
         if (hash != null && !offline) {
             form.label(getString(R.string.video_label), true)
-            val videoStatus = form.loadingStatus().apply {
-                showStatus(getString(R.string.loading_video), loading = true)
-            }
-            videoLoad = viewLifecycleOwner.lifecycleScope.launch {
-                try {
-                    val file = downloadVideo(hash)
-                    if (content !== form) return@launch
-                    videoStatus.showStatus(getString(R.string.preparing_video), loading = true)
-                    val frame =
-                        FrameLayout(requireContext()).apply {
-                            setBackgroundResource(R.drawable.bg_media_frame)
-                            clipToOutline = true
-                            layoutParams =
-                                LinearLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    context.dp(DETAIL_MEDIA_HEIGHT_DP),
-                                )
-                        }
-                    val texture =
-                        TextureView(requireContext()).apply {
-                            contentDescription = getString(R.string.video_label)
-                            layoutParams =
-                                FrameLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                )
-                        }
-                    val button =
-                        ImageButton(requireContext()).apply {
-                            setImageResource(android.R.drawable.ic_media_play)
-                            imageTintList =
-                                ColorStateList.valueOf(
-                                    com.google.android.material.color.MaterialColors.getColor(
-                                        this,
-                                        com.google.android.material.R.attr.colorSecondary,
-                                    )
-                                )
-                            background = null
-                            isEnabled = false
-                            alpha = 0.5f
-                            contentDescription = getString(R.string.video_label)
-                            layoutParams = FrameLayout.LayoutParams(
-                                context.dp(64), context.dp(64), android.view.Gravity.CENTER
-                            )
-                        }
-                    frame.addView(texture)
-                    frame.addView(button)
-                    frame.addView(
-                        createVideoControls(fullscreen = false),
-                        FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            android.view.Gravity.BOTTOM,
-                        ),
-                    )
-                    player = MediaPlayer()
-                    playButton = button
-                    inlineTexture = texture
-                    button.isEnabled = false
-                    button.alpha = 0.5f
-                    texture.surfaceTextureListener =
-                        object : TextureView.SurfaceTextureListener {
-                            /** Guarda la superficie del reproductor integrado y prepara el archivo descargado. */
-                            override fun onSurfaceTextureAvailable(
-                                surfaceTexture: SurfaceTexture,
-                                width: Int,
-                                height: Int,
-                            ) {
-                                inlineSurfaceTexture = surfaceTexture
-                                prepareVideo(file, surfaceTexture, videoStatus)
-                            }
-
-                            /** Reajusta la textura integrada a las dimensiones notificadas por la superficie. */
-                            override fun onSurfaceTextureSizeChanged(
-                                surface: SurfaceTexture,
-                                width: Int,
-                                height: Int,
-                            ) = fitVideo(texture, width, height)
-
-                            /**
-                             * Libera el reproductor integrado si no está activo en pantalla completa y
-                             * permite liberar la textura.
-                             */
-                            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
-                                if (!fullscreenActive) releasePlayer()
-                                return true
-                            }
-
-                            /**
-                             * Recibe cada actualización de textura sin trabajo adicional; el reproductor
-                             * gestiona el contenido.
-                             */
-                            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
-                        }
-                    button.setOnClickListener { togglePlayback() }
-                    form.addView(frame)
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    if (content === form) videoStatus.showStatus(getString(R.string.media_error))
+            val videoStatus =
+                form.loadingStatus().apply {
+                    showStatus(getString(R.string.loading_video), loading = true)
                 }
-            }
+            videoLoad =
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val file = downloadVideo(hash)
+                        if (content == null || form.parent !== content) return@launch
+                        videoStatus.showStatus(getString(R.string.preparing_video), loading = true)
+                        val frame =
+                            FrameLayout(requireContext()).apply {
+                                setBackgroundResource(R.drawable.bg_media_frame)
+                                clipToOutline = true
+                                layoutParams =
+                                    LinearLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        context.dp(DETAIL_MEDIA_HEIGHT_DP),
+                                    )
+                            }
+                        val texture =
+                            TextureView(requireContext()).apply {
+                                contentDescription = getString(R.string.video_label)
+                                layoutParams =
+                                    FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                    )
+                            }
+                        val button =
+                            ImageButton(requireContext()).apply {
+                                setImageResource(android.R.drawable.ic_media_play)
+                                imageTintList =
+                                    ColorStateList.valueOf(
+                                        com.google.android.material.color.MaterialColors.getColor(
+                                            this,
+                                            com.google.android.material.R.attr.colorSecondary,
+                                        )
+                                    )
+                                background = null
+                                isEnabled = false
+                                alpha = 0.5f
+                                contentDescription = getString(R.string.video_label)
+                                layoutParams =
+                                    FrameLayout.LayoutParams(
+                                        context.dp(64),
+                                        context.dp(64),
+                                        android.view.Gravity.CENTER,
+                                    )
+                            }
+                        frame.addView(texture)
+                        frame.addView(button)
+                        frame.addView(
+                            createVideoControls(fullscreen = false),
+                            FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                android.view.Gravity.BOTTOM,
+                            ),
+                        )
+                        player = MediaPlayer()
+                        playButton = button
+                        inlineTexture = texture
+                        button.isEnabled = false
+                        button.alpha = 0.5f
+                        texture.surfaceTextureListener =
+                            object : TextureView.SurfaceTextureListener {
+                                /**
+                                 * Guarda la superficie del reproductor integrado y prepara el
+                                 * archivo descargado.
+                                 */
+                                override fun onSurfaceTextureAvailable(
+                                    surfaceTexture: SurfaceTexture,
+                                    width: Int,
+                                    height: Int,
+                                ) {
+                                    inlineSurfaceTexture = surfaceTexture
+                                    prepareVideo(file, surfaceTexture, videoStatus)
+                                }
+
+                                /**
+                                 * Reajusta la textura integrada a las dimensiones notificadas por
+                                 * la superficie.
+                                 */
+                                override fun onSurfaceTextureSizeChanged(
+                                    surface: SurfaceTexture,
+                                    width: Int,
+                                    height: Int,
+                                ) = fitVideo(texture, width, height)
+
+                                /**
+                                 * Libera el reproductor integrado si no está activo en pantalla
+                                 * completa y permite liberar la textura.
+                                 */
+                                override fun onSurfaceTextureDestroyed(
+                                    surface: SurfaceTexture
+                                ): Boolean {
+                                    if (!fullscreenActive) releasePlayer()
+                                    return true
+                                }
+
+                                /**
+                                 * Recibe cada actualización de textura sin trabajo adicional; el
+                                 * reproductor gestiona el contenido.
+                                 */
+                                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
+                            }
+                        button.setOnClickListener { togglePlayback() }
+                        form.addView(frame)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (content != null && form.parent === content)
+                            videoStatus.showStatus(getString(R.string.media_error))
+                    }
+                }
         } else
             form.label("${getString(R.string.video_label)}: ${getString(R.string.not_available)}")
     }
 
     /**
-     * Prepara el archivo de forma asíncrona, activa el bucle y habilita los controles cuando el reproductor
-     * está listo.
+     * Prepara el archivo de forma asíncrona, activa el bucle y habilita los controles cuando el
+     * reproductor está listo.
      *
      * @param file Vídeo local completo obtenido del servidor o de la caché multimedia.
      * @param texture Superficie de la vista integrada donde se presentarán los fotogramas.
-     * @param status Panel que mantiene la espera hasta la preparación y muestra los fallos de reproducción.
+     * @param status Panel que mantiene la espera hasta la preparación y muestra los fallos de
+     *   reproducción.
      */
     private fun prepareVideo(file: File, texture: SurfaceTexture, status: LoadingStatusView) {
         val mediaPlayer = player ?: return
@@ -310,8 +358,8 @@ class DetailFragment : ApiAccessFragment() {
     }
 
     /**
-     * Crea controles de pausa, avance, tiempos y pantalla completa con colores del tema y estado del
-     * reproductor.
+     * Crea controles de pausa, avance, tiempos y pantalla completa con colores del tema y estado
+     * del reproductor.
      */
     private fun createVideoControls(fullscreen: Boolean): LinearLayout {
         val context = requireContext()
@@ -375,14 +423,20 @@ class DetailFragment : ApiAccessFragment() {
                 setOnSeekBarChangeListener(
                     object : SeekBar.OnSeekBarChangeListener {
                         /**
-                         * Actualiza el tiempo mostrado al arrastrar la barra sin adelantar todavía el
-                         * reproductor.
+                         * Actualiza el tiempo mostrado al arrastrar la barra sin adelantar todavía
+                         * el reproductor.
                          */
-                        override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                        override fun onProgressChanged(
+                            bar: SeekBar,
+                            value: Int,
+                            fromUser: Boolean,
+                        ) {
                             if (fromUser) currentTime?.text = formatTime(value)
                         }
 
-                        /** Recibe el inicio del arrastre sin pausar ni modificar la reproducción. */
+                        /**
+                         * Recibe el inicio del arrastre sin pausar ni modificar la reproducción.
+                         */
                         override fun onStartTrackingTouch(bar: SeekBar) = Unit
 
                         /** Mueve la reproducción a la posición elegida al terminar el arrastre. */
@@ -421,7 +475,10 @@ class DetailFragment : ApiAccessFragment() {
                     )
                 background = null
                 contentDescription =
-                    getString(if (fullscreen) R.string.video_exit_fullscreen else R.string.video_fullscreen)
+                    getString(
+                        if (fullscreen) R.string.video_exit_fullscreen
+                        else R.string.video_fullscreen
+                    )
                 layoutParams = LinearLayout.LayoutParams(context.dp(40), context.dp(40))
                 setOnClickListener {
                     if (fullscreen) fullscreenDialog?.dismiss() else showFullscreen()
@@ -436,8 +493,8 @@ class DetailFragment : ApiAccessFragment() {
     }
 
     /**
-     * Abre un diálogo inmersivo y transfiere el reproductor a su textura; al cerrarlo restaura superficie y
-     * controles.
+     * Abre un diálogo inmersivo y transfiere el reproductor a su textura; al cerrarlo restaura
+     * superficie y controles.
      */
     private fun showFullscreen() {
         if (fullscreenDialog?.isShowing == true) return
@@ -446,38 +503,45 @@ class DetailFragment : ApiAccessFragment() {
         val inlineElapsed = currentTime
         val inlineDuration = totalTime
         val dialog = Dialog(requireContext())
-        val root = FrameLayout(requireContext()).apply {
-            setBackgroundColor(
-                com.google.android.material.color.MaterialColors.getColor(
-                    this,
-                    com.google.android.material.R.attr.colorSurface,
-                )
-            )
-        }
-        val texture = TextureView(requireContext()).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT,
-            )
-        }
-        fullscreenTexture = texture
-        root.addView(texture)
-        val close = ImageButton(requireContext()).apply {
-            setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
-            imageTintList =
-                ColorStateList.valueOf(
+        val root =
+            FrameLayout(requireContext()).apply {
+                setBackgroundColor(
                     com.google.android.material.color.MaterialColors.getColor(
                         this,
-                        com.google.android.material.R.attr.colorSecondary,
+                        com.google.android.material.R.attr.colorSurface,
                     )
                 )
-            background = null
-            contentDescription = getString(R.string.video_exit_fullscreen)
-            layoutParams = FrameLayout.LayoutParams(
-                context.dp(48), context.dp(48), android.view.Gravity.TOP or android.view.Gravity.END
-            )
-            setOnClickListener { dialog.dismiss() }
-        }
+            }
+        val texture =
+            TextureView(requireContext()).apply {
+                layoutParams =
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    )
+            }
+        fullscreenTexture = texture
+        root.addView(texture)
+        val close =
+            ImageButton(requireContext()).apply {
+                setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+                imageTintList =
+                    ColorStateList.valueOf(
+                        com.google.android.material.color.MaterialColors.getColor(
+                            this,
+                            com.google.android.material.R.attr.colorSecondary,
+                        )
+                    )
+                background = null
+                contentDescription = getString(R.string.video_exit_fullscreen)
+                layoutParams =
+                    FrameLayout.LayoutParams(
+                        context.dp(48),
+                        context.dp(48),
+                        android.view.Gravity.TOP or android.view.Gravity.END,
+                    )
+                setOnClickListener { dialog.dismiss() }
+            }
         root.addView(close)
         root.addView(
             createVideoControls(fullscreen = true),
@@ -490,20 +554,31 @@ class DetailFragment : ApiAccessFragment() {
         texture.surfaceTextureListener =
             object : TextureView.SurfaceTextureListener {
                 /** Activa la pantalla completa y conecta su superficie al reproductor existente. */
-                override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+                override fun onSurfaceTextureAvailable(
+                    surface: SurfaceTexture,
+                    width: Int,
+                    height: Int,
+                ) {
                     fullscreenActive = true
                     attachPlayerSurface(surface)
                 }
 
-                /** Recalcula el encaje del vídeo en pantalla completa usando las dimensiones del contenido. */
-                override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
+                /**
+                 * Recalcula el encaje del vídeo en pantalla completa usando las dimensiones del
+                 * contenido.
+                 */
+                override fun onSurfaceTextureSizeChanged(
+                    surface: SurfaceTexture,
+                    width: Int,
+                    height: Int,
+                ) {
                     val mediaPlayer = player ?: return
                     fitVideo(texture, mediaPlayer.videoWidth, mediaPlayer.videoHeight)
                 }
 
                 /**
-                 * Descarta la textura de pantalla completa y vuelve a conectar la superficie integrada si
-                 * procede.
+                 * Descarta la textura de pantalla completa y vuelve a conectar la superficie
+                 * integrada si procede.
                  */
                 override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
                     fullscreenTexture = null
@@ -515,8 +590,8 @@ class DetailFragment : ApiAccessFragment() {
                 }
 
                 /**
-                 * Recibe cada actualización de textura sin trabajo adicional; el reproductor gestiona el
-                 * contenido.
+                 * Recibe cada actualización de textura sin trabajo adicional; el reproductor
+                 * gestiona el contenido.
                  */
                 override fun onSurfaceTextureUpdated(surface: SurfaceTexture) = Unit
             }
@@ -540,7 +615,8 @@ class DetailFragment : ApiAccessFragment() {
                 androidx.core.view.WindowInsetsControllerCompat(this, decorView).apply {
                     hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
                     systemBarsBehavior =
-                        androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        androidx.core.view.WindowInsetsControllerCompat
+                            .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 }
             }
         }
@@ -548,7 +624,10 @@ class DetailFragment : ApiAccessFragment() {
         dialog.show()
     }
 
-    /** Conecta el reproductor a una nueva superficie y libera la anterior sin reiniciar el contenido. */
+    /**
+     * Conecta el reproductor a una nueva superficie y libera la anterior sin reiniciar el
+     * contenido.
+     */
     private fun attachPlayerSurface(surfaceTexture: SurfaceTexture) {
         val mediaPlayer = player ?: return
         val nextSurface = Surface(surfaceTexture)
@@ -557,7 +636,10 @@ class DetailFragment : ApiAccessFragment() {
         videoSurface = nextSurface
     }
 
-    /** Escala la textura alrededor de su centro para encajar la relación de aspecto del vídeo sin deformarlo. */
+    /**
+     * Escala la textura alrededor de su centro para encajar la relación de aspecto del vídeo sin
+     * deformarlo.
+     */
     private fun fitVideo(texture: TextureView, videoWidth: Int, videoHeight: Int) {
         if (videoWidth <= 0 || videoHeight <= 0) return
         texture.post {
@@ -568,14 +650,18 @@ class DetailFragment : ApiAccessFragment() {
             val videoAspect = videoWidth.toFloat() / videoHeight
             val scaleX = if (videoAspect > viewAspect) 1f else videoAspect / viewAspect
             val scaleY = if (videoAspect > viewAspect) viewAspect / videoAspect else 1f
-            val transform = android.graphics.Matrix().apply {
-                setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
-            }
+            val transform =
+                android.graphics.Matrix().apply {
+                    setScale(scaleX, scaleY, viewWidth / 2f, viewHeight / 2f)
+                }
             texture.setTransform(transform)
         }
     }
 
-    /** Alterna entre reproducción y pausa y actualiza los iconos si el reproductor está en un estado válido. */
+    /**
+     * Alterna entre reproducción y pausa y actualiza los iconos si el reproductor está en un estado
+     * válido.
+     */
     private fun togglePlayback() {
         val mediaPlayer = player ?: return
         try {
@@ -593,20 +679,24 @@ class DetailFragment : ApiAccessFragment() {
 
     /** Sincroniza los iconos central y de controles con el estado de reproducción indicado. */
     private fun updatePlayButtons(playing: Boolean) {
-        val icon = if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+        val icon =
+            if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
         playButton?.setImageResource(icon)
         controlPlayButton?.setImageResource(icon)
     }
 
-    /** Convierte milisegundos en minutos y segundos con formato m:ss, tratando valores negativos como cero. */
+    /**
+     * Convierte milisegundos en minutos y segundos con formato m:ss, tratando valores negativos
+     * como cero.
+     */
     private fun formatTime(milliseconds: Int): String {
         val seconds = milliseconds.coerceAtLeast(0) / 1000
         return "%d:%02d".format(seconds / 60, seconds % 60)
     }
 
     /**
-     * Detiene actualizaciones, cierra la pantalla completa y libera reproductor, superficies y referencias
-     * de controles.
+     * Detiene actualizaciones, cierra la pantalla completa y libera reproductor, superficies y
+     * referencias de controles.
      */
     private fun releasePlayer() {
         controlsHandler.removeCallbacks(updateControls)
@@ -628,8 +718,8 @@ class DetailFragment : ApiAccessFragment() {
     }
 
     /**
-     * Reutiliza o descarga el MP4 del servidor en IO, con límite de 50 MiB y eliminación de descargas
-     * incompletas.
+     * Reutiliza o descarga el MP4 del servidor en IO, con límite de 50 MiB y eliminación de
+     * descargas incompletas.
      *
      * @param hash Identificador multimedia validado por la ficha.
      * @return Archivo local completo disponible para el reproductor.
@@ -667,117 +757,90 @@ class DetailFragment : ApiAccessFragment() {
                 temporary.delete()
                 throw error
             }
-    }
+        }
 
     /**
-     * Añade acciones de foto, vídeo y ubicación para sesiones editoras conectadas y marca la ficha para
-     * refrescar al volver.
+     * Añade acciones de foto, vídeo y ubicación para sesiones editoras conectadas y marca la ficha
+     * para refrescar al volver.
      */
     private fun renderEditActions(form: LinearLayout, person: CharacterDetail, offline: Boolean) {
-        if (application.session.canEdit && !offline) {
-            form.action(R.string.photo_label) {
-                findNavController()
-                    .currentBackStackEntry
-                    ?.savedStateHandle
-                    ?.set("refreshAfterEdit", true)
-                navigateWithTransition(
-                    R.id.photoFragment,
-                    Bundle().apply { putString("characterId", person.id) },
-                )
-            }
-            form.action(R.string.video_label) {
-                findNavController()
-                    .currentBackStackEntry
-                    ?.savedStateHandle
-                    ?.set("refreshAfterEdit", true)
-                navigateWithTransition(
-                    R.id.videoFragment,
-                    Bundle().apply { putString("characterId", person.id) },
-                )
-            }
-            form.action(R.string.save_location) {
-                findNavController()
-                    .currentBackStackEntry
-                    ?.savedStateHandle
-                    ?.set("refreshAfterEdit", true)
-                navigateWithTransition(
-                    R.id.locationFragment,
-                    Bundle().apply { putString("characterId", person.id) },
-                )
-            }
-        }
-    }
-
-    /** Presenta el nombre y el autorretrato o retrato de la ficha con un marcador si no puede cargar el medio. */
-    private fun renderInformation(form: LinearLayout, person: CharacterDetail, offline: Boolean) {
-        form.label(person.nombre, true)
-        val image =
-            ImageView(requireContext()).apply {
-                setBackgroundResource(R.drawable.bg_media_frame)
-                clipToOutline = true
-                setPadding(
-                    requireContext().dp(FORM_MARGIN_DP),
-                    requireContext().dp(FIELD_SPACING_DP),
-                    requireContext().dp(FORM_MARGIN_DP),
-                    requireContext().dp(FIELD_SPACING_DP),
-                )
-                layoutParams =
-                    LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        context.dp(DETAIL_MEDIA_HEIGHT_DP),
-                    )
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = getString(R.string.portrait_description, person.nombre)
-            }
-        form.addView(image)
-        image.load(
-            if (offline) null
-            else
-                mediaUrl(
-                    application.session.baseUrl,
-                    person.medios?.autorretrato ?: person.medios?.retrato,
-                )
-        ) {
-            placeholder(R.drawable.portrait_placeholder)
-            error(R.drawable.portrait_placeholder)
-            fallback(R.drawable.portrait_placeholder)
-        }
-    }
-
-    /** Añade los datos descriptivos, editoriales y geográficos con un texto alternativo para campos vacíos. */
-    private fun renderFields(form: LinearLayout, person: CharacterDetail) {
-        /**
-         * Añade una etiqueta y su valor, sustituyendo ausencias o texto vacío por el mensaje de dato no
-         * disponible.
-         */
-        fun field(title: Int, value: String?) {
-            form.label(
-                "${getString(title)}: ${value?.takeIf { it.isNotBlank() } ?: getString(R.string.not_available)}"
+        if (!application.session.canEdit || offline) return
+        val destinations = intArrayOf(R.id.photoFragment, R.id.videoFragment, R.id.locationFragment)
+        val titles = intArrayOf(R.string.photo_label, R.string.video_label, R.string.save_location)
+        val labels = intArrayOf(R.string.portrait_short, R.string.video_short, R.string.place_short)
+        val icons = intArrayOf(R.drawable.ic_camera, R.drawable.ic_play, R.drawable.ic_location)
+        fun open(index: Int) {
+            findNavController()
+                .currentBackStackEntry
+                ?.savedStateHandle
+                ?.set("refreshAfterEdit", true)
+            navigateWithTransition(
+                destinations[index],
+                Bundle().apply { putString("characterId", person.id) },
             )
         }
-        field(R.string.house_label, person.casa)
-        field(R.string.role_label, person.rol)
-        field(R.string.alias_label, person.alias?.joinToString(", "))
-        field(
-            R.string.wand_label,
-            person.varita?.let {
-                listOfNotNull(it.madera, it.nucleo, it.longitudCm?.let { cm -> "$cm cm" })
-                    .joinToString(" · ")
-            },
-        )
-        field(
-            R.string.biography_label,
-            listOfNotNull(person.descripcion, person.editorial?.biografia?.joinToString("\n\n"))
-                .filter { it.isNotBlank() }
-                .joinToString("\n\n"),
-        )
-        field(R.string.quotes_label, person.editorial?.citas?.joinToString("\n"))
-        field(R.string.facts_label, person.editorial?.curiosidades?.joinToString("\n"))
-        field(R.string.tags_label, person.editorial?.etiquetas?.joinToString(", "))
-        field(R.string.updated_label, person.actualizadoEn)
-        field(R.string.place_label, person.ubicacionMuggle?.nombreLugar)
-        person.ubicacionMuggle?.let {
-            field(R.string.coordinates_label, "${it.latitud}, ${it.longitud}")
+        val row =
+            LinearLayout(requireContext()).apply {
+                gravity = android.view.Gravity.CENTER
+                setPadding(
+                    0,
+                    context.dp(UiDimensions.SPACE_LARGE_DP),
+                    0,
+                    context.dp(UiDimensions.SPACE_MEDIUM_DP),
+                )
+            }
+        titles.indices.forEach { index ->
+            val column =
+                LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = android.view.Gravity.CENTER
+                }
+            val button =
+                com.google.android.material.button.MaterialButton(requireContext()).apply {
+                    setIconResource(icons[index])
+                    iconTint = ColorStateList.valueOf(context.getColor(R.color.gold))
+                    iconPadding = 0
+                    iconSize = context.dp(UiDimensions.ICON_SIZE_DP)
+                    text = ""
+                    contentDescription = getString(titles[index])
+                    minimumWidth = 0
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(
+                        context.dp(UiDimensions.ACTION_ICON_INSET_DP),
+                        0,
+                        context.dp(UiDimensions.ACTION_ICON_INSET_DP),
+                        0,
+                    )
+                    cornerRadius = context.dp(UiDimensions.ROUND_ACTION_RADIUS_DP)
+                    strokeWidth = context.dp(1)
+                    strokeColor = ColorStateList.valueOf(context.getColor(R.color.gold))
+                    backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.green))
+                    setOnClickListener { open(index) }
+                }
+            column.addView(
+                button,
+                LinearLayout.LayoutParams(
+                    requireContext().dp(UiDimensions.ROUND_ACTION_SIZE_DP),
+                    requireContext().dp(UiDimensions.ROUND_ACTION_SIZE_DP),
+                ),
+            )
+            column.label(getString(labels[index])).apply {
+                textSize = UiDimensions.CAPTION_SP
+                gravity = android.view.Gravity.CENTER
+            }
+            row.addView(
+                column,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+        }
+        form.addView(row)
+        form.action(R.string.edit_profile) {
+            com.google.android.material.dialog
+                .MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.edit_profile)
+                .setItems(titles.map { getString(it) }.toTypedArray()) { _, index -> open(index) }
+                .show()
         }
     }
 
@@ -787,7 +850,10 @@ class DetailFragment : ApiAccessFragment() {
         super.onStop()
     }
 
-    /** Consume las marcas de edición al volver y solicita una nueva ficha con posibilidad de reintentar la red. */
+    /**
+     * Consume las marcas de edición al volver y solicita una nueva ficha con posibilidad de
+     * reintentar la red.
+     */
     override fun onResume() {
         super.onResume()
         val saved = findNavController().currentBackStackEntry?.savedStateHandle

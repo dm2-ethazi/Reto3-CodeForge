@@ -22,7 +22,7 @@
     <string name="photo_preview">Vista previa de la fotografía</string>
     <string name="camera_ready">Cámara preparada</string>
     <string name="camera_unavailable">No se pudo utilizar la cámara.</string>
-    <string name="camera_start">Activar cámara frontal</string>
+    <string name="camera_start">Hacer una foto</string>
     <string name="retake">Repetir captura</string>
     <string name="photo_label">Autorretrato muggle</string>
     <string name="camera_permission_help">Permite usar la cámara para capturar tu autorretrato. Si se deniega, puedes usar la galería.</string>
@@ -32,7 +32,7 @@
     <string name="image_invalid">La imagen debe ser JPEG, PNG o WebP válida y no superar 5 MiB.</string>
     <string name="send_photo">Confirmar y subir fotografía</string>
     <string name="upload_progress">Procesando envío: %1$d %%</string>
-    <string name="photo_gallery">Elegir imagen de la galería</string>
+    <string name="photo_gallery">Elegir de la galería</string>
     <string name="recording_limit">La grabación se ha detenido al alcanzar el límite. Revisa el vídeo antes de enviarlo.</string>
     <string name="confirm_video">Confirmar vídeo</string>
     <string name="record_video">Iniciar o detener grabación</string>
@@ -45,9 +45,9 @@
     <string name="latitude_label">Latitud</string>
     <string name="location_accuracy">Precisión: %1$.1f metros</string>
     <string name="longitude_label">Longitud</string>
-    <string name="save_location">Guardar lugar muggle</string>
+    <string name="save_location">Guardar lugar</string>
     <string name="location_invalid">Latitud entre -90 y 90, longitud entre -180 y 180 y nombre de 1 a 100 caracteres.</string>
-    <string name="gps_toggle">Iniciar o detener GPS</string>
+    <string name="gps_toggle">Usar mi ubicación</string>
     <string name="location_help">Usa el GPS o introduce coordenadas manualmente si no hay permiso o señal.</string>
     <string name="location_waiting">Esperando ubicación. Puedes escribir las coordenadas manualmente.</string>
     <string name="upload_cancelled">Envío cancelado. Comprueba la ficha antes de volver a intentarlo.</string>

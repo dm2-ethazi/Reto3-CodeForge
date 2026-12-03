@@ -22,7 +22,7 @@
     <string name="photo_preview">Photo preview</string>
     <string name="camera_ready">Camera ready</string>
     <string name="camera_unavailable">Camera unavailable.</string>
-    <string name="camera_start">Enable front camera</string>
+    <string name="camera_start">Take a photo</string>
     <string name="retake">Retake</string>
     <string name="photo_label">Muggle self-portrait</string>
     <string name="camera_permission_help">Allow camera access to capture a self-portrait. If denied, use the gallery.</string>
@@ -32,7 +32,7 @@
     <string name="image_invalid">Image must be a valid JPEG, PNG or WebP up to 5 MiB.</string>
     <string name="send_photo">Confirm and upload photo</string>
     <string name="upload_progress">Processing upload: %1$d %%</string>
-    <string name="photo_gallery">Choose image from gallery</string>
+    <string name="photo_gallery">Choose from gallery</string>
     <string name="recording_limit">Recording stopped at the limit. Review the video before uploading.</string>
     <string name="confirm_video">Confirm video</string>
     <string name="record_video">Start or stop recording</string>
@@ -45,9 +45,9 @@
     <string name="latitude_label">Latitude</string>
     <string name="location_accuracy">Accuracy: %1$.1f metres</string>
     <string name="longitude_label">Longitude</string>
-    <string name="save_location">Save muggle place</string>
+    <string name="save_location">Save place</string>
     <string name="location_invalid">Latitude -90 to 90, longitude -180 to 180 and a place name of 1 to 100 characters.</string>
-    <string name="gps_toggle">Start or stop GPS</string>
+    <string name="gps_toggle">Use my location</string>
     <string name="location_help">Use GPS or enter coordinates manually if permission or signal is unavailable.</string>
     <string name="location_waiting">Waiting for location. You can enter coordinates manually.</string>
     <string name="upload_cancelled">Upload cancelled. Check the character before retrying.</string>

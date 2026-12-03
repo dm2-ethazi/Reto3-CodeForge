@@ -1,6 +1,5 @@
 package com.codeforge.codeforge.ui
 
-import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.isVisible
@@ -10,7 +9,6 @@ import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import coil.transform.RoundedCornersTransformation
 import com.codeforge.codeforge.R
 import com.codeforge.codeforge.data.CharacterSummary
 import com.codeforge.codeforge.data.thumbnailUrl
@@ -36,11 +34,10 @@ class CharacterAdapter(
     private val scope: CoroutineScope,
     private val loadAutorretrato: suspend (String) -> String?,
     private val onClick: (String) -> Unit = {},
-) :
-    PagingDataAdapter<CharacterSummary, CharacterAdapter.Holder>(Diff) {
+) : PagingDataAdapter<CharacterSummary, CharacterAdapter.Holder>(Diff) {
     /**
-     * Vistas de una tarjeta y personaje actualmente asociado para evitar cargas de retratos en celdas
-     * recicladas.
+     * Vistas de una tarjeta y personaje actualmente asociado para evitar cargas de retratos en
+     * celdas recicladas.
      */
     class Holder(val ui: ItemCharacterBinding) : RecyclerView.ViewHolder(ui.root) {
         var characterId: String? = null
@@ -55,8 +52,8 @@ class CharacterAdapter(
         Holder(ItemCharacterBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     /**
-     * Asocia los datos, accesibilidad y colores de casa a la tarjeta y solicita un retrato alternativo si
-     * falta.
+     * Asocia los datos, accesibilidad y colores de casa a la tarjeta y solicita un retrato
+     * alternativo si falta.
      */
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val character = getItem(position) ?: return
@@ -69,11 +66,13 @@ class CharacterAdapter(
         ui.house.text =
             if (character.casa == "SinCasa") ui.root.context.getString(R.string.no_house)
             else character.casa
-        ui.role.text = character.rol ?: ui.root.context.getString(R.string.role_unknown)
+        ui.role.text = " · ${character.rol ?: ui.root.context.getString(R.string.role_unknown)}"
         val accent = houseAccent(ui.root.context, character.casa)
-        ui.houseAccent.setBackgroundColor(accent.background)
-        ui.house.backgroundTintList = ColorStateList.valueOf(accent.background)
+        ui.root.setCardBackgroundColor(accent.background)
+        ui.name.setTextColor(accent.foreground)
         ui.house.setTextColor(accent.foreground)
+        ui.role.setTextColor(accent.foreground)
+        ui.houseAccent.setBackgroundColor(accent.background)
         ui.portrait.contentDescription =
             ui.root.context.getString(R.string.portrait_description, character.nombre)
         val hasFallback = autorretratos.containsKey(character.id)
@@ -83,7 +82,10 @@ class CharacterAdapter(
             loadFallbackPortrait(holder, character.id)
     }
 
-    /** Cancela las consultas de autorretratos pendientes y vacía sus resultados para permitir una nueva carga. */
+    /**
+     * Cancela las consultas de autorretratos pendientes y vacía sus resultados para permitir una
+     * nueva carga.
+     */
     fun invalidatePortraitFallbacks() {
         pendingFallbacks.values.forEach(Job::cancel)
         pendingFallbacks.clear()
@@ -91,8 +93,8 @@ class CharacterAdapter(
     }
 
     /**
-     * Consulta una referencia alternativa por id y solo actualiza la celda si sigue vinculada al mismo
-     * personaje.
+     * Consulta una referencia alternativa por id y solo actualiza la celda si sigue vinculada al
+     * mismo personaje.
      */
     private fun loadFallbackPortrait(holder: Holder, id: String) {
         if (pendingFallbacks.containsKey(id)) return
@@ -113,8 +115,8 @@ class CharacterAdapter(
     }
 
     /**
-     * Carga la miniatura del servidor con esquinas redondeadas, transición y marcador para referencias
-     * ausentes o erróneas.
+     * Carga la miniatura del servidor con esquinas redondeadas, transición y marcador para
+     * referencias ausentes o erróneas.
      */
     private fun bindPortrait(holder: Holder, hash: String?) {
         val image = holder.ui.portrait
@@ -122,22 +124,23 @@ class CharacterAdapter(
             placeholder(R.drawable.portrait_placeholder)
             error(R.drawable.portrait_placeholder)
             fallback(R.drawable.portrait_placeholder)
-            transformations(
-                RoundedCornersTransformation(
-                    PORTRAIT_CORNER_RADIUS_DP * image.resources.displayMetrics.density
-                )
-            )
             crossfade(true)
         }
     }
 
     /** Criterios de identidad y contenido usados para actualizar solo las tarjetas modificadas. */
     private object Diff : DiffUtil.ItemCallback<CharacterSummary>() {
-        /** Compara identificadores para determinar si ambos resúmenes representan al mismo personaje. */
+        /**
+         * Compara identificadores para determinar si ambos resúmenes representan al mismo
+         * personaje.
+         */
         override fun areItemsTheSame(oldItem: CharacterSummary, newItem: CharacterSummary) =
             oldItem.id == newItem.id
 
-        /** Compara todos los datos del resumen para decidir si la tarjeta necesita volver a enlazarse. */
+        /**
+         * Compara todos los datos del resumen para decidir si la tarjeta necesita volver a
+         * enlazarse.
+         */
         override fun areContentsTheSame(oldItem: CharacterSummary, newItem: CharacterSummary) =
             oldItem == newItem
     }
@@ -164,5 +167,4 @@ class CharacterLoadAdapter(private val retry: () -> Unit) :
     }
 }
 
-private const val PORTRAIT_CORNER_RADIUS_DP = 8f
 private const val MAX_FALLBACK_REQUESTS = 2

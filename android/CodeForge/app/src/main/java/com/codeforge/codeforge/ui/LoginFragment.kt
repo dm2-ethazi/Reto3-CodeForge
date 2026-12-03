@@ -15,7 +15,10 @@ import com.codeforge.codeforge.R
 import com.codeforge.codeforge.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
 
-/** Pantalla de autenticación con acceso de visitante, configuración y presentación del estado de sesión. */
+/**
+ * Pantalla de autenticación con acceso de visitante, configuración y presentación del estado de
+ * sesión.
+ */
 class LoginFragment : ApiAccessFragment() {
     private var binding: FragmentLoginBinding? = null
     private val model: LoginViewModel by viewModels()
@@ -27,9 +30,13 @@ class LoginFragment : ApiAccessFragment() {
         state: Bundle?,
     ): View = FragmentLoginBinding.inflate(inflater, container, false).also { binding = it }.root
 
-    /** Conecta las acciones de acceso, visitante y configuración y observa el resultado de autenticación. */
+    /**
+     * Conecta las acciones de acceso, visitante y configuración y observa el resultado de
+     * autenticación.
+     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val ui = requireNotNull(binding)
+        ui.serverAddress.text = android.net.Uri.parse(application.session.baseUrl).host
         ui.signIn.setOnClickListener { submit() }
         ui.password.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) {
@@ -61,7 +68,10 @@ class LoginFragment : ApiAccessFragment() {
         }
     }
 
-    /** Valida el formulario de credenciales e inicia la autenticación después de comprobar el acceso a la API. */
+    /**
+     * Valida el formulario de credenciales e inicia la autenticación después de comprobar el acceso
+     * a la API.
+     */
     private fun submit() {
         val ui = binding ?: return
         if (model.state.value.loading) return

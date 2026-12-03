@@ -22,7 +22,9 @@ val Fragment.application: AnuarioApplication
 /** Un par de colores legible: acento de casa sobre el que se puede escribir. */
 class Accent(val background: Int, val foreground: Int)
 
-/** Devuelve el recurso de color asociado a la casa, o ceniza para una casa desconocida o ausente. */
+/**
+ * Devuelve el recurso de color asociado a la casa, o ceniza para una casa desconocida o ausente.
+ */
 fun houseAccentColor(house: String?): Int =
     when (house) {
         "Gryffindor" -> R.color.gryffindor
@@ -53,7 +55,7 @@ fun readableAccent(context: Context, colorRes: Int): Accent {
 /** Chip de filtro con el acento de la casa, sin depender solo del color. */
 fun Chip.applyHouseAccent(colorRes: Int) {
     val accent = readableAccent(context, colorRes)
-    chipStrokeColor = ColorStateList.valueOf(accent.background)
+    chipStrokeColor = ColorStateList.valueOf(context.getColor(R.color.bronze_muted))
     chipBackgroundColor =
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -79,7 +81,9 @@ fun Chip.applyHouseAccent(colorRes: Int) {
     )
 }
 
-/** Navega al destino con transición y vacía la pila previa para establecer una nueva raíz de sesión. */
+/**
+ * Navega al destino con transición y vacía la pila previa para establecer una nueva raíz de sesión.
+ */
 fun Fragment.resetNavigation(destination: Int) {
     val controller = findNavController()
     val animations = screenTransitionOptions()
@@ -97,13 +101,11 @@ fun Fragment.resetNavigation(destination: Int) {
     )
 }
 
-/** Abre [destination] con los argumentos opcionales y las animaciones comunes de avance y retorno. */
+/**
+ * Abre [destination] con los argumentos opcionales y las animaciones comunes de avance y retorno.
+ */
 fun Fragment.navigateWithTransition(destination: Int, args: android.os.Bundle? = null) {
-    findNavController().navigate(
-        destination,
-        args,
-        screenTransitionOptions(),
-    )
+    findNavController().navigate(destination, args, screenTransitionOptions())
 }
 
 /** Construye las animaciones compartidas al entrar, salir y volver atrás entre pantallas. */
@@ -116,8 +118,8 @@ private fun screenTransitionOptions(): NavOptions =
         .build()
 
 /**
- * Traduce errores de medios, HTTP y red a un mensaje de interfaz, priorizando el mensaje estructurado del
- * servidor.
+ * Traduce errores de medios, HTTP y red a un mensaje de interfaz, priorizando el mensaje
+ * estructurado del servidor.
  */
 fun Throwable.userMessage(context: Context): String {
     if (this is com.codeforge.codeforge.data.MediaRejected)
