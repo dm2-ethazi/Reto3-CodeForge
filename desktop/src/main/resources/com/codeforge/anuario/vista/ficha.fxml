@@ -77,9 +77,12 @@
                GridPane.columnIndex="1" GridPane.rowIndex="3"/>
       </GridPane>
 
-      <Label fx:id="descripcion" styleClass="ficha__desc" wrapText="true"/>
+      <VBox styleClass="ficha__bloque">
+        <Label styleClass="ficha__seccion" text="%ficha.descripcion"/>
+        <Label fx:id="descripcion" styleClass="ficha__desc" wrapText="true"/>
+      </VBox>
 
-      <VBox spacing="8">
+      <VBox styleClass="ficha__bloque">
         <Label styleClass="ficha__seccion" text="%editorial.seccion"/>
         <FlowPane fx:id="etiquetas" hgap="6" vgap="6" accessibleText="Etiquetas editoriales"/>
         <Label fx:id="editorialVacio" styleClass="ficha__vacio-corto"

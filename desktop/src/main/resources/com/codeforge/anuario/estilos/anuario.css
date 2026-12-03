@@ -753,6 +753,13 @@
     -fx-font-size: 0.88em;
 }
 
+.ficha__bloque {
+    -fx-padding: 16 0 0 0;
+    -fx-spacing: 8;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
 .ficha__desc {
     -fx-font-size: 0.96em;
     -fx-text-fill: rgba(22, 35, 58, 0.86);
@@ -760,8 +767,9 @@
 }
 
 .ficha__seccion {
-    -fx-font-size: 0.81em;
-    -fx-text-fill: #2E5247;
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
 }
 
 .ficha__acciones {
