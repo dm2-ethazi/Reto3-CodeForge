@@ -14,20 +14,21 @@ public class ApiAnuario : MonoBehaviour
     [SerializeField]
     private int tiempoEspera = 15;
 
-    public IEnumerator ObtenerPersonaje(
-        string id,
+    // Busca personajes por nombre y devuelve el listado.
+    public IEnumerator BuscarPersonaje(
+        string nombre,
         Action<JObject> alCompletar,
         Action<string> alError)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (string.IsNullOrWhiteSpace(nombre))
         {
-            alError?.Invoke("El cuadro no tiene un ID de personaje.");
+            alError?.Invoke("No se ha indicado el nombre del personaje.");
             yield break;
         }
 
         string url = urlBase.TrimEnd('/') +
-                     "/characters/" +
-                     UnityWebRequest.EscapeURL(id);
+                     "/characters?q=" +
+                     UnityWebRequest.EscapeURL(nombre.Trim());
 
         using (UnityWebRequest request = UnityWebRequest.Get(url))
         {
@@ -40,7 +41,58 @@ public class ApiAnuario : MonoBehaviour
             if (request.result != UnityWebRequest.Result.Success)
             {
                 alError?.Invoke(
-                    "No se pudo consultar el personaje. " +
+                    "Error buscando el personaje: " +
+                    request.error +
+                    " (HTTP " + request.responseCode + ")"
+                );
+                yield break;
+            }
+
+            try
+            {
+                JObject respuesta = JObject.Parse(
+                    request.downloadHandler.text
+                );
+
+                alCompletar?.Invoke(respuesta);
+            }
+            catch (Exception e)
+            {
+                alError?.Invoke(
+                    "Error leyendo los resultados de búsqueda: " +
+                    e.Message
+                );
+            }
+        }
+    }
+
+    // Obtiene la ficha completa mediante el UUID.
+    public IEnumerator ObtenerPersonaje(
+        string id,
+        Action<JObject> alCompletar,
+        Action<string> alError)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            alError?.Invoke("No se ha indicado el ID del personaje.");
+            yield break;
+        }
+
+        string url = urlBase.TrimEnd('/') +
+                     "/characters/" +
+                     UnityWebRequest.EscapeURL(id);
+
+        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        {
+            request.timeout = tiempoEspera;
+            request.SetRequestHeader("Accept", "application/json");
+
+            yield return request.SendWebRequest();
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                alError?.Invoke(
+                    "No se pudo consultar el personaje: " +
                     request.error +
                     " (HTTP " + request.responseCode + ")"
                 );
@@ -58,52 +110,57 @@ public class ApiAnuario : MonoBehaviour
             catch (Exception e)
             {
                 alError?.Invoke(
-                    "La respuesta de la API no tiene el formato esperado: " +
+                    "Error leyendo la ficha del personaje: " +
                     e.Message
                 );
             }
         }
     }
 
-    public IEnumerator ObtenerListado(
-        int pagina,
-        int tamano,
-        Action<JObject> alCompletar,
+    // Descarga la imagen original del personaje.
+    public IEnumerator ObtenerImagen(
+        string rutaImagen,
+        Action<Texture2D> alCompletar,
         Action<string> alError)
     {
-        string url = urlBase.TrimEnd('/') +
-                     "/characters?pagina=" + pagina +
-                     "&tamano=" + tamano;
+        if (string.IsNullOrWhiteSpace(rutaImagen))
+        {
+            alError?.Invoke("El personaje no tiene imagen.");
+            yield break;
+        }
 
-        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        string url;
+
+        if (rutaImagen.StartsWith("http://") ||
+            rutaImagen.StartsWith("https://"))
+        {
+            url = rutaImagen;
+        }
+        else
+        {
+            url = urlBase.TrimEnd('/') + "/" +
+                  rutaImagen.TrimStart('/');
+        }
+
+        using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(url))
         {
             request.timeout = tiempoEspera;
-            request.SetRequestHeader("Accept", "application/json");
 
             yield return request.SendWebRequest();
 
             if (request.result != UnityWebRequest.Result.Success)
             {
                 alError?.Invoke(
-                    "Error al cargar personajes: " + request.error
+                    "No se pudo descargar la imagen: " +
+                    request.error
                 );
                 yield break;
             }
 
-            try
-            {
-                JObject respuesta = JObject.Parse(
-                    request.downloadHandler.text
-                );
+            Texture2D textura =
+                DownloadHandlerTexture.GetContent(request);
 
-                alCompletar?.Invoke(respuesta);
-            }
-            catch (Exception e)
-            {
-                alError?.Invoke(
-                    "Error leyendo el listado: " + e.Message
-                );
-            }
+            alCompletar?.Invoke(textura);
         }
     }
 }
