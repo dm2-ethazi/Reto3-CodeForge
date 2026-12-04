@@ -9844,10 +9844,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1511804873}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 338.75, y: 225}
-  m_SizeDelta: {x: -1147.5, y: -980}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 338.75, y: 240}
+  m_SizeDelta: {x: 572.5, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &399366942
 MonoBehaviour:
@@ -9896,11 +9896,11 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 39.4
   m_fontSizeBase: 36
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
@@ -11317,10 +11317,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1511804873}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 340, y: 150}
-  m_SizeDelta: {x: -1145, y: -1080}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 340, y: 165}
+  m_SizeDelta: {x: 575, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &474355536
 MonoBehaviour:
@@ -24071,9 +24071,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467680866}
     m_Modifications:
+    - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: personajeId
+      value: "Luna Scamander (n\xE9e Lovegood)"
+      objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: Cuadro4
+      value: CuadroLuna
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
@@ -25670,9 +25674,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: personajeId
+      value: Minerva McGonagall
+      objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: Cuadro2
+      value: CuadroMcgonagal
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
@@ -33595,7 +33603,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1479267882
 RectTransform:
   m_ObjectHideFlags: 0
@@ -45641,9 +45649,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: personajeId
+      value: Severus Snape
+      objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: Cuadro3
+      value: CuadroSnape
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
