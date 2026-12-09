@@ -1,28 +1,30 @@
 
-# Unity generated folders
+# ==========================================
+# UNITY
+# ==========================================
+
 [Ll]ibrary/
 [Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
 [Rr]ecordings/
 
-# Keep project materials even if folders are named Build or Obj
-!unity/Assets/Materials/
-!unity/Assets/Materials/build/
-!unity/Assets/Materials/obj/
-!unity/Assets/Materials/build/**
-!unity/Assets/Materials/obj/**
+# Carpetas de compilacion solo en la raiz del proyecto Unity
+/unity/Build/
+/unity/Builds/
+/unity/Obj/
 
-# IDE and editor files
+# ==========================================
+# IDE
+# ==========================================
+
 .vs/
 .idea/
 .vscode/
 .gradle/
 .consulo/
+
 *.csproj
 *.sln
 *.suo
@@ -37,12 +39,23 @@
 *.VC.db
 *.VC.VC.opendb
 *.unityproj
+*.slnx
+
+# ==========================================
+# TEMPORALES
+# ==========================================
+
 *.tmp
 *.orig
 *.swp
 *.swo
+*.stackdump
+sysinfo.txt
 
-# Build outputs
+# ==========================================
+# COMPILADOS
+# ==========================================
+
 *.apk
 *.aab
 *.app
@@ -51,11 +64,10 @@
 *.x86_64
 *.dll.mdb
 
-# Crash and diagnostic files
-sysinfo.txt
-*.stackdump
+# ==========================================
+# SISTEMA
+# ==========================================
 
-# macOS / Windows
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -63,10 +75,32 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
-# Optional: local environment and secrets
+# ==========================================
+# VARIABLES Y SECRETOS
+# ==========================================
+
 .env
 .env.*
 !.env.example
 
-# Keep Unity .meta files tracked.
-# Do not ignore *.meta files.
+# ==========================================
+# BACKEND PYTHON
+# ==========================================
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# ==========================================
+# GIT
+# ==========================================
+
+# Mantener los archivos .meta de Unity.
+# No ignorar *.meta.
