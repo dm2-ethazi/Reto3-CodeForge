@@ -4608,6 +4608,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: personajeId
+      value: Albus Percival Wulfric Brian Dumbledore
+      objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
       value: CuadroDumbledore
@@ -7618,9 +7622,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: personajeId
+      value: Sirius Black III
+      objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: Cuadro4
+      value: CuadroSirius
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
@@ -11373,7 +11381,7 @@ MonoBehaviour:
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 36
+  m_fontSizeMin: 32
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
@@ -24073,11 +24081,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
-      value: "Luna Scamander (n\xE9e Lovegood)"
+      value: Dobby
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
-      value: CuadroLuna
+      value: CuadroDobby
       objectReference: {fileID: 0}
     - target: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_LocalScale.z
@@ -33603,7 +33611,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1479267882
 RectTransform:
   m_ObjectHideFlags: 0
@@ -41987,7 +41995,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
-      value: Ron Weasley
+      value: Ronald Bilius Weasley
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
