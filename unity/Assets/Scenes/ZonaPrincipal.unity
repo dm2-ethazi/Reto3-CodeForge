@@ -314,6 +314,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 42cf563ccd1b9f246a2eba48ae3c18f7, type: 3}
+--- !u!1 &18101285 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+  m_PrefabInstance: {fileID: 1381187638}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &19103588
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31402,10 +31407,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467680866}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6762a668f5298924499b17d3eba60fcd, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Harry James Potter
       objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: videoPlayer
+      value: 
+      objectReference: {fileID: 1381187642}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
       value: CuadroHarry
@@ -31457,13 +31470,50 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1381187642}
   m_SourcePrefab: {fileID: 100100000, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
 --- !u!4 &1381187639 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
   m_PrefabInstance: {fileID: 1381187638}
   m_PrefabAsset: {fileID: 0}
+--- !u!328 &1381187642
+VideoPlayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18101285}
+  m_Enabled: 1
+  m_VideoClip: {fileID: 32900000, guid: e99ed0f4e0813c840980dc872a84bdc6, type: 3}
+  m_TargetCameraAlpha: 1
+  m_TargetCamera3DLayout: 0
+  m_TargetCamera: {fileID: 0}
+  m_TargetTexture: {fileID: 8400000, guid: a45966cf49587c447b5b30bce0d20de8, type: 2}
+  m_TimeReference: 0
+  m_TargetMaterialRenderer: {fileID: 0}
+  m_TargetMaterialProperty: <noninit>
+  m_RenderMode: 2
+  m_AspectRatio: 5
+  m_DataSource: 0
+  m_TimeUpdateMode: 2
+  m_PlaybackSpeed: 1
+  m_AudioOutputMode: 2
+  m_TargetAudioSources: []
+  m_DirectAudioVolumes: []
+  m_Url: 
+  m_EnabledAudioTracks: 
+  m_DirectAudioMutes: 
+  m_ControlledAudioTrackCount: 0
+  m_PlayOnAwake: 1
+  m_SkipOnDrop: 1
+  m_Looping: 1
+  m_WaitForFirstFrame: 1
+  m_FrameReadyEventEnabled: 0
+  m_VideoShaders: []
 --- !u!1001 &1384176422
 PrefabInstance:
   m_ObjectHideFlags: 0
