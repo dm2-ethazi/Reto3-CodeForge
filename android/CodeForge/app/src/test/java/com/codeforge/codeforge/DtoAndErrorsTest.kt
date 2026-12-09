@@ -1,8 +1,8 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.CharacterDetail
-import com.codeforge.codeforge.data.mediaUrl
-import com.codeforge.codeforge.data.parseApiProblem
+import com.codeforge.codeforge.data.model.CharacterDetail
+import com.codeforge.codeforge.data.model.mediaUrl
+import com.codeforge.codeforge.data.remote.parseApiProblem
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

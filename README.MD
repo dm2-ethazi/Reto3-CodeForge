@@ -73,7 +73,7 @@ debe ser accesible. `localhost` apunta al propio dispositivo. En las versiones
 que lo requieren, la app solicita permiso para acceder a la red local.
 
 El valor inicial está en
-[`SessionStorage.DEFAULT_URL`](android/CodeForge/app/src/main/java/com/codeforge/codeforge/data/SessionStorage.kt).
+[`SessionStorage.DEFAULT_URL`](android/CodeForge/app/src/main/java/com/codeforge/codeforge/data/session/SessionStorage.kt).
 Las peticiones usan el servidor guardado en Configuración. El formulario no
 rellena cuentas de prueba; las credenciales se validan en ese backend.
 

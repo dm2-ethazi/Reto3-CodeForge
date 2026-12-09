@@ -1,13 +1,13 @@
 package com.codeforge.codeforge
 
 import androidx.paging.PagingSource
-import com.codeforge.codeforge.data.CharacterPagingSource
-import com.codeforge.codeforge.data.Credentials
-import com.codeforge.codeforge.data.createApi
-import com.codeforge.codeforge.data.isLocalApi
-import com.codeforge.codeforge.data.mediaUrl
-import com.codeforge.codeforge.data.normalizeApiUrl
-import com.codeforge.codeforge.data.thumbnailUrl
+import com.codeforge.codeforge.data.model.mediaUrl
+import com.codeforge.codeforge.data.remote.Credentials
+import com.codeforge.codeforge.data.remote.createApi
+import com.codeforge.codeforge.data.remote.isLocalApi
+import com.codeforge.codeforge.data.remote.normalizeApiUrl
+import com.codeforge.codeforge.data.remote.thumbnailUrl
+import com.codeforge.codeforge.data.repository.CharacterPagingSource
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

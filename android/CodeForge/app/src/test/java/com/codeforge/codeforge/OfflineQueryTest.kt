@@ -1,6 +1,6 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.AnuCodec
+import com.codeforge.codeforge.data.cache.AnuCodec
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows

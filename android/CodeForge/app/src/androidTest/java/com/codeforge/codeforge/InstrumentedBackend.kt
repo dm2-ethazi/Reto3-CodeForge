@@ -1,6 +1,6 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.sha256
+import com.codeforge.codeforge.data.cache.sha256
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser

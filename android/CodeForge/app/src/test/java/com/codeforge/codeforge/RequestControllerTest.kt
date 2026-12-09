@@ -1,6 +1,6 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.RequestController
+import com.codeforge.codeforge.data.common.RequestController
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runCurrent

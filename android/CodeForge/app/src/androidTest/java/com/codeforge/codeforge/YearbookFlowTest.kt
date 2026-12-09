@@ -21,8 +21,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.codeforge.codeforge.data.LoginResponse
-import com.codeforge.codeforge.data.SessionStorage
+import com.codeforge.codeforge.data.remote.LoginResponse
+import com.codeforge.codeforge.data.session.SessionStorage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList

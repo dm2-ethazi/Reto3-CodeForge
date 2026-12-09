@@ -23,6 +23,7 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withHint
@@ -33,23 +34,24 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.codeforge.codeforge.data.LocalMedia
-import com.codeforge.codeforge.data.LoginResponse
-import com.codeforge.codeforge.data.MediaIssue
-import com.codeforge.codeforge.data.MediaPolicy
-import com.codeforge.codeforge.data.MediaRejected
-import com.codeforge.codeforge.ui.DetailFragment
-import com.codeforge.codeforge.ui.DetailViewModel
-import com.codeforge.codeforge.ui.LocationFragment
-import com.codeforge.codeforge.ui.MediaDraftViewModel
-import com.codeforge.codeforge.ui.PhotoFragment
-import com.codeforge.codeforge.ui.VideoFragment
+import com.codeforge.codeforge.data.media.LocalMedia
+import com.codeforge.codeforge.data.media.MediaIssue
+import com.codeforge.codeforge.data.media.MediaPolicy
+import com.codeforge.codeforge.data.media.MediaRejected
+import com.codeforge.codeforge.data.remote.LoginResponse
+import com.codeforge.codeforge.ui.detail.DetailFragment
+import com.codeforge.codeforge.ui.detail.DetailViewModel
+import com.codeforge.codeforge.ui.location.LocationFragment
+import com.codeforge.codeforge.ui.media.MediaDraftViewModel
+import com.codeforge.codeforge.ui.media.PhotoFragment
+import com.codeforge.codeforge.ui.media.VideoFragment
 import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.regex.Pattern
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.anyOf
+import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -197,6 +199,36 @@ class FeatureFlowTest {
         }
     }
 
+    /** Comprueba que vídeo tenga controles propios y que detener produzca un MP4 válido. */
+    @Test
+    fun cVideoHasSeparateControlsAndCanBeStoppedManually() {
+        grant(Manifest.permission.CAMERA)
+        grant(Manifest.permission.RECORD_AUDIO)
+        editorSession()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openDetail(scenario)
+            button(R.string.video_label)
+            await { currentFragment(scenario) is VideoFragment }
+            onView(withText(R.string.camera_start)).check(doesNotExist())
+            onView(withText(R.string.photo_capture)).check(doesNotExist())
+            onView(withText(R.string.record_video)).check(matches(not(isEnabled())))
+            button(R.string.video_camera_start)
+            awaitTextExists(app.getString(R.string.camera_ready))
+            button(R.string.record_video)
+            awaitTextExists(app.getString(R.string.stop_recording))
+            SystemClock.sleep(2_000)
+            button(R.string.stop_recording)
+            val model = viewModel<MediaDraftViewModel>(scenario)
+            await { model.selected.value != null }
+            assertEquals("video/mp4", LocalMedia.videoMetadata(File(model.selected.value!!)).mime)
+            onView(withText(R.string.record_video)).check(matches(not(isEnabled())))
+            button(R.string.retake_video)
+            await { model.selected.value == null }
+            awaitTextExists(app.getString(R.string.camera_ready))
+            onView(withText(R.string.record_video)).check(matches(isEnabled()))
+        }
+    }
+
     /**
      * Comprueba parada automática al minuto y rechazo de vídeos largos antes de realizar la subida.
      */
@@ -209,16 +241,25 @@ class FeatureFlowTest {
             openDetail(scenario)
             button(R.string.video_label)
             await { currentFragment(scenario) is VideoFragment }
-            button(R.string.camera_start)
+            onView(withText(R.string.camera_start)).check(doesNotExist())
+            onView(withText(R.string.photo_capture)).check(doesNotExist())
+            button(R.string.video_camera_start)
             awaitTextExists(app.getString(R.string.camera_ready))
             val started = SystemClock.elapsedRealtime()
             button(R.string.record_video)
+            awaitTextExists(app.getString(R.string.stop_recording))
             val model = viewModel<MediaDraftViewModel>(scenario)
             await(90_000) { model.selected.value != null }
-            assertTrue(SystemClock.elapsedRealtime() - started in 58_000..80_000)
             val file = File(model.selected.value!!)
             val metadata = LocalMedia.videoMetadata(file)
-            assertTrue(metadata.durationMillis in 1..MediaPolicy.VIDEO_MAX_MILLIS)
+            val elapsed = SystemClock.elapsedRealtime() - started
+            // The timeout above checks automatic completion. Media timestamps check the actual
+            // one-minute limit without depending on UI startup or encoder finalization time.
+            assertTrue(
+                "Automatic stop: elapsed=$elapsed ms, duration=${metadata.durationMillis} ms, size=${file.length()} bytes",
+                metadata.durationMillis in
+                    (MediaPolicy.VIDEO_MAX_MILLIS - 2_000)..MediaPolicy.VIDEO_MAX_MILLIS,
+            )
             assertEquals("video/mp4", metadata.mime)
             val tooLong = stretchVideo(file)
             try {

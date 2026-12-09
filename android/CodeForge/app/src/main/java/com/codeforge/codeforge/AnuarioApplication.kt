@@ -1,14 +1,14 @@
 package com.codeforge.codeforge
 
 import android.app.Application
-import com.codeforge.codeforge.data.AnuCache
-import com.codeforge.codeforge.data.AnuarioApi
-import com.codeforge.codeforge.data.CharacterRepository
-import com.codeforge.codeforge.data.MediaRepository
-import com.codeforge.codeforge.data.SessionStorage
-import com.codeforge.codeforge.data.clientResult
-import com.codeforge.codeforge.data.createApi
-import com.codeforge.codeforge.data.sha256
+import com.codeforge.codeforge.data.cache.AnuCache
+import com.codeforge.codeforge.data.cache.sha256
+import com.codeforge.codeforge.data.common.clientResult
+import com.codeforge.codeforge.data.remote.AnuarioApi
+import com.codeforge.codeforge.data.remote.createApi
+import com.codeforge.codeforge.data.repository.CharacterRepository
+import com.codeforge.codeforge.data.repository.MediaRepository
+import com.codeforge.codeforge.data.session.SessionStorage
 import kotlinx.coroutines.launch
 
 /** Contenedor de dependencias del anuario, preferencias de apariencia y señales de actualización del catálogo. */
@@ -72,16 +72,16 @@ class AnuarioApplication : Application() {
 
     /** Crea el repositorio de escritura condicionado a la sesión editable y al modo conectado. */
     fun mediaRepository() =
-        com.codeforge.codeforge.data.MediaRepository(
+        com.codeforge.codeforge.data.repository.MediaRepository(
             api(),
             { session.canEdit && !cache().use.value.offline },
         )
 
-    private var cachedApi: Pair<String, com.codeforge.codeforge.data.AnuarioApi>? = null
+    private var cachedApi: Pair<String, com.codeforge.codeforge.data.remote.AnuarioApi>? = null
 
     /** Reutiliza el cliente de la URL vigente y limita el uso del token y su invalidación a ese servidor. */
     @Synchronized
-    fun api(): com.codeforge.codeforge.data.AnuarioApi {
+    fun api(): com.codeforge.codeforge.data.remote.AnuarioApi {
         val endpoint = session.baseUrl
         return cachedApi?.takeIf { it.first == endpoint }?.second
             ?: createApi(

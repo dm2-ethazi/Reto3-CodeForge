@@ -23,7 +23,7 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 ## Servidor y acceso
 
 La dirección predeterminada tiene una única fuente: `SessionStorage.DEFAULT_URL`,
-en `app/src/main/java/com/codeforge/codeforge/data/SessionStorage.kt`.
+en `app/src/main/java/com/codeforge/codeforge/data/session/SessionStorage.kt`.
 El valor inicial es `https://anuario-api.tailcfa8c2.ts.net/api/v1/` y se puede
 cambiar desde Configuración. No se insertan cuentas ni contraseñas
 predeterminadas: el formulario empieza vacío y autentica la cuenta introducida
@@ -106,8 +106,36 @@ necesaria para certificar la accesibilidad del conjunto.
 
 ## Arquitectura y pruebas
 
-`data/` contiene DTO, API, errores, sesión, repositorios, validadores de medios,
-streaming y caché MessagePack. `ui/` contiene fragmentos y ViewModels por pantalla.
+El código de producción está en `app/src/main/java/com/codeforge/codeforge/`.
+Las carpetas coinciden con los paquetes Kotlin:
+
+```text
+com/codeforge/codeforge/
+├── AnuarioApplication.kt
+├── MainActivity.kt
+├── data/
+│   ├── cache/        # Instantáneas .anu, codec e integridad
+│   ├── common/       # Control de peticiones y resultados
+│   ├── media/        # Validación, archivos locales y streaming
+│   ├── model/        # Fichas y modelos compartidos
+│   ├── remote/       # API REST, DTO de red y errores
+│   ├── repository/   # Acceso a personajes, medios y paginación
+│   └── session/      # Identidad, roles y sesión cifrada
+└── ui/
+    ├── auth/         # Inicio de sesión y su ViewModel
+    ├── catalog/      # Listado, búsqueda, filtros y adaptadores
+    ├── common/       # Componentes, estilos y navegación compartidos
+    ├── detail/       # Ficha, presentación y su ViewModel
+    ├── location/     # GPS y formulario de ubicación
+    ├── media/        # Foto, vídeo y borrador multimedia
+    └── settings/     # Preferencias y configuración del servidor
+```
+
+Cada ViewModel tiene su propio archivo junto a su pantalla; los componentes
+compartidos están en `ui/common/`. Las pruebas JVM permanecen en `app/src/test/`
+y las instrumentadas en `app/src/androidTest/`. Los recursos Android conservan
+sus carpetas estándar en `app/src/main/res/` para que Android resuelva variantes
+de idioma, orientación y tamaño.
 `RequestController` conserva datos durante recargas y descarta resultados cancelados.
 `AnuarioApplication` comparte clientes, caché y eventos de actualización del catálogo.
 La UI observa estados mediante corrutinas ligadas al ciclo de vida.

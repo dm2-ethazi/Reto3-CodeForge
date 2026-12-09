@@ -1,8 +1,8 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.AccountRole
-import com.codeforge.codeforge.data.createApi
-import com.codeforge.codeforge.data.validCredentials
+import com.codeforge.codeforge.data.remote.createApi
+import com.codeforge.codeforge.data.session.AccountRole
+import com.codeforge.codeforge.data.session.validCredentials
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

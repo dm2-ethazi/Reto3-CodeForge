@@ -1,10 +1,10 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.AnuCache
-import com.codeforge.codeforge.data.AnuCodec
-import com.codeforge.codeforge.data.clientResult
-import com.codeforge.codeforge.data.createApi
-import com.codeforge.codeforge.data.sha256
+import com.codeforge.codeforge.data.cache.AnuCache
+import com.codeforge.codeforge.data.cache.AnuCodec
+import com.codeforge.codeforge.data.cache.sha256
+import com.codeforge.codeforge.data.common.clientResult
+import com.codeforge.codeforge.data.remote.createApi
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest

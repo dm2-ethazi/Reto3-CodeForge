@@ -16,7 +16,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.codeforge.codeforge.ui.LoadingStatusView
+import com.codeforge.codeforge.ui.common.LoadingStatusView
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -90,6 +90,9 @@ class LoadingFeedbackTest {
     /** Comprueba en tema oscuro que un error al descargar el vídeo detiene la animación y muestra el fallo. */
     @Test
     fun videoWaitEndsWhenDownloadFails() {
+        // A previous media test may have cached this fixture, bypassing the HTTP request.
+        val cachedFixture = File(app.cacheDir, "media/${"b".repeat(64)}.mp4")
+        if (cachedFixture.exists()) assertTrue(cachedFixture.delete())
         backend.video = byteArrayOf(1)
         holdResponse("/media/" + "b".repeat(64), fail = true)
         instrumentation.runOnMainSync {

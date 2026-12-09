@@ -1,6 +1,6 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.StreamingFileBody
+import com.codeforge.codeforge.data.media.StreamingFileBody
 import okhttp3.MediaType.Companion.toMediaType
 import okio.Buffer
 import org.junit.Assert.assertArrayEquals

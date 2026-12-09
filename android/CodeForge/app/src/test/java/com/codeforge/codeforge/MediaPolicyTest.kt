@@ -1,7 +1,7 @@
 package com.codeforge.codeforge
 
-import com.codeforge.codeforge.data.MediaPolicy
-import com.codeforge.codeforge.data.MediaRejected
+import com.codeforge.codeforge.data.media.MediaPolicy
+import com.codeforge.codeforge.data.media.MediaRejected
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
