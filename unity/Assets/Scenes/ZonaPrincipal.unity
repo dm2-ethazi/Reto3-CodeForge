@@ -4613,9 +4613,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6061e186f5d7506428e7e7101a0c62e9, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Albus Percival Wulfric Brian Dumbledore
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: 21e1753d51e46cf4d9ad406d9b56d5d8, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: e3ea33fe8e96da447abf4f8c788f82ae, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
@@ -7627,9 +7663,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e7806ae270710ae408153da0b91ef470, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Sirius Black III
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: d66554f21277b9a4a95962c65e7d46bc, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: db97ec0afb5271e4e9064c47a5731ef9, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
@@ -24084,9 +24156,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467680866}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7e3c534e48c485c499a838fcfff3bb8b, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Dobby
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: 9adcd40d5a7bff841b7f4234e82e5d69, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: 5877281942cb9c04894208098f1d4555, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
@@ -25687,9 +25795,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0fecfca58a981fa45bb7eadd902bc27e, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Minerva McGonagall
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: e1e5a3b32b4f4fb4daf489614cdb2636, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: 67ee22be66e5727498ee6e2950725e36, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
@@ -31417,7 +31561,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: videoPlayer
@@ -31471,7 +31615,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -31492,7 +31637,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 18101285}
   m_Enabled: 1
-  m_VideoClip: {fileID: 32900000, guid: e99ed0f4e0813c840980dc872a84bdc6, type: 3}
+  m_VideoClip: {fileID: 32900000, guid: 52b85873b50197744a27a2fe90a69714, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -42047,10 +42192,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467680866}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0efa6e780b133e64d88d2ea8ae51b31c, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Ronald Bilius Weasley
       objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: 39befb8389b81204697a9b68bfc52403, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_AspectRatio
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: e779780e6f1bad149adb0baa1f76e298, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: videoPlayer
+      value: 
+      objectReference: {fileID: 1854996244}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
       value: CuadroRon
@@ -42107,6 +42300,11 @@ PrefabInstance:
 --- !u!4 &1854996240 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6544447917025305854, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+  m_PrefabInstance: {fileID: 1854996239}
+  m_PrefabAsset: {fileID: 0}
+--- !u!328 &1854996244 stripped
+VideoPlayer:
+  m_CorrespondingSourceObject: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
   m_PrefabInstance: {fileID: 1854996239}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1857318665 stripped
@@ -44735,9 +44933,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467680866}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 658cf7befd4bb934882dcd6940c37b8a, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Hermione Jean Granger
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: eef7a9b0df374dd4bb989b9564118f5f, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: 06fee27785fdadf4889ee3e8e20ac319, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
@@ -45711,9 +45945,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1832168680}
     m_Modifications:
+    - target: {fileID: 1052482086260263556, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a9efcc0ad50dbd34fb2e32ef557f0847, type: 2}
     - target: {fileID: 1709616827728101124, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: personajeId
       value: Severus Snape
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_VideoClip
+      value: 
+      objectReference: {fileID: 32900000, guid: a9ea73596c7b34c4bad85a3ab78e3080, type: 3}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: 89a451bdb03213a41bf6348958b9ec24, type: 2}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_ControlledAudioTrackCount
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioMutes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_DirectAudioVolumes.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_EnabledAudioTracks.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_TargetAudioSources.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5721465565364539915, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_Enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6161500307935491631, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_Name
