@@ -74,6 +74,7 @@ MonoBehaviour:
   personajeId: 
   estaRobado: 0
   partesDelCuadro: []
+  retrato: {fileID: 9010071024415249127}
   renderersAura:
   - {fileID: 2149831287212150762}
 --- !u!328 &5273869038860186713
@@ -179,7 +180,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2cd543bcf8c7418468038e85c8dd6052, type: 2}
+  - {fileID: 2100000, guid: f6e4d879dc48ad841add5b56c4a56310, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

@@ -11,6 +11,9 @@ public class CuadroInteractuable : MonoBehaviour
     [Header("Partes del cuadro")]
     public Renderer[] partesDelCuadro;
 
+    [Header("Retrato del personaje")]
+    [SerializeField] private GameObject retrato;
+
     [Header("Aura magica")]
     public Renderer[] renderersAura;
 
@@ -34,6 +37,20 @@ public class CuadroInteractuable : MonoBehaviour
         }
 
         ActivarAura(false);
+        ActualizarEstadoCuadro();
+    }
+
+    private void OnValidate()
+    {
+        ActualizarEstadoCuadro();
+    }
+
+    public void ActualizarEstadoCuadro()
+    {
+        if (retrato != null)
+        {
+            retrato.SetActive(!estaRobado);
+        }
     }
 
     public void Resaltar()
