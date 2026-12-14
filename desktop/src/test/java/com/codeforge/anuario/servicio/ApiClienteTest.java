@@ -12,6 +12,7 @@ import com.codeforge.anuario.modelo.InformeAnuario;
 import com.codeforge.anuario.modelo.ImportacionSolicitud;
 import com.codeforge.anuario.modelo.Orden;
 import com.codeforge.anuario.modelo.Personaje;
+import com.codeforge.anuario.modelo.RevisionAplicada;
 import com.codeforge.anuario.modelo.Rol;
 import com.codeforge.anuario.modelo.TokenRespuesta;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -284,6 +285,35 @@ class ApiClienteTest {
             assertEquals("Gryffindor", peticion.get("casa").asText());
             assertEquals(5, peticion.get("maximo").asInt());
             assertFalse(peticion.get("forzarOrigen").asBoolean());
+        }
+    }
+
+    /**
+     * Comprueba que la revisión manda la decisión y lee el pendiente cerrado.
+     *
+     * @throws Exception si falla el servidor de prueba
+     */
+    @Test
+    void laRevisionEnviaLaDecisionYLeeElPendiente() throws Exception {
+        try (SoporteHttp servidor = new SoporteHttp()) {
+            String id = "7f6c1e2a-0b3d-4c51-9a8e-2f6d1c0b3d45";
+            servidor.json("/api/v1/reviews/" + id, """
+                    {"revision":{"id":"7f6c1e2a-0b3d-4c51-9a8e-2f6d1c0b3d45",
+                      "personajeId":"5c1b2a3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d","campo":"alias",
+                      "valorOrigen":"Neville Longbottom","valorPropuesto":null,
+                      "motivo":"SOBRE_LIMITE","sugerencias":["Neville Longbottom"],
+                      "estado":"ACEPTADO"},"personaje":null}""");
+            ApiCliente api = new ApiCliente(servidor.ajustes());
+
+            RevisionAplicada aplicada = api.revisar(UUID.fromString(id), "ACEPTAR", "Neville Longbottom");
+
+            assertEquals("ACEPTADO", aplicada.revision().estado());
+            assertEquals("alias", aplicada.revision().campo());
+            assertEquals(List.of("Neville Longbottom"), aplicada.revision().sugerencias());
+            assertEquals("PATCH", servidor.ultimoMetodo());
+            JsonNode peticion = servidor.ultimaPeticion();
+            assertEquals("ACEPTAR", peticion.get("accion").asText());
+            assertEquals("Neville Longbottom", peticion.get("valor").asText());
         }
     }
 

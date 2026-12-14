@@ -19,6 +19,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -65,7 +66,14 @@ public final class FichaControlador implements AutoCloseable {
     @FXML private Label varita;
     @FXML private Label ubicacion;
     @FXML private Label slug;
-    @FXML private Label descripcion;
+    @FXML private Label fechaNacimiento;
+    @FXML private Label lugarNacimiento;
+    @FXML private Label paisNacimiento;
+    @FXML private Label especie;
+    @FXML private Label genero;
+    @FXML private Label linaje;
+    @FXML private Label patronus;
+    @FXML private Label animagus;
     @FXML private FlowPane etiquetas;
     @FXML private Label editorialVacio;
 
@@ -172,15 +180,22 @@ public final class FichaControlador implements AutoCloseable {
         datosAlias.setText(personaje.alias().isEmpty()
                 ? "—"
                 : String.join(" · ", personaje.alias()));
-        descripcion.setText(personaje.descripcion() == null || personaje.descripcion().isBlank()
-                ? "Sin descripción en el catálogo."
-                : personaje.descripcion());
+        fechaNacimiento.setText(personaje.fechaNacimiento() == null
+                ? "—"
+                : personaje.fechaNacimiento().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        lugarNacimiento.setText(Formato.oGuion(personaje.lugarNacimiento()));
+        paisNacimiento.setText(Formato.oGuion(personaje.paisNacimiento()));
 
         pintarCasa(personaje.casa());
         pintarAvatar(personaje);
         varita.setText(describirVarita(personaje.varita()));
         ubicacion.setText(describirUbicacion(personaje.ubicacionMuggle()));
         slug.setText(personaje.slug());
+        especie.setText(Formato.oGuion(personaje.especie()));
+        genero.setText(Formato.oGuion(personaje.genero()));
+        linaje.setText(Formato.oGuion(personaje.linaje()));
+        patronus.setText(Formato.oGuion(personaje.patronus()));
+        animagus.setText(Formato.oGuion(personaje.animagus()));
         pintarEtiquetas(personaje.editorial());
     }
 

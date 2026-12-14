@@ -56,31 +56,58 @@
 
       <GridPane fx:id="datos" styleClass="ficha__datos" hgap="12" vgap="12">
         <columnConstraints>
-          <ColumnConstraints minWidth="86" prefWidth="86"/>
+          <ColumnConstraints minWidth="124" prefWidth="124"/>
           <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
 
-        <Label styleClass="dato__etiqueta" text="%ficha.alias" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.alias" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <Label fx:id="datosAlias" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label styleClass="dato__etiqueta" text="%ficha.varita" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.varita" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <Label fx:id="varita" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-        <Label styleClass="dato__etiqueta" text="%ficha.lugar" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.lugar" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
         <Label fx:id="ubicacion" styleClass="dato__valor" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
 
-        <Label styleClass="dato__etiqueta" text="%ficha.slug" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.slug" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
         <Label fx:id="slug" styleClass="dato__valor dato__valor--mono" wrapText="true"
                GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-      </GridPane>
 
-      <VBox styleClass="ficha__bloque">
-        <Label styleClass="ficha__seccion" text="%ficha.descripcion"/>
-        <Label fx:id="descripcion" styleClass="ficha__desc" wrapText="true"/>
-      </VBox>
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.especie" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <Label fx:id="especie" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.genero" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+        <Label fx:id="genero" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.linaje" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <Label fx:id="linaje" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.patronus" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+        <Label fx:id="patronus" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.animagus" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <Label fx:id="animagus" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.fechaNacimiento" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+        <Label fx:id="fechaNacimiento" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="9"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.lugarNacimiento" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
+        <Label fx:id="lugarNacimiento" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+
+        <Label styleClass="dato__etiqueta" wrapText="true" text="%ficha.paisNacimiento" GridPane.columnIndex="0" GridPane.rowIndex="11"/>
+        <Label fx:id="paisNacimiento" styleClass="dato__valor" wrapText="true"
+               GridPane.columnIndex="1" GridPane.rowIndex="11"/>
+      </GridPane>
 
       <VBox styleClass="ficha__bloque">
         <Label styleClass="ficha__seccion" text="%editorial.seccion"/>

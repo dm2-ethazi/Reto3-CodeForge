@@ -3,6 +3,7 @@ package com.codeforge.anuario.modelo;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Informe de una importación de PotterDB.
@@ -17,7 +18,10 @@ import java.util.List;
  * @param reutilizados  medios que ya estaban en el almacén
  * @param descartados   registros que no pasaron la validación
  * @param origen        fuente de la importación
+ * @param editados      fichas con cambios a mano que no se pisaron
  * @param candidatos    coincidencias pendientes de elegir, o {@code null}
+ * @param pendientes    datos que no se pudieron normalizar sin dudas
+ * @param personajeId   ficha importada, para abrirla o revisarla
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ImportacionResultado(
@@ -27,13 +31,26 @@ public record ImportacionResultado(
         int reutilizados,
         int descartados,
         String origen,
-        List<Candidato> candidatos) {
+        int editados,
+        List<Candidato> candidatos,
+        List<PendienteRevision> pendientes,
+        UUID personajeId) {
 
     /**
-     * Normaliza la lista de candidatos.
+     * Normaliza las listas que pueden llegar nulas.
      */
     public ImportacionResultado {
         candidatos = candidatos == null ? List.of() : List.copyOf(candidatos);
+        pendientes = pendientes == null ? List.of() : List.copyOf(pendientes);
+    }
+
+    /**
+     * Indica si quedan datos dudosos por decidir.
+     *
+     * @return {@code true} si el servidor dejó pendientes de revisión
+     */
+    public boolean hayPendientes() {
+        return !pendientes.isEmpty();
     }
 
     /**

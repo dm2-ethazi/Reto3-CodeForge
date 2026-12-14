@@ -100,12 +100,6 @@
         </VBox>
       </HBox>
 
-      <VBox spacing="4">
-        <Label styleClass="campo__etiqueta" text="%editor.descripcion" labelFor="$descripcion"/>
-        <TextArea fx:id="descripcion" styleClass="entrada" prefRowCount="3" wrapText="true"
-                  promptText="%editor.descripcionPlaceholder" accessibleText="%editor.descripcion"
-                  accessibleHelp="Hasta 4000 caracteres."/>
-      </VBox>
     </VBox>
   </ScrollPane>
 

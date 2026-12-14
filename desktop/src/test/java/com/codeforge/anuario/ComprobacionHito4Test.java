@@ -62,7 +62,7 @@ class ComprobacionHito4Test {
 
         FichaServicio fichas = new FichaServicio(api);
         Personaje creado = fichas.crear(new DatosFicha("Prueba Editorial " + System.currentTimeMillis() % 100000,
-                null, Casa.SIN_CASA, "Prueba", List.of(), null, null, null, null, null));
+                null, Casa.SIN_CASA, "Prueba", List.of(), null, null, null, null));
         try {
             EditorialServicio editorial = new EditorialServicio(api);
             Personaje guardado = editorial.guardar(creado, new Editorial(

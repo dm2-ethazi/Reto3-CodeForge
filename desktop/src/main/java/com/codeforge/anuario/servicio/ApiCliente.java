@@ -14,6 +14,7 @@ import com.codeforge.anuario.modelo.ImportacionSolicitud;
 import com.codeforge.anuario.modelo.InformeAnuario;
 import com.codeforge.anuario.modelo.PaginaPersonajes;
 import com.codeforge.anuario.modelo.Personaje;
+import com.codeforge.anuario.modelo.RevisionAplicada;
 import com.codeforge.anuario.modelo.TokenRespuesta;
 import com.codeforge.anuario.modelo.UbicacionMuggle;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -398,6 +399,30 @@ public final class ApiCliente {
         cuerpo.put("forzarOrigen", solicitud.forzarOrigen());
         return leer(enviarTexto("POST", "import/potterdb", cuerpo), ImportacionResultado.class,
                 "El informe de importación no tiene el formato del contrato.");
+    }
+
+    /**
+     * Resuelve un dato pendiente de revisión.
+     *
+     * <p>Solo el administrador puede decidir: son datos que ya están en fichas
+     * que otros clientes ven. El valor vacío descarta el dato y deja el campo
+     * como estaba sin él.</p>
+     *
+     * @param revisionId identificador del pendiente
+     * @param accion     {@code ACEPTAR} o {@code DESCARTAR}
+     * @param valor      valor normalizado, o {@code null} al descartar
+     * @return pendiente cerrado y ficha tocada
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si falta permiso, el valor no vale o ya se revisó
+     */
+    public RevisionAplicada revisar(UUID revisionId, String accion, String valor)
+            throws ExcepcionConexion, ErrorApi {
+        ObjectNode cuerpo = json.createObjectNode().put("accion", accion);
+        if (valor != null) {
+            cuerpo.put("valor", valor);
+        }
+        return leer(enviarTexto("PATCH", "reviews/" + revisionId, cuerpo), RevisionAplicada.class,
+                "La revisión guardada no tiene el formato del contrato.");
     }
 
     /**
