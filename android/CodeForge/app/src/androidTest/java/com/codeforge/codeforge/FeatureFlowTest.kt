@@ -99,10 +99,23 @@ class FeatureFlowTest {
         backend.close()
     }
 
-    /**
-     * Comprueba que denegar permisos no bloquee la importación de galería ni la introducción manual
-     * de ubicación.
-     */
+    /** Muestra los nuevos campos del contrato y omite los opcionales ausentes. */
+    @Test
+    fun aCharacterFieldsFollowCurrentApiContract() {
+        editorSession()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            openDetail(scenario)
+            listOf(
+                "1980-07-31", "1980", "Godric’s Hollow", "Reino Unido",
+                "Humano", "Masculino", "Mestizo", "Ciervo", "Biografía de prueba",
+            ).forEach { value ->
+                onView(withText(value)).perform(scrollTo()).check(matches(isDisplayed()))
+            }
+            onView(withText(R.string.animagus_label)).check(doesNotExist())
+        }
+    }
+
+    /** Denegar permisos conserva disponibles la galería y las coordenadas manuales. */
     @Test
     fun aDeniedPermissionsStillAllowGalleryAndManualLocation() {
         editorSession()

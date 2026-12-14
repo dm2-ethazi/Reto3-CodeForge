@@ -10,9 +10,9 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?android:colorBackground"
+        android:background="@color/night"
         android:paddingHorizontal="4dp"
-        app:titleTextColor="?attr/colorOnSurface"
+        app:titleTextColor="@color/gold"
         app:logo="@drawable/ic_crest_logo"
         app:titleTextAppearance="@style/TextAppearance.CodeForge.Eyebrow" />
     <LinearLayout
@@ -30,7 +30,7 @@
             android:hint="@string/search"
             app:endIconMode="clear_text"
             app:startIconDrawable="@drawable/ic_search"
-            app:boxBackgroundColor="@color/green"
+            app:boxBackgroundColor="@color/night"
             app:hintEnabled="false"
             app:boxCornerRadiusTopStart="28dp"
             app:boxCornerRadiusTopEnd="28dp"

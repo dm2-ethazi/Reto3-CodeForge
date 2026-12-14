@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Base.Theme.CodeForge" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/gold</item>
+        <item name="colorPrimary">@color/bronze</item>
         <item name="colorOnPrimary">@color/night</item>
         <item name="colorPrimaryContainer">@color/green</item>
         <item name="colorOnPrimaryContainer">@color/parchment</item>
@@ -15,8 +15,8 @@
         <item name="colorOnSurfaceVariant">@color/ash</item>
         <item name="colorSurfaceContainer">@color/parchment</item>
         <item name="colorSurfaceContainerHigh">@color/parchment</item>
-        <item name="colorOutline">@color/ash</item>
-        <item name="colorOutlineVariant">@color/ash</item>
+        <item name="colorOutline">@color/border_strong</item>
+        <item name="colorOutlineVariant">@color/border_subtle</item>
         <item name="colorError">@color/garnet</item>
         <item name="colorOnError">@color/parchment</item>
         <item name="colorErrorContainer">@color/garnet</item>
@@ -65,20 +65,20 @@
     <style name="Widget.CodeForge.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="cornerRadius">12dp</item>
         <item name="android:minHeight">52dp</item>
-        <item name="strokeColor">@color/gold</item>
-        <item name="android:textColor">?attr/colorSecondary</item>
+        <item name="strokeColor">@color/border_subtle</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textAppearance">@style/TextAppearance.CodeForge.Button</item>
     </style>
     <style name="Widget.CodeForge.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="cornerRadius">12dp</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textColor">?attr/colorSecondary</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textAppearance">@style/TextAppearance.CodeForge.Button</item>
     </style>
     <style name="Widget.CodeForge.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardBackgroundColor">@color/green</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
         <item name="cardCornerRadius">12dp</item>
-        <item name="strokeColor">@color/ash</item>
+        <item name="strokeColor">@color/border_subtle</item>
         <item name="strokeWidth">0dp</item>
         <item name="cardElevation">0dp</item>
     </style>
@@ -115,8 +115,8 @@
         <item name="helperTextTextColor">?attr/colorOnSurfaceVariant</item>
     </style>
     <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorPrimary">@color/gold</item>
-        <item name="colorOnPrimary">@color/parchment</item>
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
         <item name="colorSurface">@color/parchment</item>
         <item name="colorOnSurface">@color/night</item>
     </style>
@@ -124,5 +124,15 @@
         <item name="colorOnSurface">@color/night</item>
         <item name="colorOnSurfaceVariant">@color/green</item>
         <item name="colorSecondary">@color/green</item>
+    </style>
+    <!-- Cabeceras azul noche como la barra y el acceso de desktop, en ambos temas. -->
+    <style name="ThemeOverlay.CodeForge.Toolbar" parent="">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="colorControlNormal">@color/parchment</item>
+        <item name="android:textColorPrimary">@color/parchment</item>
+        <item name="android:textColorSecondary">@color/parchment_muted</item>
     </style>
 </resources>

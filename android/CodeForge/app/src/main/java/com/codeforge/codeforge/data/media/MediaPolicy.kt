@@ -21,7 +21,7 @@ class MediaRejected(val issue: MediaIssue, cause: Throwable? = null) :
 /** Límites y validaciones compartidos para imágenes, vídeos y ubicaciones antes de enviarlos. */
 object MediaPolicy {
     const val IMAGE_MAX_BYTES = 5L * 1024 * 1024
-    const val VIDEO_MAX_BYTES = 60L * 1024 * 1024
+    const val VIDEO_MAX_BYTES = 80_000_000L
     const val VIDEO_MAX_MILLIS = 60_000L
     const val PLACE_MAX_LENGTH = 100
     private const val LATITUDE_LIMIT = 90.0
@@ -35,7 +35,7 @@ object MediaPolicy {
     }
 
     /**
-     * Exige MP4 de hasta 60 MiB y 60 segundos, con duración conocida y dimensiones positivas.
+     * Exige MP4 de hasta 80 MB y 60 segundos, con duración conocida y dimensiones positivas.
      *
      * @param durationMillis Duración real en milisegundos; null se rechaza.
      * @throws MediaRejected Si el formato, tamaño, duración o dimensiones no son válidos.

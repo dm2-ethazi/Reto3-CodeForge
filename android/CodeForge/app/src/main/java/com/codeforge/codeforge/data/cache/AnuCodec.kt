@@ -25,7 +25,7 @@ data class AnuSnapshot(val metadata: CacheMetadata, val characters: List<Charact
         Instant.parse(metadata.generadoEn).plusSeconds(CACHE_MAX_AGE_SECONDS).isBefore(now)
 
     /**
-     * Filtra, ordena y pagina la instantánea local por nombre, descripción, alias y casa.
+     * Filtra, ordena y pagina la instantánea local por nombre, biografía, alias y casa.
      *
      * @param page Página solicitada, empezando en uno.
      * @param size Tamaño entre 1 y 100.
@@ -38,12 +38,12 @@ data class AnuSnapshot(val metadata: CacheMetadata, val characters: List<Charact
         val filtered =
             characters
                 .filter { person ->
-                    (house == null || person.casa == house) &&
+                    (house == null || person.summary().casa == house) &&
                         (needle.isEmpty() ||
                             searchText(
                                     listOfNotNull(
                                             person.nombre,
-                                            person.descripcion,
+                                            person.editorial?.biografia?.joinToString(" "),
                                             person.alias?.joinToString(" "),
                                         )
                                         .joinToString(" ")
@@ -56,6 +56,7 @@ data class AnuSnapshot(val metadata: CacheMetadata, val characters: List<Charact
             page,
             (filtered.size + size - 1) / size,
             filtered.drop((page - 1) * size).take(size).map { it.summary() },
+            tamano = size,
         )
     }
 }

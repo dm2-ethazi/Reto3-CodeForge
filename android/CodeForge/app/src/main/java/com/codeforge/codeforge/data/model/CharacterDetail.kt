@@ -12,15 +12,27 @@ data class CharacterDetail(
     val rol: String?,
     val alias: List<String>?,
     val varita: Wand?,
-    val descripcion: String?,
     val editorial: Editorial?,
     val medios: CharacterMedia?,
     val ubicacionMuggle: MuggleLocation?,
     val creadoEn: String?,
     val actualizadoEn: String?,
+    val anioNacimiento: Int? = null,
+    val fechaNacimiento: String? = null,
+    val lugarNacimiento: String? = null,
+    val paisNacimiento: String? = null,
+    val especie: String? = null,
+    val genero: String? = null,
+    val linaje: String? = null,
+    val patronus: String? = null,
+    val animagus: String? = null,
+    val origenId: String? = null,
 ) {
-    /** Reduce la ficha a una tarjeta del catálogo y usa SinCasa cuando no hay casa asignada. */
-    fun summary() = CharacterSummary(id, nombre, casa ?: "SinCasa", rol, medios?.retrato)
+    /** Reduce la ficha al contrato de listado, conservando alias y fecha también sin conexión. */
+    fun summary() = CharacterSummary(
+        id, nombre, casa?.takeUnless { it == "SinCasa" } ?: "Sin casa", rol, medios?.retrato,
+        slug = slug, alias = alias, actualizadoEn = actualizadoEn,
+    )
 }
 
 /** Características opcionales de una varita; la longitud se expresa en centímetros. */
@@ -32,6 +44,8 @@ data class Editorial(
     val citas: List<String>?,
     val curiosidades: List<String>?,
     val etiquetas: List<String>?,
+    val revisionUsuario: String? = null,
+    val revisionFecha: String? = null,
 )
 
 /** Referencias de retrato, autorretrato y vídeo asociadas a la ficha. */

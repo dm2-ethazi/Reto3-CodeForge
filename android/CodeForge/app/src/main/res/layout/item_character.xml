@@ -6,10 +6,11 @@
     android:layout_height="wrap_content"
     android:layout_margin="5dp"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/green"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
     app:cardCornerRadius="12dp"
     app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    app:strokeWidth="1dp"
+    app:strokeColor="@color/border_subtle">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,7 +18,7 @@
         <View
             android:id="@+id/house_accent"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="4dp"
             android:importantForAccessibility="no" />
         <ImageView
             android:id="@+id/portrait"
@@ -36,7 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="serif"
-                android:textColor="@color/parchment"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:minLines="2"
@@ -50,7 +51,7 @@
                     android:id="@+id/house"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/parchment_muted"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="11sp"
                     android:textStyle="bold" />
                 <TextView
@@ -58,7 +59,7 @@
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/parchment_muted"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="11sp"
                     android:maxLines="1"
                     android:ellipsize="end" />

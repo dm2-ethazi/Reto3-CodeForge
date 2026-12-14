@@ -41,7 +41,7 @@
     <string name="recording_time">Grabando: %1$d / 60 segundos</string>
     <string name="video_gallery">Elegir vídeo de la galería</string>
     <string name="send_video">Confirmar y subir vídeo</string>
-    <string name="video_invalid">Elige un vídeo MP4 de hasta 60 segundos y 60 MiB.</string>
+    <string name="video_invalid">Elige un vídeo MP4 de hasta 60 segundos y 80 MB.</string>
     <string name="latitude_label">Latitud</string>
     <string name="location_accuracy">Precisión: %1$.1f metros</string>
     <string name="longitude_label">Longitud</string>
@@ -59,4 +59,15 @@
     <string name="video_camera_start">Preparar cámara para vídeo</string>
     <string name="stop_recording">Detener grabación</string>
     <string name="retake_video">Volver a grabar el vídeo</string>
+    <string name="birth_date_label">Fecha de nacimiento</string>
+    <string name="birth_year_label">Año de nacimiento</string>
+    <string name="birth_place_label">Lugar de nacimiento</string>
+    <string name="birth_country_label">País de nacimiento</string>
+    <string name="species_label">Especie</string>
+    <string name="gender_label">Género</string>
+    <string name="blood_status_label">Linaje</string>
+    <string name="patronus_label">Patronus</string>
+    <string name="animagus_label">Animago</string>
+    <string name="reviewed_by_label">Revisado por</string>
+    <string name="reviewed_at_label">Fecha de revisión</string>
 </resources>

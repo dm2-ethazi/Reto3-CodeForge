@@ -1,5 +1,5 @@
 <resources>
-    <!-- Paleta del contrato (apartado 9.1). No se usan colores fuera de la tabla. -->
+    <!-- Paleta compartida con desktop: estilos/anuario.css de feature/desktop. -->
     <color name="night">#16233A</color>
     <color name="green">#2E5247</color>
     <color name="bronze">#B8874A</color>
@@ -18,4 +18,7 @@
     <color name="parchment_muted">#CCF2E8D5</color>
     <color name="parchment_faint">#66F2E8D5</color>
     <color name="bronze_muted">#66B8874A</color>
+    <!-- Bordes neutros de desktop; las casas se reservan para acentos. -->
+    <color name="border_subtle">#333B4046</color>
+    <color name="border_strong">#993B4046</color>
 </resources>

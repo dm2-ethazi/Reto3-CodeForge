@@ -41,7 +41,7 @@
     <string name="recording_time">Grabatzen: %1$d / 60 segundo</string>
     <string name="video_gallery">Aukeratu galeriako bideoa</string>
     <string name="send_video">Berretsi eta igo bideoa</string>
-    <string name="video_invalid">Bideoak MP4 balioduna izan behar du, gehienez 60 segundo eta 60 MiB.</string>
+    <string name="video_invalid">Bideoak MP4 balioduna izan behar du, gehienez 60 segundo eta 80 MB.</string>
     <string name="latitude_label">Latitudea</string>
     <string name="location_accuracy">Zehaztasuna: %1$.1f metro</string>
     <string name="longitude_label">Longitudea</string>
@@ -59,4 +59,15 @@
     <string name="video_camera_start">Prestatu kamera bideoa grabatzeko</string>
     <string name="stop_recording">Gelditu grabazioa</string>
     <string name="retake_video">Grabatu bideoa berriro</string>
+    <string name="birth_date_label">Jaioteguna</string>
+    <string name="birth_year_label">Jaiotza-urtea</string>
+    <string name="birth_place_label">Jaioterria</string>
+    <string name="birth_country_label">Jaiotza-herrialdea</string>
+    <string name="species_label">Espeziea</string>
+    <string name="gender_label">Generoa</string>
+    <string name="blood_status_label">Leinua</string>
+    <string name="patronus_label">Patronusa</string>
+    <string name="animagus_label">Animagoa</string>
+    <string name="reviewed_by_label">Berrikuslea</string>
+    <string name="reviewed_at_label">Berrikuspen-data</string>
 </resources>

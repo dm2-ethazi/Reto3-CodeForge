@@ -98,11 +98,7 @@ fun LinearLayout.characterStory(person: CharacterDetail) {
             )
         }
     form.eyebrow(R.string.story_title)
-    val biography =
-        listOfNotNull(person.descripcion, person.editorial?.biografia?.joinToString("\n\n"))
-            .filter { it.isNotBlank() }
-            .distinct()
-            .joinToString("\n\n")
+    val biography = person.editorial?.biografia.orEmpty().filter { it.isNotBlank() }.joinToString("\n\n")
     form.label(biography.ifBlank { context.getString(R.string.not_available) }).apply {
         textSize = UiDimensions.BODY_SP
         setLineSpacing(0f, UiDimensions.BODY_LINE_HEIGHT)
@@ -145,6 +141,15 @@ fun LinearLayout.characterExtraFields(person: CharacterDetail) {
         }
     }
     field(R.string.alias_label, person.alias?.joinToString(", "))
+    field(R.string.birth_date_label, person.fechaNacimiento)
+    field(R.string.birth_year_label, person.anioNacimiento?.toString())
+    field(R.string.birth_place_label, person.lugarNacimiento)
+    field(R.string.birth_country_label, person.paisNacimiento)
+    field(R.string.species_label, person.especie)
+    field(R.string.gender_label, person.genero)
+    field(R.string.blood_status_label, person.linaje)
+    field(R.string.patronus_label, person.patronus)
+    field(R.string.animagus_label, person.animagus)
     field(R.string.facts_label, person.editorial?.curiosidades?.joinToString("\n"))
     field(R.string.tags_label, person.editorial?.etiquetas?.joinToString(", "))
     field(R.string.place_label, person.ubicacionMuggle?.nombreLugar)
@@ -152,6 +157,8 @@ fun LinearLayout.characterExtraFields(person: CharacterDetail) {
         field(R.string.coordinates_label, "${it.latitud}, ${it.longitud}")
     }
     field(R.string.updated_label, person.actualizadoEn)
+    field(R.string.reviewed_by_label, person.editorial?.revisionUsuario)
+    field(R.string.reviewed_at_label, person.editorial?.revisionFecha)
 }
 
 /** Nombre y casa sobre la zona inferior del retrato. */
@@ -171,7 +178,11 @@ private fun LinearLayout.coverTitle(person: CharacterDetail): LinearLayout {
     }
     title
         .label(
-            listOfNotNull(person.casa, person.rol)
+            listOfNotNull(
+                if (person.summary().casa == "Sin casa") context.getString(R.string.no_house)
+                else person.casa,
+                person.rol,
+            )
                 .joinToString(" · ")
                 .uppercase(java.util.Locale.getDefault())
         )

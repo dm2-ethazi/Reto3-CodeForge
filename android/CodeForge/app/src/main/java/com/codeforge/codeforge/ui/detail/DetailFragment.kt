@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.codeforge.codeforge.R
+import com.codeforge.codeforge.data.media.MediaPolicy
 import com.codeforge.codeforge.data.model.CharacterDetail
 import com.codeforge.codeforge.data.model.ScreenState
 import com.codeforge.codeforge.data.model.mediaUrl
@@ -704,7 +705,7 @@ class DetailFragment : ApiAccessFragment() {
     }
 
     /**
-     * Reutiliza o descarga el MP4 del servidor en IO, con límite de 50 MiB y eliminación de
+     * Reutiliza o descarga el MP4 del servidor en IO, con límite de 80 MB y eliminación de
      * descargas incompletas.
      *
      * @param hash Identificador multimedia validado por la ficha.
@@ -719,7 +720,7 @@ class DetailFragment : ApiAccessFragment() {
             val temporary = File(directory, "$hash.part")
             try {
                 application.api().media(hash).use { body ->
-                    if (body.contentLength() > MAX_CACHED_VIDEO_BYTES)
+                    if (body.contentLength() > MediaPolicy.VIDEO_MAX_BYTES)
                         throw IOException("Video exceeds playback size limit")
                     body.byteStream().use { input ->
                         temporary.outputStream().use { output ->
@@ -729,7 +730,7 @@ class DetailFragment : ApiAccessFragment() {
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 total += count
-                                if (total > MAX_CACHED_VIDEO_BYTES)
+                                if (total > MediaPolicy.VIDEO_MAX_BYTES)
                                     throw IOException("Video exceeds playback size limit")
                                 output.write(buffer, 0, count)
                             }
@@ -784,7 +785,7 @@ class DetailFragment : ApiAccessFragment() {
             val button =
                 com.google.android.material.button.MaterialButton(requireContext()).apply {
                     setIconResource(icons[index])
-                    iconTint = ColorStateList.valueOf(context.getColor(R.color.gold))
+                    iconTint = ColorStateList.valueOf(context.getColor(R.color.night))
                     iconPadding = 0
                     iconSize = context.dp(UiDimensions.ICON_SIZE_DP)
                     text = ""
@@ -800,8 +801,8 @@ class DetailFragment : ApiAccessFragment() {
                     )
                     cornerRadius = context.dp(UiDimensions.ROUND_ACTION_RADIUS_DP)
                     strokeWidth = context.dp(1)
-                    strokeColor = ColorStateList.valueOf(context.getColor(R.color.gold))
-                    backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.green))
+                    strokeColor = ColorStateList.valueOf(context.getColor(R.color.bronze))
+                    backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.bronze))
                     setOnClickListener { open(index) }
                 }
             column.addView(
@@ -861,6 +862,5 @@ class DetailFragment : ApiAccessFragment() {
 }
 
 private const val DETAIL_MEDIA_HEIGHT_DP = 240
-private const val MAX_CACHED_VIDEO_BYTES = 50L * 1024L * 1024L
 private const val CONTROL_REFRESH_MS = 500L
 private const val VIDEO_CONTROLS_ALPHA = 0xCC

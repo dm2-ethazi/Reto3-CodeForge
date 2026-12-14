@@ -3,6 +3,7 @@ package com.codeforge.codeforge
 import com.codeforge.codeforge.data.model.CharacterDetail
 import com.codeforge.codeforge.data.model.mediaUrl
 import com.codeforge.codeforge.data.remote.parseApiProblem
+import com.codeforge.codeforge.data.remote.CharacterPage
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,7 +56,6 @@ class DtoAndErrorsTest {
                     "alias":null,
                     "varita":null,
                     "editorial":null,
-                    "descripcion":null,
                     "ubicacionMuggle":null,
                     "medios":{"retrato":null,
                     "autorretrato":null,
@@ -66,10 +66,30 @@ class DtoAndErrorsTest {
         assertNull(person.varita)
         assertNull(person.editorial)
         assertNull(person.ubicacionMuggle)
-        assertEquals("SinCasa", person.summary().casa)
+        assertEquals("Sin casa", person.summary().casa)
         assertNull(person.summary().retrato)
         assertNull(mediaUrl("https://example.org/", person.medios!!.video))
         assertEquals("slug", person.slug)
+        assertNull(person.fechaNacimiento)
+        assertNull(person.anioNacimiento)
+        assertNull(person.animagus)
+    }
+
+    /** Conserva los metadatos de listado y el tamaño de página del contrato actual. */
+    @Test
+    fun currentListingIncludesSlugAliasesUpdatedDateAndPageSize() {
+        val page = Gson().fromJson(
+            """{"total":1,"pagina":1,"tamano":20,"paginas":1,"elementos":[{
+                "id":"id","slug":"fixture","nombre":"Fixture","casa":"Sin casa",
+                "alias":["Alias"],"rol":null,"retrato":null,
+                "actualizadoEn":"2026-12-14T12:00:00Z"}]}""",
+            CharacterPage::class.java,
+        )
+        assertEquals(20, page.tamano)
+        assertEquals("Sin casa", page.elementos.single().casa)
+        assertEquals("fixture", page.elementos.single().slug)
+        assertEquals(listOf("Alias"), page.elementos.single().alias)
+        assertEquals("2026-12-14T12:00:00Z", page.elementos.single().actualizadoEn)
     }
 
     /** Verifica que ficha y ubicación usen los nombres de campo definidos por el backend. */
@@ -83,13 +103,25 @@ class DtoAndErrorsTest {
                     "nombre":"Name",
                     "casa":"Gryffindor",
                     "alias":["Alias"],
+                    "anioNacimiento":1980,
+                    "fechaNacimiento":"1980-07-31",
+                    "lugarNacimiento":"Godric’s Hollow",
+                    "paisNacimiento":"Reino Unido",
+                    "especie":"Humano",
+                    "genero":"Masculino",
+                    "linaje":"Mestizo",
+                    "patronus":"Ciervo",
+                    "animagus":"Gato",
+                    "origenId":"origin-id",
                     "varita":{"madera":"Roble",
                     "nucleo":"Fénix",
                     "longitudCm":30.5},
                     "editorial":{"biografia":["Párrafo"],
                     "citas":["Cita"],
                     "curiosidades":["Dato"],
-                    "etiquetas":["Tag"]},
+                    "etiquetas":["Tag"],
+                    "revisionUsuario":"Revisor",
+                    "revisionFecha":"2026-12-14T12:00:00Z"},
                     "ubicacionMuggle":{"latitud":40.0,
                     "longitud":-3.0,
                     "nombreLugar":"Lugar"},
@@ -110,6 +142,21 @@ class DtoAndErrorsTest {
         assertEquals("Lugar", person.ubicacionMuggle!!.nombreLugar)
         assertEquals("created", person.creadoEn)
         assertEquals("updated", person.actualizadoEn)
+        assertEquals(1980, person.anioNacimiento)
+        assertEquals("1980-07-31", person.fechaNacimiento)
+        assertEquals("Godric’s Hollow", person.lugarNacimiento)
+        assertEquals("Reino Unido", person.paisNacimiento)
+        assertEquals("Humano", person.especie)
+        assertEquals("Masculino", person.genero)
+        assertEquals("Mestizo", person.linaje)
+        assertEquals("Ciervo", person.patronus)
+        assertEquals("Gato", person.animagus)
+        assertEquals("origin-id", person.origenId)
+        assertEquals("Revisor", person.editorial.revisionUsuario)
+        assertEquals("2026-12-14T12:00:00Z", person.editorial.revisionFecha)
+        assertEquals(listOf("Alias"), person.summary().alias)
+        assertEquals("updated", person.summary().actualizadoEn)
+        assertFalse(Gson().toJson(person).contains("descripcion"))
         val json = Gson().toJson(person.ubicacionMuggle)
         assertTrue(json.contains("nombreLugar"))
         assertFalse(json.contains("nombre_lugar"))

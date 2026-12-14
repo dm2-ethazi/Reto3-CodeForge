@@ -54,13 +54,24 @@ fun readableAccent(context: Context, colorRes: Int): Accent {
 
 /** Chip de filtro con el acento de la casa, sin depender solo del color. */
 fun Chip.applyHouseAccent(colorRes: Int) {
-    val accent = readableAccent(context, colorRes)
-    chipStrokeColor = ColorStateList.valueOf(context.getColor(R.color.bronze_muted))
+    chipIcon = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.OVAL
+        setColor(context.getColor(colorRes))
+        setSize(context.dp(9), context.dp(9))
+    }
+    chipIconTint = null
+    chipIconSize = context.dp(9).toFloat()
+    iconEndPadding = context.dp(4).toFloat()
+    isChipIconVisible = true
+    chipStrokeColor = ColorStateList(
+        arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+        intArrayOf(context.getColor(R.color.gold), context.getColor(R.color.border_subtle)),
+    )
     chipBackgroundColor =
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
             intArrayOf(
-                accent.background,
+                context.getColor(R.color.green),
                 com.google.android.material.color.MaterialColors.getColor(
                     this,
                     com.google.android.material.R.attr.colorSurface,
@@ -71,7 +82,7 @@ fun Chip.applyHouseAccent(colorRes: Int) {
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
             intArrayOf(
-                accent.foreground,
+                context.getColor(R.color.parchment),
                 com.google.android.material.color.MaterialColors.getColor(
                     this,
                     com.google.android.material.R.attr.colorOnSurface,

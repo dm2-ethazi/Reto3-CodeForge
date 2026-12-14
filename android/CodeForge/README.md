@@ -55,17 +55,18 @@ carece de edición. El backend valida siempre la autorización definitiva.
 
 - Anuario con miniaturas, paginación infinita de 20 registros, búsqueda por nombre,
   filtros por casa, recarga, reintento y estados vacío/error/carga.
-- Ficha completa con campos opcionales, varita, biografía, citas, curiosidades,
+- Ficha completa con nacimiento, especie, género, linaje, Patronus, animago,
+  varita, biografía, citas, curiosidades,
   etiquetas, medios y ubicación. Los campos inexistentes no se inventan.
 - Autorretrato: cámara frontal con permiso contextual, previsualización y repetición,
   o Photo Picker. JPEG/PNG/WebP, máximo 5 MiB y dimensiones válidas.
 - Vídeo: cámara y micrófono, temporizador y parada automática a los 60 segundos,
-  previsualización o selector. MP4, máximo 60 MiB y 60 segundos, comprobado con
+  previsualización o selector. MP4, máximo 80 MB y 60 segundos, comprobado con
   `MediaMetadataRetriever`. CameraX elige una calidad disponible. La subida usa
   streaming; no se carga el vídeo entero en memoria.
 - Reproducción del vídeo en bucle, con controles de pausa, avance, tiempo y
   pantalla completa. La descarga para reproducción utiliza la caché privada y
-  admite un máximo de 50 MiB, distinto del límite de subida.
+  admite un máximo de 80 MB, igual que el límite de subida.
 - Lugar muggle: GPS preciso/aproximado con precisión visible o coordenadas manuales,
   nombre obligatorio de hasta 100 caracteres y validación de rangos. Las
   actualizaciones se detienen al abandonar la pantalla.
@@ -92,6 +93,11 @@ reserva cuando no están disponibles. La recuperación de red y un reintento cad
 Sin una instantánea válida se muestra el error; no hay datos ficticios de reserva.
 
 ## Apariencia y accesibilidad
+
+La paleta sigue `desktop/src/main/resources/com/codeforge/anuario/estilos/anuario.css`
+de la rama `feature/desktop`: cabeceras azul noche, fondo pergamino, botones bronce,
+selecciones verdes y foco dorado. Las casas se distinguen con puntos y franjas;
+las tarjetas mantienen superficies neutras y texto legible en ambos temas.
 
 Configuración permite tema claro, oscuro o del sistema e idioma es/en/eu. Se
 conserva la identidad del anuario, colores por casa y tipografías alternativas

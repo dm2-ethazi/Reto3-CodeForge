@@ -66,14 +66,23 @@ class CharacterAdapter(
         androidx.core.view.ViewCompat.setScreenReaderFocusable(ui.root, true)
         ui.name.text = character.nombre
         ui.house.text =
-            if (character.casa == "SinCasa") ui.root.context.getString(R.string.no_house)
+            if (character.casa == "Sin casa") ui.root.context.getString(R.string.no_house)
             else character.casa
         ui.role.text = " · ${character.rol ?: ui.root.context.getString(R.string.role_unknown)}"
         val accent = houseAccent(ui.root.context, character.casa)
-        ui.root.setCardBackgroundColor(accent.background)
-        ui.name.setTextColor(accent.foreground)
-        ui.house.setTextColor(accent.foreground)
-        ui.role.setTextColor(accent.foreground)
+        ui.root.setCardBackgroundColor(
+            com.google.android.material.color.MaterialColors.getColor(
+                ui.root, com.google.android.material.R.attr.colorSurfaceContainerHigh,
+            )
+        )
+        ui.name.setTextColor(com.google.android.material.color.MaterialColors.getColor(
+            ui.root, com.google.android.material.R.attr.colorOnSurface,
+        ))
+        val secondaryText = com.google.android.material.color.MaterialColors.getColor(
+            ui.root, com.google.android.material.R.attr.colorOnSurfaceVariant,
+        )
+        ui.house.setTextColor(secondaryText)
+        ui.role.setTextColor(secondaryText)
         ui.houseAccent.setBackgroundColor(accent.background)
         ui.portrait.contentDescription =
             ui.root.context.getString(R.string.portrait_description, character.nombre)

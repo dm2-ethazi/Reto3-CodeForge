@@ -41,6 +41,9 @@ data class CharacterSummary(
     val casa: String,
     val rol: String?,
     val retrato: String?,
+    val slug: String? = null,
+    val alias: List<String>? = null,
+    val actualizadoEn: String? = null,
 )
 
 /** Página del catálogo con número de página, total de páginas y resúmenes de personajes. */
@@ -49,6 +52,7 @@ data class CharacterPage(
     val pagina: Int,
     val paginas: Int,
     val elementos: List<CharacterSummary>,
+    val tamano: Int? = null,
 )
 
 /** Contrato Retrofit de la API configurada para autenticación, catálogo, medios y caché .anu. */

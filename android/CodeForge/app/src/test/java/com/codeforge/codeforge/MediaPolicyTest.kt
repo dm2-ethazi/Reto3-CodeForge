@@ -25,6 +25,7 @@ class MediaPolicyTest {
     @Test
     fun videosOf59And60SecondsAreAcceptedBut61IsRejected() {
         MediaPolicy.video("video/mp4", 100, 59_000, 640, 480)
+        MediaPolicy.video("video/mp4", 79_000_000, 60_000, 640, 480)
         MediaPolicy.video("video/mp4", MediaPolicy.VIDEO_MAX_BYTES, 60_000, 640, 480)
         assertThrows(MediaRejected::class.java) {
             MediaPolicy.video("video/mp4", 100, 61_000, 640, 480)

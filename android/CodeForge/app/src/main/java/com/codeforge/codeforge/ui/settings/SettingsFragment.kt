@@ -100,7 +100,7 @@ class SettingsFragment : Fragment() {
             val accent =
                 com.google.android.material.color.MaterialColors.getColor(
                     this,
-                    com.google.android.material.R.attr.colorSecondary,
+                    com.google.android.material.R.attr.colorOnSurface,
                 )
             val surface =
                 com.google.android.material.color.MaterialColors.getColor(
@@ -108,7 +108,7 @@ class SettingsFragment : Fragment() {
                     com.google.android.material.R.attr.colorSurface,
                 )
             backgroundTintList = ColorStateList.valueOf(surface)
-            strokeColor = ColorStateList.valueOf(accent)
+            strokeColor = ColorStateList.valueOf(context.getColor(R.color.border_subtle))
             strokeWidth = context.dp(1)
             setTextColor(accent)
             setOnClickListener { onClick() }

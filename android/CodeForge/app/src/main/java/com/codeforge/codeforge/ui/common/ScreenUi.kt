@@ -92,16 +92,19 @@ fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
         it.insetBottom = 0
         it.strokeWidth = if (primary) 0 else context.dp(1)
         val surface = MaterialColors.getColor(it, com.google.android.material.R.attr.colorSurface)
-        val accent = MaterialColors.getColor(it, com.google.android.material.R.attr.colorSecondary)
+        val accent = MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnSurface)
         val onPrimary =
             MaterialColors.getColor(it, com.google.android.material.R.attr.colorOnPrimary)
         it.strokeColor =
-            ColorStateList.valueOf(if (primary) context.getColor(R.color.bronze) else accent)
+            ColorStateList.valueOf(if (primary) context.getColor(R.color.bronze) else context.getColor(R.color.border_subtle))
         it.iconTint = ColorStateList.valueOf(if (primary) onPrimary else accent)
         it.iconSize = context.dp(UiDimensions.ICON_SIZE_DP)
         it.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
         it.backgroundTintList =
-            ColorStateList.valueOf(if (primary) context.getColor(R.color.gold) else surface)
+            ColorStateList.valueOf(
+                if (primary) MaterialColors.getColor(it, androidx.appcompat.R.attr.colorPrimary)
+                else surface
+            )
         it.setTextColor(if (primary) onPrimary else accent)
         it.elevation = 0f
         it.textSize = UiDimensions.BODY_SP

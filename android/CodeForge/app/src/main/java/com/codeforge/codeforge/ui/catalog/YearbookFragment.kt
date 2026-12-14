@@ -115,12 +115,8 @@ class YearbookFragment : ApiAccessFragment() {
         ui.retry.setOnClickListener { withApiAccess { characters.retry() } }
         ui.toolbar.title =
             getString(R.string.yearbook_eyebrow).uppercase(java.util.Locale.getDefault())
-        ui.toolbar.setTitleTextColor(
-            com.google.android.material.color.MaterialColors.getColor(
-                ui.toolbar,
-                com.google.android.material.R.attr.colorSecondary,
-            )
-        )
+        ui.toolbar.setTitleTextColor(requireContext().getColor(R.color.gold))
+        ui.toolbar.overflowIcon?.setTint(requireContext().getColor(R.color.parchment))
         ui.toolbar.logo = requireContext().toolbarLogo()
         ui.toolbar.menu.add(R.string.search).apply {
             setIcon(R.drawable.ic_search)
@@ -167,7 +163,7 @@ class YearbookFragment : ApiAccessFragment() {
     private fun setUpSearch(ui: FragmentYearbookBinding) {
         ui.search.setText(model.query.value)
         ui.search.doAfterTextChanged { model.search(it?.toString().orEmpty()) }
-        val houses = listOf(null, "Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff", "SinCasa")
+        val houses = listOf(null, "Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff", "Sin casa")
         houses.forEach { house ->
             val chip =
                 Chip(requireContext()).apply {
@@ -175,7 +171,7 @@ class YearbookFragment : ApiAccessFragment() {
                     text =
                         when (house) {
                             null -> getString(R.string.all_houses)
-                            "SinCasa" -> getString(R.string.no_house)
+                            "Sin casa" -> getString(R.string.no_house)
                             else -> house
                         }
                     isCheckable = true
