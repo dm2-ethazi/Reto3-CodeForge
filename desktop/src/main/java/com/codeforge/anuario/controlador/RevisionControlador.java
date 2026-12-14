@@ -18,9 +18,11 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.stage.Stage;
 
 import java.util.ArrayList;
@@ -100,6 +102,15 @@ public final class RevisionControlador {
         subtitulo.setText(campoLegible(campo));
         colValor.setCellValueFactory(fila ->
                 new SimpleStringProperty(texto(fila.getValue().valorOrigen())));
+        // El valor de origen puede no caber: el tooltip lo enseña entero.
+        colValor.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(String valor, boolean vacia) {
+                super.updateItem(valor, vacia);
+                setText(vacia ? null : valor);
+                setTooltip(vacia || valor == null || valor.isBlank() ? null : new Tooltip(valor));
+            }
+        });
         colPropuesta.setCellValueFactory(fila ->
                 new SimpleStringProperty(texto(fila.getValue().valorPropuesto())));
         colMotivo.setCellValueFactory(fila ->
@@ -153,7 +164,10 @@ public final class RevisionControlador {
         limpiarError();
         Map<PendienteRevision, String> valores = new LinkedHashMap<>();
         for (PendienteRevision elegido : elegidos) {
-            valores.put(elegido, texto(elegido.valorOrigen()));
+            // Se guarda la columna «Propuesta»: el valor de origen puede ser un
+            // texto largo que el modelo no admite, como un rango de fechas.
+            String propuesta = texto(elegido.valorPropuesto()).trim();
+            valores.put(elegido, propuesta.isEmpty() ? texto(elegido.valorOrigen()) : propuesta);
         }
         aplicar(valores);
     }

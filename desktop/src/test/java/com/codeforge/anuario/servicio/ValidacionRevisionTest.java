@@ -42,6 +42,22 @@ class ValidacionRevisionTest {
     }
 
     /**
+     * Un texto con una sola fecha guarda su año; con dos años avisa y no elige
+     * uno al azar.
+     */
+    @Test
+    void leeElAnioDeUnTextoDePotterdb() {
+        assertEquals("1883",
+                ValidacionRevision.validar("anioNacimiento", "1 September 1883").valor());
+
+        ValidacionRevision.Resultado rango = ValidacionRevision.validar(
+                "anioNacimiento", "Between 1 September 1883 and 31 August 1884");
+
+        assertFalse(rango.valido());
+        assertTrue(rango.error().contains("un solo año"), rango.error());
+    }
+
+    /**
      * La longitud de la varita se escribe con coma o con punto y sale con un
      * decimal; el alias largo se rechaza con su propio mensaje.
      */

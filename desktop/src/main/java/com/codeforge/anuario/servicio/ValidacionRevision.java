@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /**
@@ -180,12 +182,26 @@ public final class ValidacionRevision {
         if (valor.isEmpty()) {
             return ok("");
         }
-        try {
-            int anio = Integer.parseInt(valor);
-            return anio < 1000 || anio > 2026 ? fallo(MENSAJE_ANIO) : ok(String.valueOf(anio));
-        } catch (NumberFormatException excepcion) {
-            return fallo(MENSAJE_ANIO);
+        // PotterDB mezcla fechas y rangos: «1 September 1883» o «Between 1883
+        // and 1884». El campo guarda un año, así que se leen las cifras.
+        Set<String> anios = new TreeSet<>();
+        for (String trozo : valor.split("[^0-9]+")) {
+            if (trozo.length() == 4) {
+                int numero = Integer.parseInt(trozo);
+                if (numero >= 1000 && numero <= 2026) {
+                    anios.add(trozo);
+                }
+            }
         }
+        if (anios.size() == 1) {
+            return ok(anios.iterator().next());
+        }
+        if (anios.size() > 1) {
+            return fallo("Este campo guarda un solo año. Escribe uno, por ejemplo "
+                    + anios.iterator().next()
+                    + ", o pulsa «Mantener los elegidos» para guardar la propuesta.");
+        }
+        return fallo(MENSAJE_ANIO);
     }
 
     /**
