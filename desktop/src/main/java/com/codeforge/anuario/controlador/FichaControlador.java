@@ -16,10 +16,12 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -75,6 +77,13 @@ public final class FichaControlador implements AutoCloseable {
     @FXML private Label patronus;
     @FXML private Label animagus;
     @FXML private FlowPane etiquetas;
+    @FXML private VBox biografiaEditorial;
+    @FXML private VBox biografiaParrafos;
+    @FXML private VBox citasEditorial;
+    @FXML private VBox citasParrafos;
+    @FXML private VBox curiosidadesEditorial;
+    @FXML private VBox curiosidadesParrafos;
+    @FXML private VBox etiquetasEditorial;
     @FXML private Label editorialVacio;
 
     /**
@@ -196,7 +205,7 @@ public final class FichaControlador implements AutoCloseable {
         linaje.setText(Formato.oGuion(personaje.linaje()));
         patronus.setText(Formato.oGuion(personaje.patronus()));
         animagus.setText(Formato.oGuion(personaje.animagus()));
-        pintarEtiquetas(personaje.editorial());
+        pintarEditorial(personaje.editorial());
     }
 
     // --- Avatar y casa -------------------------------------------------------
@@ -315,11 +324,49 @@ public final class FichaControlador implements AutoCloseable {
      *
      * @param editorial contenido editorial, puede ser nulo
      */
+    private void pintarEditorial(Editorial editorial) {
+        boolean hay = editorial != null && editorial.hayContenido();
+        editorialVacio.setVisible(!hay);
+        editorialVacio.setManaged(!hay);
+        pintarParrafos(biografiaEditorial, biografiaParrafos, editorial == null ? List.of() : editorial.biografia());
+        pintarParrafos(citasEditorial, citasParrafos, editorial == null ? List.of() : editorial.citas());
+        pintarParrafos(
+                curiosidadesEditorial,
+                curiosidadesParrafos,
+                editorial == null ? List.of() : editorial.curiosidades());
+        pintarEtiquetas(editorial);
+    }
+
+    /**
+     * Pinta una lista de textos del editorial, una línea por párrafo.
+     *
+     * @param bloque    caja con el título de la sección
+     * @param parrafos  caja donde van los párrafos
+     * @param textos    textos del documento, puede estar vacía
+     */
+    private static void pintarParrafos(VBox bloque, VBox parrafos, List<String> textos) {
+        parrafos.getChildren().clear();
+        boolean hay = !textos.isEmpty();
+        bloque.setVisible(hay);
+        bloque.setManaged(hay);
+        for (String texto : textos) {
+            Label parrafo = new Label(texto);
+            parrafo.getStyleClass().add("ficha__desc");
+            parrafo.setWrapText(true);
+            parrafos.getChildren().add(parrafo);
+        }
+    }
+
+    /**
+     * Pinta las etiquetas editoriales como chips.
+     *
+     * @param editorial bloque editorial, puede ser nulo
+     */
     private void pintarEtiquetas(Editorial editorial) {
         etiquetas.getChildren().clear();
         boolean hay = editorial != null && !editorial.etiquetas().isEmpty();
-        editorialVacio.setVisible(!hay);
-        editorialVacio.setManaged(!hay);
+        etiquetasEditorial.setVisible(hay);
+        etiquetasEditorial.setManaged(hay);
         if (!hay) {
             return;
         }

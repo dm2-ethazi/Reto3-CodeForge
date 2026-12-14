@@ -772,6 +772,16 @@
     -fx-text-fill: rgba(59, 64, 70, 0.62);
 }
 
+.ficha__editorial {
+    -fx-padding: 2 0 4 0;
+}
+
+.ficha__subseccion {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.68em;
+    -fx-text-fill: rgba(59, 64, 70, 0.55);
+}
+
 .ficha__acciones {
     -fx-padding: 14 24 16 24;
     -fx-spacing: 10;
@@ -1079,6 +1089,17 @@
 
 .aviso--ok .label {
     -fx-text-fill: #2E5247;
+}
+
+/* Resultado de la importación: caja verde para que se lea de un vistazo. */
+.dialogo__resumen.aviso--ok {
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color: rgba(46, 82, 71, 0.55);
+    -fx-text-fill: #2E5247;
+    -fx-font-weight: bold;
 }
 
 /* Error de formulario: caja tintada para que no se pierda entre los campos. */

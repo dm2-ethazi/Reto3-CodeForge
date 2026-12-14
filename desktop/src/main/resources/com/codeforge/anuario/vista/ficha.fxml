@@ -111,7 +111,31 @@
 
       <VBox styleClass="ficha__bloque">
         <Label styleClass="ficha__seccion" text="%editorial.seccion"/>
-        <FlowPane fx:id="etiquetas" hgap="6" vgap="6" accessibleText="Etiquetas editoriales"/>
+
+        <VBox fx:id="biografiaEditorial" styleClass="ficha__editorial" spacing="4"
+              visible="false" managed="false">
+          <Label styleClass="ficha__subseccion" text="%editorial.biografia"/>
+          <VBox fx:id="biografiaParrafos" spacing="6"/>
+        </VBox>
+
+        <VBox fx:id="citasEditorial" styleClass="ficha__editorial" spacing="4"
+              visible="false" managed="false">
+          <Label styleClass="ficha__subseccion" text="%editorial.citas"/>
+          <VBox fx:id="citasParrafos" spacing="6"/>
+        </VBox>
+
+        <VBox fx:id="curiosidadesEditorial" styleClass="ficha__editorial" spacing="4"
+              visible="false" managed="false">
+          <Label styleClass="ficha__subseccion" text="%editorial.curiosidades"/>
+          <VBox fx:id="curiosidadesParrafos" spacing="6"/>
+        </VBox>
+
+        <VBox fx:id="etiquetasEditorial" styleClass="ficha__editorial" spacing="4"
+              visible="false" managed="false">
+          <Label styleClass="ficha__subseccion" text="%editorial.etiquetas"/>
+          <FlowPane fx:id="etiquetas" hgap="6" vgap="6" accessibleText="Etiquetas editoriales"/>
+        </VBox>
+
         <Label fx:id="editorialVacio" styleClass="ficha__vacio-corto"
                text="%ficha.notaXml"/>
       </VBox>

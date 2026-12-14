@@ -67,6 +67,9 @@ public final class ImportarControlador {
     /** Indica si se importó algo, para recargar el listado al cerrar. */
     private boolean cambios;
 
+    /** Último resumen del servidor, para enseñarlo al cerrar el diálogo. */
+    private String ultimoResumen = "";
+
     @FXML private TextField busqueda;
     @FXML private ComboBox<String> casa;
     @FXML private Spinner<Integer> maximo;
@@ -126,6 +129,15 @@ public final class ImportarControlador {
      */
     public boolean huboCambios() {
         return cambios;
+    }
+
+    /**
+     * Último resumen que devolvió el servidor.
+     *
+     * @return texto de la importación, o cadena vacía
+     */
+    public String resumen() {
+        return ultimoResumen;
     }
 
     // --- Acciones -----------------------------------------------------------
@@ -201,9 +213,16 @@ public final class ImportarControlador {
      * @param conservarCandidatos si la lista se sustituye con los candidatos
      */
     private void mostrar(ImportacionResultado informe, boolean conservarCandidatos) {
+        ultimoResumen = informe.resumen();
         resumen.setText(informe.resumen());
-        if (informe.importados() + informe.actualizados() > 0) {
+        boolean importada = informe.importados() + informe.actualizados() > 0;
+        if (importada) {
             cambios = true;
+        }
+        // El resultado se ve de un vistazo: verde si entró la ficha.
+        resumen.getStyleClass().removeAll("aviso--ok", "aviso--mal");
+        if (importada) {
+            resumen.getStyleClass().add("aviso--ok");
         }
         if (conservarCandidatos) {
             candidatos.setAll(informe.candidatos());
