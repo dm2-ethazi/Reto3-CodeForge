@@ -25,6 +25,15 @@ class Casa(StrEnum):
     HUFFLEPUFF = "Hufflepuff"
     SIN_CASA = "Sin casa"
 
+    @classmethod
+    def _missing_(cls, valor: object) -> Casa | None:
+        """Acepta «SinCasa», la forma sin espacio que usa el cliente."""
+        if isinstance(valor, str) and valor.replace(" ", "").replace("_", "").casefold() == (
+            "sincasa"
+        ):
+            return cls.SIN_CASA
+        return None
+
 
 class Rol(StrEnum):
     """Roles de acceso: visitante lee, auror escribe medios, admin lo controla todo."""

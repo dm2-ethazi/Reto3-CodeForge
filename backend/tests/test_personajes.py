@@ -108,6 +108,20 @@ def test_filtros_y_orden(
     ]
 
 
+def test_sin_casa_se_acepta_con_y_sin_espacio(
+    cliente: TestClient, crear_personaje: Callable[..., dict]
+) -> None:
+    crear_personaje(nombre="Dobby", casa="SinCasa", rol="Personal")
+
+    con_espacio = cliente.get("/api/v1/characters", params={"casa": "Sin casa"})
+    sin_espacio = cliente.get("/api/v1/characters", params={"casa": "SinCasa"})
+
+    assert con_espacio.status_code == 200
+    assert sin_espacio.status_code == 200
+    assert sin_espacio.json()["total"] == con_espacio.json()["total"] == 1
+    assert sin_espacio.json()["elementos"][0]["casa"] == "Sin casa"
+
+
 def test_paginacion(
     cliente: TestClient, crear_personaje: Callable[..., dict]
 ) -> None:
