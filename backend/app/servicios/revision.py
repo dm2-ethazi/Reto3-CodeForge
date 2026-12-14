@@ -8,6 +8,7 @@ persona) y se aplica al personaje con las mismas reglas que el resto de la API.
 
 from __future__ import annotations
 
+from datetime import date
 from uuid import UUID
 
 from app.core.errors import ApiError, no_encontrado, validacion
@@ -24,6 +25,7 @@ from app.modelos.dominio import (
     Varita,
 )
 from app.repos.base import RepositorioRevisiones
+from app.servicios.normalizador import PAISES
 from app.servicios.personajes import ServicioPersonajes
 
 LOGGER = obtener_logger("anuario.revision")
@@ -32,7 +34,7 @@ _CASAS = {casa.value.casefold(): casa for casa in Casa}
 _ROLES = ("Estudiante", "Profesor", "Personal")
 ALIAS_MAXIMO = 10
 ALIAS_LARGO = 60
-DESCRIPCION_MAXIMA = 4000
+LUGAR_MAXIMO = 120
 # Longitud máxima de cada dato del perfil, la misma que el modelo.
 LIMITES_PERFIL = {
     "especie": 60,
@@ -139,12 +141,34 @@ class ServicioRevision:
                 raise validacion("El año de nacimiento debe estar entre 1000 y 2026.")
             return PersonajeParche(anio_nacimiento=anio), str(anio)
 
-        if campo == "descripcion":
+        if campo == "fechaNacimiento":
             if not texto:
-                raise validacion("La descripción no puede estar vacía.")
-            if len(texto) > DESCRIPCION_MAXIMA:
-                raise validacion("La descripción no puede superar los 4 000 caracteres.")
-            return PersonajeParche(descripcion=texto), texto
+                return PersonajeParche(fecha_nacimiento=None), ""
+            try:
+                fecha = date.fromisoformat(texto)
+            except ValueError as exc:
+                raise validacion(
+                    "La fecha de nacimiento debe escribirse como aaaa-mm-dd."
+                ) from exc
+            return PersonajeParche(fecha_nacimiento=fecha), fecha.isoformat()
+
+        if campo == "lugarNacimiento":
+            if len(texto) > LUGAR_MAXIMO:
+                raise validacion(
+                    f"El lugar de nacimiento no puede superar los {LUGAR_MAXIMO} caracteres."
+                )
+            return PersonajeParche(lugar_nacimiento=texto or None), texto
+
+        if campo == "paisNacimiento":
+            pais = next(
+                (valor for valor in PAISES.values() if valor.casefold() == texto.casefold()),
+                None,
+            )
+            if pais is None:
+                raise validacion(
+                    "País no válido: usa uno de los países admitidos, por ejemplo Reino Unido."
+                )
+            return PersonajeParche(pais_nacimiento=pais), pais
 
         if campo == "alias":
             nuevos = normalizar_alias([valor])

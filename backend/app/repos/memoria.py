@@ -32,9 +32,11 @@ CAMPOS_EDITABLES = (
     "casa",
     "rol",
     "anio_nacimiento",
+    "fecha_nacimiento",
+    "lugar_nacimiento",
+    "pais_nacimiento",
     "alias",
     "varita",
-    "descripcion",
     "ubicacion_muggle",
 )
 
@@ -96,7 +98,7 @@ class PersonajesMemoria:
             candidatos = [
                 p
                 for p in candidatos
-                if coincide(filtro.q, p.nombre, p.descripcion, *p.alias)
+                if coincide(filtro.q, p.nombre, p.lugar_nacimiento, p.pais_nacimiento, *p.alias)
             ]
         total = len(candidatos)
         ordenados = _ordenar(candidatos, filtro.orden)
@@ -187,6 +189,9 @@ class PersonajesMemoria:
                     "casa",
                     "rol",
                     "anio_nacimiento",
+                    "fecha_nacimiento",
+                    "lugar_nacimiento",
+                    "pais_nacimiento",
                     "alias",
                     "varita",
                     "especie",
@@ -194,7 +199,6 @@ class PersonajesMemoria:
                     "linaje",
                     "patronus",
                     "animagus",
-                    "descripcion",
                 ):
                     if campo in existente.campos_editados and not forzar_origen:
                         conservado = True

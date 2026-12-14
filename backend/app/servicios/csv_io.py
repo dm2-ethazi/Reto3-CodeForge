@@ -9,6 +9,7 @@ extremo.
 from __future__ import annotations
 
 import csv
+from datetime import date
 from io import StringIO
 from typing import Any
 
@@ -34,7 +35,9 @@ CABECERA = [
     "latitud",
     "longitud",
     "nombre_lugar",
-    "descripcion",
+    "fecha_nacimiento",
+    "lugar_nacimiento",
+    "pais_nacimiento",
     "actualizado_en",
 ]
 SEPARADOR_ALIAS = "|"
@@ -65,11 +68,23 @@ def exportar(personajes: list[Personaje]) -> str:
                 _celda(personaje.ubicacion_muggle.latitud if personaje.ubicacion_muggle else None),
                 _celda(personaje.ubicacion_muggle.longitud if personaje.ubicacion_muggle else None),
                 _celda(personaje.ubicacion_muggle.nombre_lugar if personaje.ubicacion_muggle else None),
-                _celda(personaje.descripcion),
+                _celda(personaje.fecha_nacimiento.isoformat() if personaje.fecha_nacimiento else None),
+                _celda(personaje.lugar_nacimiento),
+                _celda(personaje.pais_nacimiento),
                 personaje.actualizado_en.isoformat(),
             ]
         )
     return salida.getvalue()
+
+
+def _fecha(texto: str) -> date | None:
+    """Fecha ISO del CSV; una fecha mal escrita se descarta en esa celda."""
+    if not texto:
+        return None
+    try:
+        return date.fromisoformat(texto)
+    except ValueError:
+        return None
 
 
 def _fila_a_alta(fila: dict[str, str]) -> PersonajeAlta:
@@ -107,7 +122,9 @@ def _fila_a_alta(fila: dict[str, str]) -> PersonajeAlta:
         ],
         varita=varita if varita.util() else None,
         ubicacion_muggle=ubicacion,
-        descripcion=(fila.get("descripcion") or "").strip() or None,
+        fecha_nacimiento=_fecha((fila.get("fecha_nacimiento") or "").strip()),
+        lugar_nacimiento=(fila.get("lugar_nacimiento") or "").strip() or None,
+        pais_nacimiento=(fila.get("pais_nacimiento") or "").strip() or None,
     )
 
 
@@ -164,7 +181,9 @@ class ServicioCsv:
                 "anio_nacimiento": alta.anio_nacimiento,
                 "alias": normalizar_alias(alta.alias),
                 "varita": alta.varita,
-                "descripcion": alta.descripcion,
+                "fecha_nacimiento": alta.fecha_nacimiento,
+                "lugar_nacimiento": alta.lugar_nacimiento,
+                "pais_nacimiento": alta.pais_nacimiento,
             }
             if alta.ubicacion_muggle is not None:
                 cambios["ubicacion_muggle"] = alta.ubicacion_muggle

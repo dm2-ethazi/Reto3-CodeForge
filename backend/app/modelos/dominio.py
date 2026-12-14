@@ -7,7 +7,7 @@ generador de alias, tal como muestra el anexo B.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
@@ -117,16 +117,19 @@ class Personaje(ModeloAnuario):
     casa: Casa = Casa.SIN_CASA
     rol: str | None = Field(default=None, max_length=40)
     anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
+    # Fecha completa y lugar: se normalizan del texto libre de PotterDB.
+    fecha_nacimiento: date | None = None
+    lugar_nacimiento: str | None = Field(default=None, max_length=120)
+    pais_nacimiento: str | None = Field(default=None, max_length=60)
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
-    # Perfil: cada dato de PotterDB en su campo, no dentro de la descripción.
+    # Perfil: cada dato de PotterDB en su campo, no dentro de una descripción.
     especie: str | None = Field(default=None, max_length=60)
     genero: str | None = Field(default=None, max_length=40)
     linaje: str | None = Field(default=None, max_length=40)
     patronus: str | None = Field(default=None, max_length=60)
     animagus: str | None = Field(default=None, max_length=60)
-    descripcion: str | None = None
     # Trazabilidad: identificador de la ficha original en PotterDB.
     origen_id: UUID | None = None
     medios: Medios = Field(default_factory=Medios)
@@ -187,6 +190,9 @@ class PersonajeAlta(ModeloAnuario):
     casa: Casa = Casa.SIN_CASA
     rol: str | None = Field(default=None, max_length=40)
     anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
+    fecha_nacimiento: date | None = None
+    lugar_nacimiento: str | None = Field(default=None, max_length=120)
+    pais_nacimiento: str | None = Field(default=None, max_length=60)
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
@@ -195,7 +201,6 @@ class PersonajeAlta(ModeloAnuario):
     linaje: str | None = Field(default=None, max_length=40)
     patronus: str | None = Field(default=None, max_length=60)
     animagus: str | None = Field(default=None, max_length=60)
-    descripcion: str | None = None
 
 
 class PersonajeParche(ModeloAnuario):
@@ -205,6 +210,9 @@ class PersonajeParche(ModeloAnuario):
     casa: Casa | None = None
     rol: str | None = Field(default=None, max_length=40)
     anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
+    fecha_nacimiento: date | None = None
+    lugar_nacimiento: str | None = Field(default=None, max_length=120)
+    pais_nacimiento: str | None = Field(default=None, max_length=60)
     alias: list[str] | None = None
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
@@ -213,7 +221,6 @@ class PersonajeParche(ModeloAnuario):
     linaje: str | None = Field(default=None, max_length=40)
     patronus: str | None = Field(default=None, max_length=60)
     animagus: str | None = Field(default=None, max_length=60)
-    descripcion: str | None = None
 
 
 class UbicacionEntrada(ModeloAnuario):

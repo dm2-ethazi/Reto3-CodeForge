@@ -53,20 +53,20 @@ def test_detalle_de_un_id_inexistente(cliente: TestClient) -> None:
     assert respuesta.json()["codigo"] == "NO_ENCONTRADO"
 
 
-def test_parche_cambia_rol_y_descripcion(
+def test_parche_cambia_rol_y_lugar_de_nacimiento(
     cliente: TestClient, cabeceras_admin: dict[str, str], crear_personaje: Callable[..., dict]
 ) -> None:
     personaje = crear_personaje(nombre="Remus Lupin", rol="Profesor")
 
     respuesta = cliente.patch(
         f"/api/v1/characters/{personaje['id']}",
-        json={"rol": "Profesor de Defensa", "descripcion": "Hombre lobo."},
+        json={"rol": "Profesor de Defensa", "lugar_nacimiento": "Hogwarts"},
         headers=cabeceras_admin,
     )
 
     assert respuesta.status_code == 200
     assert respuesta.json()["rol"] == "Profesor de Defensa"
-    assert respuesta.json()["descripcion"] == "Hombre lobo."
+    assert respuesta.json()["lugarNacimiento"] == "Hogwarts"
     assert respuesta.json()["slug"] == "remus-lupin"
 
 

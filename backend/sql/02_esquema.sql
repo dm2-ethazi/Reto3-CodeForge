@@ -35,6 +35,10 @@ CREATE TABLE personaje (
     casa             casa_hogwarts NOT NULL,
     rol              VARCHAR(40),
     anio_nacimiento  SMALLINT CHECK (anio_nacimiento BETWEEN 1000 AND 2026),
+    -- Fecha y lugar de nacimiento normalizados del texto libre de PotterDB.
+    fecha_nacimiento DATE,
+    lugar_nacimiento VARCHAR(120),
+    pais_nacimiento  VARCHAR(60),
     -- Trazabilidad con PotterDB: el slug sigue siendo la clave natural.
     origen_id        UUID,
     alias            TEXT[] NOT NULL DEFAULT '{}',
@@ -46,7 +50,6 @@ CREATE TABLE personaje (
     linaje           VARCHAR(40),
     patronus         VARCHAR(60),
     animagus         VARCHAR(60),
-    descripcion      TEXT,
     datos_origen     JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- Procedencia por campo: lo que ha tocado el anuario no lo pisa PotterDB.
     campos_editados  TEXT[] NOT NULL DEFAULT '{}',

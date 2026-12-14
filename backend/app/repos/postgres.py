@@ -54,7 +54,8 @@ COLUMNAS = """
     (ubicacion_muggle).nombre_lugar AS ubic_nombre,
     retrato_sha, video_sha, autorretrato_sha,
     especie, genero, linaje, patronus, animagus,
-    descripcion, datos_origen, campos_editados, origen_actualizado_en,
+    fecha_nacimiento, lugar_nacimiento, pais_nacimiento,
+    datos_origen, campos_editados, origen_actualizado_en,
     creado_en, actualizado_en
 """
 
@@ -64,6 +65,9 @@ CAMPOS_EDITABLES = (
     "casa",
     "rol",
     "anio_nacimiento",
+    "fecha_nacimiento",
+    "lugar_nacimiento",
+    "pais_nacimiento",
     "alias",
     "varita",
     "especie",
@@ -71,7 +75,6 @@ CAMPOS_EDITABLES = (
     "linaje",
     "patronus",
     "animagus",
-    "descripcion",
     "ubicacion_muggle",
 )
 
@@ -124,7 +127,9 @@ def fila_a_personaje(fila: dict[str, Any]) -> Personaje:
         linaje=fila.get("linaje"),
         patronus=fila.get("patronus"),
         animagus=fila.get("animagus"),
-        descripcion=fila.get("descripcion"),
+        fecha_nacimiento=fila.get("fecha_nacimiento"),
+        lugar_nacimiento=fila.get("lugar_nacimiento"),
+        pais_nacimiento=fila.get("pais_nacimiento"),
         medios=Medios(
             retrato=f"/media/{fila['retrato_sha']}" if fila.get("retrato_sha") else None,
             video=f"/media/{fila['video_sha']}" if fila.get("video_sha") else None,
@@ -150,11 +155,11 @@ def _filtro_sql(filtro: FiltroPersonajes) -> tuple[str, list[object]]:
         valores.append(f"%{filtro.rol}%")
     if filtro.q:
         condiciones.append(
-            "(nombre ILIKE %s OR descripcion ILIKE %s OR EXISTS ("
-            "SELECT 1 FROM unnest(alias) AS a WHERE a ILIKE %s))"
+            "(nombre ILIKE %s OR pais_nacimiento ILIKE %s OR lugar_nacimiento ILIKE %s "
+            "OR EXISTS (SELECT 1 FROM unnest(alias) AS a WHERE a ILIKE %s))"
         )
         patron = f"%{filtro.q}%"
-        valores.extend([patron, patron, patron])
+        valores.extend([patron, patron, patron, patron])
     return " AND ".join(condiciones), valores
 
 
@@ -223,11 +228,12 @@ class PersonajesPostgres:
             fila = conexion.execute(
                 f"""
                 INSERT INTO personaje
-                    (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
+                    (id, slug, nombre, casa, rol, anio_nacimiento, fecha_nacimiento,
+                     lugar_nacimiento, pais_nacimiento, origen_id, alias,
                      varita, ubicacion_muggle, especie, genero, linaje, patronus,
-                     animagus, descripcion, datos_origen)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::tipo_varita, %s::tipo_ubicacion,
-                        %s, %s, %s, %s, %s, %s, %s)
+                     animagus, datos_origen)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s::tipo_varita, %s::tipo_ubicacion, %s, %s, %s, %s, %s, %s)
                 RETURNING {COLUMNAS}
                 """,
                 (
@@ -237,6 +243,9 @@ class PersonajesPostgres:
                     personaje.casa.value,
                     personaje.rol,
                     personaje.anio_nacimiento,
+                    personaje.fecha_nacimiento,
+                    personaje.lugar_nacimiento,
+                    personaje.pais_nacimiento,
                     personaje.origen_id,
                     personaje.alias,
                     _varita_param(personaje.varita),
@@ -246,7 +255,6 @@ class PersonajesPostgres:
                     personaje.linaje,
                     personaje.patronus,
                     personaje.animagus,
-                    personaje.descripcion,
                     Jsonb(personaje.datos_origen),
                 ),
             ).fetchone()
@@ -349,6 +357,9 @@ class PersonajesPostgres:
             "casa",
             "rol",
             "anio_nacimiento",
+            "fecha_nacimiento",
+            "lugar_nacimiento",
+            "pais_nacimiento",
             "alias",
             "varita",
             "especie",
@@ -356,7 +367,6 @@ class PersonajesPostgres:
             "linaje",
             "patronus",
             "animagus",
-            "descripcion",
         )
         with self._conexion() as conexion:
             previo = conexion.execute(
@@ -387,13 +397,15 @@ class PersonajesPostgres:
             fila = conexion.execute(
                 f"""
                 INSERT INTO personaje
-                    (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
+                    (id, slug, nombre, casa, rol, anio_nacimiento, fecha_nacimiento,
+                     lugar_nacimiento, pais_nacimiento, origen_id, alias,
                      varita, especie, genero, linaje, patronus, animagus,
-                     descripcion, datos_origen, origen_actualizado_en)
+                     datos_origen, origen_actualizado_en)
                 VALUES (%(id)s, %(slug)s, %(nombre)s, %(casa)s, %(rol)s,
-                        %(anio_nacimiento)s, %(origen_id)s, %(alias)s,
+                        %(anio_nacimiento)s, %(fecha_nacimiento)s, %(lugar_nacimiento)s,
+                        %(pais_nacimiento)s, %(origen_id)s, %(alias)s,
                         %(varita)s::tipo_varita, %(especie)s, %(genero)s, %(linaje)s,
-                        %(patronus)s, %(animagus)s, %(descripcion)s, %(datos_origen)s, now())
+                        %(patronus)s, %(animagus)s, %(datos_origen)s, now())
                 ON CONFLICT (slug) DO UPDATE SET
                     {', '.join(actualizaciones)},
                     datos_origen = EXCLUDED.datos_origen,
@@ -411,6 +423,9 @@ class PersonajesPostgres:
                     "casa": personaje.casa.value,
                     "rol": personaje.rol,
                     "anio_nacimiento": personaje.anio_nacimiento,
+                    "fecha_nacimiento": personaje.fecha_nacimiento,
+                    "lugar_nacimiento": personaje.lugar_nacimiento,
+                    "pais_nacimiento": personaje.pais_nacimiento,
                     "origen_id": personaje.origen_id,
                     "alias": personaje.alias,
                     "varita": _varita_param(personaje.varita),
@@ -419,7 +434,6 @@ class PersonajesPostgres:
                     "linaje": personaje.linaje,
                     "patronus": personaje.patronus,
                     "animagus": personaje.animagus,
-                    "descripcion": personaje.descripcion,
                     "datos_origen": Jsonb(personaje.datos_origen),
                     "forzar": forzar_origen,
                 },

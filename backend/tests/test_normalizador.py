@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 from uuid import uuid4
 
@@ -155,27 +156,39 @@ def test_dato_del_perfil_demasiado_largo_se_revisa() -> None:
     assert campos(resultado)["especie"].motivo is MotivoRevision.SOBRE_LIMITE
 
 
-def test_descripcion_usa_la_de_potterdb_y_quita_html() -> None:
-    resultado = normalizar(registro(description="<b>Director</b> de Hogwarts."))
+# --- Fecha y lugar de nacimiento ------------------------------------------
+
+
+def test_nacimiento_separa_fecha_lugar_y_pais() -> None:
+    resultado = normalizar(
+        registro(born="31 July 1980, Godric's Hollow, West Country, England, Great Britain")
+    )
 
     assert resultado.personaje is not None
-    assert resultado.personaje.descripcion == "Director de Hogwarts."
+    assert resultado.personaje.fecha_nacimiento == date(1980, 7, 31)
+    assert resultado.personaje.anio_nacimiento == 1980
+    assert resultado.personaje.lugar_nacimiento == "Godric's Hollow, West Country, England"
+    assert resultado.personaje.pais_nacimiento == "Reino Unido"
+    assert resultado.pendientes == []
 
 
-def test_descripcion_compuesta_solo_con_las_fechas() -> None:
-    resultado = normalizar(registro(species="Humano", born="1881"))
-
-    assert resultado.personaje is not None
-    assert resultado.personaje.descripcion == "Nacimiento: 1881"
-    assert resultado.personaje.especie == "Humano"
-
-
-def test_descripcion_larga_se_corta_y_avisa() -> None:
-    resultado = normalizar(registro(description="a" * 4200))
+def test_pais_desconocido_va_a_revision_y_el_lugar_se_conserva() -> None:
+    resultado = normalizar(registro(born="3 June 1926, Aldea Perdida, Narnia"))
 
     assert resultado.personaje is not None
-    assert len(resultado.personaje.descripcion or "") == 4000
-    assert campos(resultado)["descripcion"].motivo is MotivoRevision.SOBRE_LIMITE
+    assert resultado.personaje.fecha_nacimiento == date(1926, 6, 3)
+    assert resultado.personaje.lugar_nacimiento == "Aldea Perdida, Narnia"
+    assert resultado.personaje.pais_nacimiento is None
+    assert campos(resultado)["paisNacimiento"].motivo is MotivoRevision.AMBIGUO
+
+
+def test_nacimiento_sin_lugar_no_inventa_pais() -> None:
+    resultado = normalizar(registro(born="31 July 1980"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.lugar_nacimiento is None
+    assert resultado.personaje.pais_nacimiento is None
+    assert resultado.pendientes == []
 
 
 # --- Año de nacimiento ----------------------------------------------------

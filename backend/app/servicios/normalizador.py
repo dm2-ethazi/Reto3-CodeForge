@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -34,6 +35,51 @@ MAX_GENERO = 40
 MAX_LINAJE = 40
 MAX_PATRONUS = 60
 MAX_ANIMAGUS = 60
+
+# Países admitidos en el lugar de nacimiento; lo desconocido se revisa a mano.
+PAISES = {
+    "great britain": "Reino Unido",
+    "united kingdom": "Reino Unido",
+    "uk": "Reino Unido",
+    "england": "Reino Unido",
+    "scotland": "Reino Unido",
+    "wales": "Reino Unido",
+    "northern ireland": "Reino Unido",
+    "ireland": "Irlanda",
+    "united states": "Estados Unidos",
+    "united states of america": "Estados Unidos",
+    "usa": "Estados Unidos",
+    "france": "Francia",
+    "germany": "Alemania",
+    "bulgaria": "Bulgaria",
+    "romania": "Rumanía",
+    "egypt": "Egipto",
+    "greece": "Grecia",
+    "italy": "Italia",
+    "spain": "España",
+    "portugal": "Portugal",
+    "australia": "Australia",
+    "new zealand": "Nueva Zelanda",
+    "canada": "Canadá",
+    "india": "India",
+    "japan": "Japón",
+    "china": "China",
+    "brazil": "Brasil",
+    "mexico": "México",
+    "argentina": "Argentina",
+    "south africa": "Sudáfrica",
+    "norway": "Noruega",
+    "sweden": "Suecia",
+    "switzerland": "Suiza",
+    "austria": "Austria",
+    "belgium": "Bélgica",
+    "netherlands": "Países Bajos",
+    "poland": "Polonia",
+    "russia": "Rusia",
+    "turkey": "Turquía",
+}
+MAX_LUGAR = 120
+MAX_PAIS = 60
 
 # Valores que el anuario admite en el perfil; lo demás se revisa a mano.
 _GENEROS = {"male": "Masculino", "female": "Femenino", "unknown": "Desconocido"}
@@ -384,23 +430,60 @@ def _perfil(
     }
 
 
-def _descripcion(atributos: dict[str, Any]) -> str | None:
-    """Descripción de PotterDB; si falta, un resumen legible de sus campos."""
-    descripcion = _texto(atributos.get("description"))
-    if descripcion:
-        return descripcion
-    # Especie, género, linaje, patronus y animago ya tienen su campo: aquí solo
-    # quedan las fechas, que el modelo guarda como año de nacimiento.
-    etiquetas = (
-        ("born", "Nacimiento"),
-        ("died", "Fallecimiento"),
-    )
-    partes: list[str] = []
-    for clave, etiqueta in etiquetas:
-        valor = _texto(atributos.get(clave))
-        if valor:
-            partes.append(f"{etiqueta}: {valor}")
-    return ". ".join(partes) or None
+def _nacimiento(
+    texto: str | None, pendientes: list[Pendiente], personaje_id: UUID
+) -> tuple[date | None, str | None, str | None]:
+    """Fecha, lugar y país del texto libre de nacimiento de PotterDB.
+
+    PotterDB mezcla todo en un campo: ``31 July 1980, Godric's Hollow, West
+    Country, England, Great Britain``. La fecha se lee si viene completa; el
+    país se normaliza a su forma canónica y lo que queda es el lugar.
+    """
+    if not texto:
+        return None, None, None
+    partes = [parte.strip() for parte in texto.split(",") if parte.strip()]
+    if len(partes) < 2:
+        # Solo una fecha o un año: no hay lugar ni país que normalizar.
+        return None, None, None
+
+    fecha: date | None = None
+    for formato in ("%d %B %Y", "%d %b %Y"):
+        try:
+            fecha = datetime.strptime(partes[0], formato).date()
+            break
+        except ValueError:
+            continue
+    resto = partes[1:] if fecha is not None or partes[0].isdigit() else partes
+
+    candidato = resto[-1]
+    pais = PAISES.get(candidato.casefold())
+    lugar: str | None
+    if pais is None and len(resto) == 1:
+        # Un único lugar sin país: se guarda como lugar, sin avisar.
+        lugar = candidato
+    elif pais is None:
+        pendientes.append(
+            _pendiente(
+                personaje_id,
+                "paisNacimiento",
+                candidato,
+                None,
+                MotivoRevision.AMBIGUO,
+                sorted(set(PAISES.values())),
+            )
+        )
+        lugar = ", ".join(resto)
+    else:
+        lugar = ", ".join(resto[:-1]) or None
+
+    if lugar and len(lugar) > MAX_LUGAR:
+        pendientes.append(
+            _pendiente(personaje_id, "lugarNacimiento", lugar, None, MotivoRevision.SOBRE_LIMITE)
+        )
+        lugar = None
+    if pais is not None and len(pais) > MAX_PAIS:
+        pais = None
+    return fecha, lugar, pais
 
 
 def _alias(valores: object, pendientes: list[Pendiente], personaje_id: UUID) -> list[str]:
@@ -502,18 +585,9 @@ def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
             )
         )
 
-    descripcion = _descripcion(atributos)
-    if descripcion and len(descripcion) > MAX_DESCRIPCION:
-        pendientes.append(
-            _pendiente(
-                personaje_id,
-                "descripcion",
-                descripcion,
-                descripcion[:MAX_DESCRIPCION],
-                MotivoRevision.SOBRE_LIMITE,
-            )
-        )
-        descripcion = descripcion[:MAX_DESCRIPCION]
+    fecha_nacimiento, lugar_nacimiento, pais_nacimiento = _nacimiento(
+        _texto(atributos.get("born")), pendientes, personaje_id
+    )
 
     alias = _alias(atributos.get("alias_names") or [], pendientes, personaje_id)
     varita = normalizar_varita(atributos.get("wands"), pendientes, personaje_id)
@@ -553,6 +627,9 @@ def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
         casa=casa,
         rol=rol,
         anio_nacimiento=anio,
+        fecha_nacimiento=fecha_nacimiento,
+        lugar_nacimiento=lugar_nacimiento,
+        pais_nacimiento=pais_nacimiento,
         alias=alias,
         varita=varita,
         especie=perfil["especie"],
@@ -560,7 +637,6 @@ def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
         linaje=perfil["linaje"],
         patronus=perfil["patronus"],
         animagus=perfil["animagus"],
-        descripcion=descripcion,
         origen_id=origen_id,
         datos_origen=registro,
     )

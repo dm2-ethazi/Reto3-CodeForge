@@ -146,6 +146,9 @@ class ServicioPersonajes:
             casa=alta.casa,
             rol=alta.rol or None,
             anio_nacimiento=alta.anio_nacimiento,
+            fecha_nacimiento=alta.fecha_nacimiento,
+            lugar_nacimiento=alta.lugar_nacimiento,
+            pais_nacimiento=alta.pais_nacimiento,
             alias=normalizar_alias(alta.alias),
             varita=alta.varita if alta.varita and alta.varita.util() else None,
             ubicacion_muggle=alta.ubicacion_muggle,
@@ -154,7 +157,6 @@ class ServicioPersonajes:
             linaje=alta.linaje,
             patronus=alta.patronus,
             animagus=alta.animagus,
-            descripcion=alta.descripcion,
         )
         creado = self._repositorio.insertar(personaje)
         self._sincronizar_xml(creado)

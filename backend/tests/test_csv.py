@@ -60,8 +60,10 @@ def test_importacion_csv_crea_y_actualiza(
     crear_personaje(nombre="Severus Snape", rol="Profesor de Pociones")
     contenido = (
         "slug,nombre,casa,rol,alias,varita_madera,varita_nucleo,varita_longitud_cm,"
-        "latitud,longitud,nombre_lugar,descripcion,actualizado_en\r\n"
-        "severus-snape,Severus Snape,Slytherin,Director,Snape|Sev,,, ,,,,Revisado,\r\n"
+        "latitud,longitud,nombre_lugar,fecha_nacimiento,lugar_nacimiento,"
+        "pais_nacimiento,actualizado_en\r\n"
+        "severus-snape,Severus Snape,Slytherin,Director,Snape|Sev,,, ,,,,1980-01-09,"
+        "Spinner's End,Reino Unido,\r\n"
         "luna-lovegood,Luna Lovegood,Ravenclaw,Estudiante,Luna,,,,,,,,\r\n"
     )
 
@@ -80,7 +82,10 @@ def test_importacion_csv_crea_y_actualiza(
     snape = cliente.get("/api/v1/characters", params={"q": "snape"}).json()["elementos"][0]
     detalle = cliente.get(f"/api/v1/characters/{snape['id']}").json()
     assert detalle["rol"] == "Director"
-    assert detalle["descripcion"] == "Revisado"
+    assert detalle["fechaNacimiento"] == "1980-01-09"
+    assert detalle["lugarNacimiento"] == "Spinner's End"
+    assert detalle["paisNacimiento"] == "Reino Unido"
+    assert "descripcion" not in detalle
     assert cliente.get("/api/v1/xml/characters/severus-snape").status_code == 200
 
 
@@ -89,7 +94,8 @@ def test_importacion_csv_descarta_filas_invalidas(
 ) -> None:
     contenido = (
         "slug,nombre,casa,rol,alias,varita_madera,varita_nucleo,varita_longitud_cm,"
-        "latitud,longitud,nombre_lugar,descripcion,actualizado_en\r\n"
+        "latitud,longitud,nombre_lugar,fecha_nacimiento,lugar_nacimiento,"
+        "pais_nacimiento,actualizado_en\r\n"
         ",,,,,,,,,,,,,\r\n"
         "mal-coordenadas,Mal Coordenadas,Gryffindor,,, ,,,no,0,Ningún sitio,,\r\n"
     )
