@@ -25,7 +25,7 @@ from app.modelos.dominio import (
     Varita,
 )
 from app.repos.base import RepositorioRevisiones
-from app.servicios.normalizador import PAISES
+from app.servicios.normalizador import ESPECIES, PAISES
 from app.servicios.personajes import ServicioPersonajes
 
 LOGGER = obtener_logger("anuario.revision")
@@ -208,6 +208,14 @@ class ServicioRevision:
                 raise validacion("La longitud de la varita debe estar entre 10 y 40 cm.")
             varita = varita.model_copy(update={"longitud_cm": round(numero, 1)})
             return PersonajeParche(varita=varita), f"{numero:g}"
+
+        if campo == "especie":
+            especie = ESPECIES.get(texto.casefold()) if texto else None
+            if texto and especie is None:
+                raise validacion(
+                    "Especie no válida: usa una de las admitidas, por ejemplo Humano."
+                )
+            return PersonajeParche(especie=especie), especie or ""
 
         if campo in LIMITES_PERFIL:
             if len(texto) > LIMITES_PERFIL[campo]:

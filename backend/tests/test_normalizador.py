@@ -130,6 +130,22 @@ def test_el_perfil_va_en_campos_separados() -> None:
     assert resultado.pendientes == []
 
 
+def test_especie_en_ingles_se_guarda_en_castellano() -> None:
+    resultado = normalizar(registro(species="Human"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.especie == "Humano"
+    assert resultado.pendientes == []
+
+
+def test_especie_desconocida_se_revisa() -> None:
+    resultado = normalizar(registro(species="Acromantula"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.especie is None
+    assert "Humano" in campos(resultado)["especie"].sugerencias
+
+
 def test_genero_desconocido_se_revisa() -> None:
     resultado = normalizar(registro(gender="otro"))
 

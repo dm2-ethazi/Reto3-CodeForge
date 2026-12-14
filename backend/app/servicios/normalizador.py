@@ -81,6 +81,49 @@ PAISES = {
 MAX_LUGAR = 120
 MAX_PAIS = 60
 
+# Especies que PotterDB trae en inglés, con su nombre canónico en castellano.
+ESPECIES = {
+    "human": "Humano",
+    "humano": "Humano",
+    "humana": "Humano",
+    "half-human": "Medio humano",
+    "medio humano": "Medio humano",
+    "half-giant": "Medio gigante",
+    "medio gigante": "Medio gigante",
+    "giant": "Gigante",
+    "gigante": "Gigante",
+    "ghost": "Fantasma",
+    "fantasma": "Fantasma",
+    "house-elf": "Elfo doméstico",
+    "house elf": "Elfo doméstico",
+    "elfo doméstico": "Elfo doméstico",
+    "elfo domestico": "Elfo doméstico",
+    "goblin": "Duende",
+    "duende": "Duende",
+    "centaur": "Centauro",
+    "centauro": "Centauro",
+    "werewolf": "Hombre lobo",
+    "hombre lobo": "Hombre lobo",
+    "licántropo": "Hombre lobo",
+    "licantropo": "Hombre lobo",
+    "vampire": "Vampiro",
+    "vampiro": "Vampiro",
+    "veela": "Veela",
+    "half-veela": "Medio veela",
+    "medio veela": "Medio veela",
+    "dementor": "Dementor",
+    "poltergeist": "Poltergeist",
+    "ogre": "Ogro",
+    "ogro": "Ogro",
+    "troll": "Trol",
+    "trol": "Trol",
+    "merpeople": "Sirena",
+    "sirena": "Sirena",
+    "unknown": "Desconocido",
+    "desconocido": "Desconocido",
+    "desconocida": "Desconocido",
+}
+
 # Valores que el anuario admite en el perfil; lo demás se revisa a mano.
 _GENEROS = {"male": "Masculino", "female": "Femenino", "unknown": "Desconocido"}
 _LINAJES = {
@@ -401,7 +444,7 @@ def _valor_conocido(
             valor,
             None,
             MotivoRevision.AMBIGUO,
-            list(tabla.values()),
+            sorted(set(tabla.values())),
         )
     )
     return None
@@ -412,8 +455,14 @@ def _perfil(
 ) -> dict[str, str | None]:
     """Especie, género, linaje, patronus y animago, cada uno en su campo."""
     return {
-        "especie": _limitado(
-            _texto(atributos.get("species")), MAX_ESPECIE, "especie", pendientes, personaje_id
+        "especie": _valor_conocido(
+            _limitado(
+                _texto(atributos.get("species")), MAX_ESPECIE, "especie", pendientes, personaje_id
+            ),
+            ESPECIES,
+            "especie",
+            pendientes,
+            personaje_id,
         ),
         "genero": _valor_conocido(
             _texto(atributos.get("gender")), _GENEROS, "genero", pendientes, personaje_id
