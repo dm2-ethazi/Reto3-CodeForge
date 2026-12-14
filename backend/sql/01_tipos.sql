@@ -3,7 +3,7 @@
 
 CREATE TYPE tipo_varita AS (
     madera      VARCHAR(40),
-    nucleo      VARCHAR(40),
+    nucleo      VARCHAR(60),
     longitud_cm NUMERIC(4, 1)
 );
 
@@ -16,4 +16,4 @@ CREATE TYPE tipo_ubicacion AS (
 
 -- Dominio con lista cerrada: el SGBD rechaza cualquier casa inventada.
 CREATE DOMAIN casa_hogwarts AS VARCHAR(20)
-    CHECK (VALUE IN ('Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff', 'SinCasa'));
+    CHECK (VALUE IN ('Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff', 'Sin casa'));

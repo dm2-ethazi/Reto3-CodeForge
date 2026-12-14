@@ -17,15 +17,26 @@ from app.core.errors import ApiError
 from app.core.texto import coincide, normalizar_texto
 from app.modelos.dominio import (
     EstadoImportacion,
+    EstadoRevision,
     FiltroPersonajes,
     Importacion,
+    Pendiente,
     Personaje,
     UbicacionMuggle,
     Usuario,
 )
 from app.repos.base import MaterialInfo
 
-CAMPOS_EDITABLES = ("nombre", "casa", "rol", "alias", "varita", "descripcion", "ubicacion_muggle")
+CAMPOS_EDITABLES = (
+    "nombre",
+    "casa",
+    "rol",
+    "anio_nacimiento",
+    "alias",
+    "varita",
+    "descripcion",
+    "ubicacion_muggle",
+)
 
 _COLUMNA_MEDIO = {
     "RETRATO": "retrato",
@@ -171,7 +182,15 @@ class PersonajesMemoria:
                 if existente.slug != personaje.slug or existente.eliminado:
                     continue
                 conservado = False
-                for campo in ("nombre", "casa", "rol", "alias", "varita", "descripcion"):
+                for campo in (
+                    "nombre",
+                    "casa",
+                    "rol",
+                    "anio_nacimiento",
+                    "alias",
+                    "varita",
+                    "descripcion",
+                ):
                     if campo in existente.campos_editados and not forzar_origen:
                         conservado = True
                         continue
@@ -212,6 +231,67 @@ class UsuariosMemoria:
     def hay_usuarios(self) -> bool:
         with self._lock:
             return bool(self._usuarios)
+
+
+class RevisionesMemoria:
+    """Pendientes de revisión con la misma semántica que el repositorio SQL."""
+
+    def __init__(self) -> None:
+        self._datos: dict[UUID, Pendiente] = {}
+        self._lock = RLock()
+
+    def guardar(self, pendiente: Pendiente) -> Pendiente:
+        """Idempotente por (personaje, campo, valor de origen): no duplica."""
+        with self._lock:
+            for existente in self._datos.values():
+                if (
+                    existente.personaje_id == pendiente.personaje_id
+                    and existente.campo == pendiente.campo
+                    and existente.valor_origen == pendiente.valor_origen
+                ):
+                    return deepcopy(existente)
+            self._datos[pendiente.id] = deepcopy(pendiente)
+            return deepcopy(pendiente)
+
+    def obtener(self, revision_id: UUID) -> Pendiente | None:
+        with self._lock:
+            revision = self._datos.get(revision_id)
+            return deepcopy(revision) if revision else None
+
+    def listar(
+        self,
+        personaje_id: UUID | None = None,
+        estado: EstadoRevision | None = None,
+    ) -> list[Pendiente]:
+        with self._lock:
+            seleccion = [
+                revision
+                for revision in self._datos.values()
+                if (personaje_id is None or revision.personaje_id == personaje_id)
+                and (estado is None or revision.estado is estado)
+            ]
+        return [deepcopy(revision) for revision in sorted(seleccion, key=lambda r: r.creado_en)]
+
+    def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]:
+        return self.listar(personaje_id, EstadoRevision.PENDIENTE)
+
+    def resolver(
+        self,
+        revision_id: UUID,
+        estado: EstadoRevision,
+        valor: str | None,
+        usuario: str,
+    ) -> Pendiente | None:
+        with self._lock:
+            actual = self._datos.get(revision_id)
+            if actual is None:
+                return None
+            actual.estado = estado
+            actual.resuelto_por = usuario
+            actual.resuelto_en = datetime.now(UTC)
+            if valor is not None:
+                actual.valor_propuesto = valor
+            return deepcopy(actual)
 
 
 class ImportacionesMemoria:

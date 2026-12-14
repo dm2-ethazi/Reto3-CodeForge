@@ -34,6 +34,9 @@ CREATE TABLE personaje (
     nombre           VARCHAR(120) NOT NULL,
     casa             casa_hogwarts NOT NULL,
     rol              VARCHAR(40),
+    anio_nacimiento  SMALLINT CHECK (anio_nacimiento BETWEEN 1000 AND 2026),
+    -- Trazabilidad con PotterDB: el slug sigue siendo la clave natural.
+    origen_id        UUID,
     alias            TEXT[] NOT NULL DEFAULT '{}',
     varita           tipo_varita,
     ubicacion_muggle tipo_ubicacion,
@@ -56,6 +59,28 @@ CREATE TABLE personal_hogwarts (
     cargo        VARCHAR(60),
     departamento VARCHAR(80)
 ) INHERITS (personaje);
+
+-- Datos dudosos de la importación: los revisa una persona en el escritorio.
+CREATE TABLE revision_pendiente (
+    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    personaje_id     UUID NOT NULL REFERENCES personaje (id) ON DELETE CASCADE,
+    campo            VARCHAR(40) NOT NULL,
+    valor_origen     TEXT,
+    valor_propuesto  TEXT,
+    motivo           VARCHAR(20) NOT NULL CHECK (motivo IN (
+                         'DESCONOCIDO', 'AMBIGUO', 'FUERA_DE_RANGO',
+                         'SOBRE_LIMITE', 'FORMATO', 'APROXIMADO')),
+    sugerencias      TEXT[] NOT NULL DEFAULT '{}',
+    estado           VARCHAR(12) NOT NULL DEFAULT 'PENDIENTE'
+                         CHECK (estado IN ('PENDIENTE', 'ACEPTADO', 'DESCARTADO')),
+    resuelto_por     VARCHAR(120),
+    resuelto_en      TIMESTAMPTZ,
+    creado_en        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- Reimportar la misma ficha no duplica ni vuelve a preguntar lo resuelto.
+    UNIQUE (personaje_id, campo, valor_origen)
+);
+
+CREATE INDEX ix_revision_estado ON revision_pendiente (estado);
 
 -- Array de alias: búsqueda directa por cualquiera de ellos sin JOIN.
 CREATE INDEX ix_alias ON personaje USING GIN (alias);

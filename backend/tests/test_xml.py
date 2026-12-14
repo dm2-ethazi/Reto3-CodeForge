@@ -135,7 +135,7 @@ def test_validar_un_documento_correcto(
     cliente: TestClient, cabeceras_admin: dict[str, str]
 ) -> None:
     xml = (
-        f'<personaje xmlns="{NS}" slug="dobby" casa="SinCasa" rol="">'
+        f'<personaje xmlns="{NS}" slug="dobby" casa="Sin casa" rol="">'
         "<identidad><nombre>Dobby</nombre></identidad><editorial/></personaje>"
     )
 
@@ -149,7 +149,7 @@ def test_validar_rechaza_hechos_en_el_xml(
     cliente: TestClient, cabeceras_admin: dict[str, str]
 ) -> None:
     xml = (
-        f'<personaje xmlns="{NS}" slug="dobby" casa="SinCasa">'
+        f'<personaje xmlns="{NS}" slug="dobby" casa="Sin casa">'
         "<nombre>Dobby</nombre><varita madera=\"sauco\"/></personaje>"
     )
 

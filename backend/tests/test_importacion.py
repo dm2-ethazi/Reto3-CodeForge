@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from uuid import uuid4
 
 import httpx
 from app.core.errors import ApiError
@@ -16,7 +17,7 @@ def registro(
     **atributos: Any,
 ) -> dict[str, Any]:
     return {
-        "id": slug,
+        "id": str(uuid4()),
         "type": "character",
         "attributes": {
             "slug": slug,

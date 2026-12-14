@@ -29,9 +29,12 @@ from app.core.texto import slugify
 from app.modelos.dominio import (
     Casa,
     EstadoImportacion,
+    EstadoRevision,
     FiltroPersonajes,
     Importacion,
     Medios,
+    MotivoRevision,
+    Pendiente,
     Personaje,
     UbicacionMuggle,
     Usuario,
@@ -42,7 +45,7 @@ from app.repos.base import MaterialInfo
 # Columnas que devuelve cualquier SELECT del catálogo. Se expanden los tipos
 # compuestos para que la fila sea plana y fácil de convertir.
 COLUMNAS = """
-    id, slug, nombre, casa, rol, alias,
+    id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
     (varita).madera AS varita_madera,
     (varita).nucleo AS varita_nucleo,
     (varita).longitud_cm AS varita_longitud,
@@ -55,7 +58,16 @@ COLUMNAS = """
 """
 
 # Campos que la reimportación puede pisar; si están editados, se conservan.
-CAMPOS_EDITABLES = ("nombre", "casa", "rol", "alias", "varita", "descripcion", "ubicacion_muggle")
+CAMPOS_EDITABLES = (
+    "nombre",
+    "casa",
+    "rol",
+    "anio_nacimiento",
+    "alias",
+    "varita",
+    "descripcion",
+    "ubicacion_muggle",
+)
 
 ORDENES = {
     "nombre": "lower(nombre) ASC",
@@ -96,6 +108,8 @@ def fila_a_personaje(fila: dict[str, Any]) -> Personaje:
         nombre=fila["nombre"],
         casa=Casa(fila["casa"]),
         rol=fila.get("rol"),
+        anio_nacimiento=fila.get("anio_nacimiento"),
+        origen_id=fila.get("origen_id"),
         alias=list(fila.get("alias") or []),
         varita=varita,
         ubicacion_muggle=ubicacion,
@@ -198,8 +212,9 @@ class PersonajesPostgres:
             fila = conexion.execute(
                 f"""
                 INSERT INTO personaje
-                    (id, slug, nombre, casa, rol, alias, varita, ubicacion_muggle, descripcion, datos_origen)
-                VALUES (%s, %s, %s, %s, %s, %s, %s::tipo_varita, %s::tipo_ubicacion, %s, %s)
+                    (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
+                     varita, ubicacion_muggle, descripcion, datos_origen)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::tipo_varita, %s::tipo_ubicacion, %s, %s)
                 RETURNING {COLUMNAS}
                 """,
                 (
@@ -208,6 +223,8 @@ class PersonajesPostgres:
                     personaje.nombre,
                     personaje.casa.value,
                     personaje.rol,
+                    personaje.anio_nacimiento,
+                    personaje.origen_id,
                     personaje.alias,
                     _varita_param(personaje.varita),
                     _ubicacion_param(personaje.ubicacion_muggle),
@@ -309,7 +326,7 @@ class PersonajesPostgres:
         ``forzar_origen``. Los medios y la ubicación no se tocan aquí: la
         importación solo rellena el retrato cuando está vacío.
         """
-        campos = ("nombre", "casa", "rol", "alias", "varita", "descripcion")
+        campos = ("nombre", "casa", "rol", "anio_nacimiento", "alias", "varita", "descripcion")
         with self._conexion() as conexion:
             previo = conexion.execute(
                 "SELECT campos_editados FROM personaje WHERE slug = %s", (personaje.slug,)
@@ -339,9 +356,10 @@ class PersonajesPostgres:
             fila = conexion.execute(
                 f"""
                 INSERT INTO personaje
-                    (id, slug, nombre, casa, rol, alias, varita, descripcion,
-                     datos_origen, origen_actualizado_en)
-                VALUES (%(id)s, %(slug)s, %(nombre)s, %(casa)s, %(rol)s, %(alias)s,
+                    (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
+                     varita, descripcion, datos_origen, origen_actualizado_en)
+                VALUES (%(id)s, %(slug)s, %(nombre)s, %(casa)s, %(rol)s,
+                        %(anio_nacimiento)s, %(origen_id)s, %(alias)s,
                         %(varita)s::tipo_varita, %(descripcion)s, %(datos_origen)s, now())
                 ON CONFLICT (slug) DO UPDATE SET
                     {', '.join(actualizaciones)},
@@ -359,6 +377,8 @@ class PersonajesPostgres:
                     "nombre": personaje.nombre,
                     "casa": personaje.casa.value,
                     "rol": personaje.rol,
+                    "anio_nacimiento": personaje.anio_nacimiento,
+                    "origen_id": personaje.origen_id,
                     "alias": personaje.alias,
                     "varita": _varita_param(personaje.varita),
                     "descripcion": personaje.descripcion,
@@ -471,6 +491,115 @@ class ImportacionesPostgres:
         return self._fila(fila) if fila else None
 
 
+class RevisionesPostgres:
+    """Pendientes de revisión en la tabla ``revision_pendiente``."""
+
+    def __init__(self, ajustes: Ajustes) -> None:
+        self._dsn = ajustes.database_url
+
+    def _conexion(self) -> psycopg.Connection[dict[str, Any]]:
+        return psycopg.connect(self._dsn, row_factory=dict_row)
+
+    @staticmethod
+    def _fila(fila: dict[str, Any]) -> Pendiente:
+        return Pendiente(
+            id=fila["id"],
+            personaje_id=fila["personaje_id"],
+            campo=fila["campo"],
+            valor_origen=fila["valor_origen"],
+            valor_propuesto=fila["valor_propuesto"],
+            motivo=MotivoRevision(fila["motivo"]),
+            sugerencias=list(fila.get("sugerencias") or []),
+            estado=EstadoRevision(fila["estado"]),
+            resuelto_por=fila.get("resuelto_por"),
+            resuelto_en=fila.get("resuelto_en"),
+            creado_en=fila["creado_en"],
+        )
+
+    def guardar(self, pendiente: Pendiente) -> Pendiente:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                """
+                INSERT INTO revision_pendiente
+                    (id, personaje_id, campo, valor_origen, valor_propuesto, motivo, sugerencias)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (personaje_id, campo, valor_origen) DO NOTHING
+                RETURNING *
+                """,
+                (
+                    pendiente.id,
+                    pendiente.personaje_id,
+                    pendiente.campo,
+                    pendiente.valor_origen,
+                    pendiente.valor_propuesto,
+                    pendiente.motivo.value,
+                    pendiente.sugerencias,
+                ),
+            ).fetchone()
+            if fila is None:
+                fila = conexion.execute(
+                    "SELECT * FROM revision_pendiente "
+                    "WHERE personaje_id = %s AND campo = %s "
+                    "AND valor_origen IS NOT DISTINCT FROM %s",
+                    (pendiente.personaje_id, pendiente.campo, pendiente.valor_origen),
+                ).fetchone()
+        assert fila is not None
+        return self._fila(fila)
+
+    def obtener(self, revision_id: UUID) -> Pendiente | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                "SELECT * FROM revision_pendiente WHERE id = %s", (revision_id,)
+            ).fetchone()
+        return self._fila(fila) if fila else None
+
+    def listar(
+        self,
+        personaje_id: UUID | None = None,
+        estado: EstadoRevision | None = None,
+    ) -> list[Pendiente]:
+        condiciones = ["true"]
+        valores: list[object] = []
+        if personaje_id is not None:
+            condiciones.append("personaje_id = %s")
+            valores.append(personaje_id)
+        if estado is not None:
+            condiciones.append("estado = %s")
+            valores.append(estado.value)
+        with self._conexion() as conexion:
+            filas = conexion.execute(
+                f"SELECT * FROM revision_pendiente WHERE {' AND '.join(condiciones)} "
+                "ORDER BY creado_en",
+                valores,
+            ).fetchall()
+        return [self._fila(fila) for fila in filas]
+
+    def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]:
+        return self.listar(personaje_id, EstadoRevision.PENDIENTE)
+
+    def resolver(
+        self,
+        revision_id: UUID,
+        estado: EstadoRevision,
+        valor: str | None,
+        usuario: str,
+    ) -> Pendiente | None:
+        with self._conexion() as conexion:
+            fila = conexion.execute(
+                """
+                UPDATE revision_pendiente
+                   SET estado = %s,
+                       valor_propuesto = coalesce(%s, valor_propuesto),
+                       resuelto_por = %s,
+                       resuelto_en = now()
+                 WHERE id = %s
+                RETURNING *
+                """,
+                (estado.value, valor, usuario, revision_id),
+            ).fetchone()
+        return self._fila(fila) if fila else None
+
+
 def _varita_param(varita: Varita | None) -> tuple[str | None, str | None, float | None] | None:
     if varita is None or not varita.util():
         return None
@@ -491,6 +620,7 @@ def slug_de_nombre(nombre: str) -> str:
 __all__ = [
     "ImportacionesPostgres",
     "PersonajesPostgres",
+    "RevisionesPostgres",
     "UsuariosPostgres",
     "datetime",
     "fila_a_personaje",

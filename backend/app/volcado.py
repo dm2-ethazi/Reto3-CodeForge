@@ -41,10 +41,11 @@ def main(paginas: int = 0) -> int:
     total = descartados = 0
     for numero, items in cliente.paginas():
         for item in items:
-            personaje, motivo = normalizar(item)
+            normalizado = normalizar(item)
+            personaje = normalizado.personaje
             if personaje is None:
                 descartados += 1
-                LOGGER.warning("registro_descartado", pagina=numero, motivo=motivo)
+                LOGGER.warning("registro_descartado", pagina=numero, motivo=normalizado.motivo)
                 continue
             repositorio.upsert_importado(personaje)
             servicio_xml.sincronizar(personaje)

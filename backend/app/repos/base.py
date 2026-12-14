@@ -12,8 +12,10 @@ from typing import Protocol
 from uuid import UUID
 
 from app.modelos.dominio import (
+    EstadoRevision,
     FiltroPersonajes,
     Importacion,
+    Pendiente,
     Personaje,
     UbicacionMuggle,
     Usuario,
@@ -83,6 +85,30 @@ class RepositorioImportaciones(Protocol):
     def actualizar(self, importacion_id: UUID, cambios: dict[str, object]) -> Importacion | None: ...
 
     def en_curso(self) -> Importacion | None: ...
+
+
+class RepositorioRevisiones(Protocol):
+    """Datos dudosos de la importación pendientes de una persona."""
+
+    def guardar(self, pendiente: Pendiente) -> Pendiente: ...
+
+    def obtener(self, revision_id: UUID) -> Pendiente | None: ...
+
+    def listar(
+        self,
+        personaje_id: UUID | None = None,
+        estado: EstadoRevision | None = None,
+    ) -> list[Pendiente]: ...
+
+    def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]: ...
+
+    def resolver(
+        self,
+        revision_id: UUID,
+        estado: EstadoRevision,
+        valor: str | None,
+        usuario: str,
+    ) -> Pendiente | None: ...
 
 
 class AlmacenXml(Protocol):

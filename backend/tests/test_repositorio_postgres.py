@@ -84,7 +84,7 @@ def test_filtro_sql_enlaza_parametros_sin_interpolar() -> None:
     assert "casa = %s" in donde
     assert "rol ILIKE %s" in donde
     assert "unnest(alias)" in donde
-    assert valores == ["SinCasa", "%elfo%", "%dobby%", "%dobby%", "%dobby%"]
+    assert valores == ["Sin casa", "%elfo%", "%dobby%", "%dobby%", "%dobby%"]
 
 
 def test_filtro_sql_sin_parametros() -> None:

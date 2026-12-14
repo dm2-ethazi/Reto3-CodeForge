@@ -57,7 +57,7 @@ VALUES
     (
         'dobby',
         'Dobby',
-        'SinCasa',
+        'Sin casa',
         'Elfo doméstico',
         ARRAY[]::TEXT[],
         NULL,

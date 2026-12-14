@@ -142,6 +142,8 @@ aparecen en el OpenAPI.
 | GET | `/cache/anu` · `/cache/anu/estado` | público |
 | GET | `/export/csv` | AUROR, ADMIN |
 | POST | `/import/potterdb` · `/import/csv` | ADMIN |
+| GET | `/reviews` (`personaje`, `estado`) | ADMIN |
+| PATCH | `/reviews/{id}` | ADMIN |
 | GET | `/xml/characters` · `/xml/characters/{slug}` | público |
 | PUT | `/xml/characters/{slug}` · POST `/xml/reindexar`, `/xml/validar`, `/xml/consulta` | ADMIN |
 | GET | `/informes/anuario` | AUROR, ADMIN |
@@ -150,8 +152,10 @@ aparecen en el OpenAPI.
 
 `POST /import/potterdb` acepta `{"slug": "harry-potter"}` o
 `{"busqueda": "Potter", "casa": "Gryffindor", "maximo": 5}`. Devuelve
-`{importados, actualizados, conservados, reutilizados, descartados, origen}` o,
-si la búsqueda da varias coincidencias, `candidatos` sin guardar nada.
+`{importados, actualizados, conservados, reutilizados, descartados, origen,
+pendientes, personajeId}` o, si la búsqueda da varias coincidencias,
+`candidatos` sin guardar nada. `personajeId` es la ficha resultante y
+`pendientes` la lista de datos que necesitan una decisión humana.
 
 La reimportación respeta lo editado: la tabla `personaje` guarda en
 `campos_editados` qué campos tocó el anuario y el UPSERT los conserva. Con
@@ -166,6 +170,30 @@ El volcado masivo no está expuesto; para preparar una máquina nueva:
 python -m app.volcado        # todo el catálogo
 python -m app.volcado 5      # cinco páginas
 ```
+
+### Datos dudosos (revisión humana)
+
+Un valor de PotterDB que no se puede normalizar sin dudas no bloquea la
+importación: la ficha se guarda con el valor seguro (`Sin casa`, `NULL` o el
+texto recortado) y el original queda en la tabla `revision_pendiente`. Cada
+pendiente guarda el campo, el valor de origen, una propuesta, el motivo y la
+lista de valores admitidos.
+
+| Motivo | Cuándo se usa |
+| --- | --- |
+| `DESCONOCIDO` | la casa o el rol no están en el dominio |
+| `AMBIGUO` | dos años distintos o dos categorías de rol en la misma ficha |
+| `FUERA_DE_RANGO` | año fuera de 1000–2026, longitud de varita ≤ 0 o > 40 cm |
+| `SOBRE_LIMITE` | nombre de más de 80, alias de más de 60, madera de más de 40, núcleo de más de 60, descripción de más de 4000 |
+| `FORMATO` | longitud de varita sin número o `id` de origen que no es UUID |
+| `APROXIMADO` | el año viene con «circa», «c.», «antes de»… |
+
+`GET /reviews?estado=PENDIENTE&personaje=harry-potter` lista lo que falta.
+`PATCH /reviews/{id}` recibe `{"accion": "ACEPTAR", "valor": "Slytherin"}` o
+`{"accion": "DESCARTAR"}`. Con `ACEPTAR` y sin `valor` se aplica la propuesta;
+el valor escrito se valida con las mismas reglas que el resto de la API y se
+resincroniza el XML. `DESCARTAR` no toca la ficha. Reimportar la misma ficha no
+duplica el pendiente ni vuelve a preguntar lo ya resuelto.
 
 ### XML editorial
 
@@ -186,7 +214,7 @@ app/
   core/        configuración, logs JSON, errores, JWT, Argon2id y migraciones
   modelos/     modelo canónico del anuario (alias camelCase del contrato)
   repos/       protocolos, memoria, PostgreSQL, BaseX y almacén de medios
-  servicios/   catálogo, medios, importación, normalizador, CSV, XML, caché, informes
+  servicios/   catálogo, medios, importación, normalizador, revisión, CSV, XML, caché, informes
   routers/     entrada HTTP: valida, delega y serializa
 sql/           tipos compuestos, dominio, esquema con herencia y semilla
 sql/migraciones/  columnas nuevas aplicadas al arrancar sobre volúmenes existentes

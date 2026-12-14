@@ -145,6 +145,7 @@ class ServicioPersonajes:
             nombre=alta.nombre,
             casa=alta.casa,
             rol=alta.rol or None,
+            anio_nacimiento=alta.anio_nacimiento,
             alias=normalizar_alias(alta.alias),
             varita=alta.varita if alta.varita and alta.varita.util() else None,
             ubicacion_muggle=alta.ubicacion_muggle,

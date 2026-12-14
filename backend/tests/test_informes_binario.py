@@ -38,7 +38,7 @@ def test_el_sobre_anu_lleva_las_cinco_claves(
     cliente: TestClient, crear_personaje: Callable[..., dict], app
 ) -> None:
     crear_personaje(nombre="Newt Scamander", casa="Hufflepuff", rol="Magizoólogo")
-    crear_personaje(nombre="Tina Goldstein", casa="SinCasa")
+    crear_personaje(nombre="Tina Goldstein", casa="Sin casa")
 
     respuesta = cliente.get("/api/v1/cache/anu")
 

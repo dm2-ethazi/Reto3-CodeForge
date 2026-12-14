@@ -217,6 +217,6 @@ def test_casas_devuelve_las_cinco_siempre(
         "Slytherin",
         "Ravenclaw",
         "Hufflepuff",
-        "SinCasa",
+        "Sin casa",
     }
     assert next(fila for fila in casas if fila["casa"] == "Hufflepuff")["total"] == 1

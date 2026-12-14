@@ -13,7 +13,7 @@ from app.repos.basex import BaseXRest
 
 Peticiones = list[httpx.Request]
 DOC = (
-    '<personaje xmlns="https://anuario.hogwarts/schema/v1" slug="dobby" casa="SinCasa" rol="">'
+    '<personaje xmlns="https://anuario.hogwarts/schema/v1" slug="dobby" casa="Sin casa" rol="">'
     "<identidad><nombre>Dobby</nombre></identidad>"
     "<editorial><biografia><parrafo>Elfo libre.</parrafo></biografia></editorial>"
     "</personaje>"
@@ -231,7 +231,7 @@ def test_el_doble_en_memoria_cubre_las_mismas_operaciones() -> None:
     )
     assert "Libre." in (almacen.obtener("dobby") or "")
     with pytest.raises(ApiError):
-        almacen.fusionar_identidad("nadie", "Nadie", "SinCasa", "")
+        almacen.fusionar_identidad("nadie", "Nadie", "Sin casa", "")
     with pytest.raises(ApiError):
         almacen.consulta("count(.)")
 

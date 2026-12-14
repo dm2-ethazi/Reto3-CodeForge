@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from uuid import UUID
 
 import httpx
 
@@ -25,11 +26,14 @@ from app.core.errors import ApiError, no_encontrado, validacion
 from app.core.logging import obtener_logger
 from app.modelos.dominio import (
     Candidato,
+    EstadoRevision,
     ImportacionResultado,
     ImportacionSolicitud,
+    Pendiente,
     Personaje,
+    RevisionResumen,
 )
-from app.repos.base import RepositorioPersonajes
+from app.repos.base import RepositorioPersonajes, RepositorioRevisiones
 from app.servicios.binario import empaquetar_catalogo
 from app.servicios.medios import ServicioMedios
 from app.servicios.normalizador import normalizar
@@ -166,12 +170,14 @@ class ServicioImportacion:
         cliente: ClientePotterDB,
         ajustes: Ajustes,
         medios: ServicioMedios | None = None,
+        revisiones: RepositorioRevisiones | None = None,
     ) -> None:
         self._repositorio = repositorio
         self._xml = xml
         self._cliente = cliente
         self._ajustes = ajustes
         self._medios = medios
+        self._revisiones = revisiones
 
     def importar(self, solicitud: ImportacionSolicitud) -> ImportacionResultado:
         resultado = ImportacionResultado()
@@ -212,10 +218,11 @@ class ServicioImportacion:
 
     # --- Auxiliares --------------------------------------------------------
     def _guardar(self, item: dict[str, Any], forzar_origen: bool, resultado: ImportacionResultado) -> None:
-        personaje, motivo = normalizar(item)
+        normalizado = normalizar(item)
+        personaje = normalizado.personaje
         if personaje is None:
             resultado.descartados += 1
-            LOGGER.warning("registro_descartado", motivo=motivo)
+            LOGGER.warning("registro_descartado", motivo=normalizado.motivo)
             return
         existente = self._repositorio.obtener_por_slug(personaje.slug)
         if (
@@ -224,7 +231,9 @@ class ServicioImportacion:
             and existente.datos_origen == personaje.datos_origen
         ):
             resultado.reutilizados += 1
+            resultado.personaje_id = existente.id
             self._sincronizar_xml(self._con_retrato(item, existente))
+            self._recoger_pendientes(existente.id, resultado)
             return
         estado = self._repositorio.upsert_importado(personaje, forzar_origen=forzar_origen)
         if estado == "creado":
@@ -234,7 +243,29 @@ class ServicioImportacion:
         else:
             resultado.actualizados += 1
         guardado = self._repositorio.obtener_por_slug(personaje.slug) or personaje
+        resultado.personaje_id = guardado.id
+        self._anotar_pendientes(normalizado.pendientes, guardado.id)
+        self._recoger_pendientes(guardado.id, resultado)
         self._sincronizar_xml(self._con_retrato(item, guardado))
+
+    def _anotar_pendientes(self, pendientes: list[Pendiente], personaje_id: UUID) -> None:
+        """Guarda los valores dudosos junto a la ficha; guardar es idempotente."""
+        if self._revisiones is None:
+            return
+        for pendiente in pendientes:
+            self._revisiones.guardar(
+                pendiente.model_copy(update={"personaje_id": personaje_id})
+            )
+
+    def _recoger_pendientes(self, personaje_id: UUID, resultado: ImportacionResultado) -> None:
+        """Devuelve al cliente lo que sigue pendiente, también al reimportar."""
+        if self._revisiones is None:
+            return
+        conocidos = {revision.id for revision in resultado.pendientes}
+        for pendiente in self._revisiones.listar(personaje_id, EstadoRevision.PENDIENTE):
+            if pendiente.id not in conocidos:
+                resultado.pendientes.append(RevisionResumen.desde_pendiente(pendiente))
+                conocidos.add(pendiente.id)
 
     def _con_retrato(self, item: dict[str, Any], personaje: Personaje) -> Personaje:
         """Guarda el retrato de PotterDB si el personaje aún no tiene uno.

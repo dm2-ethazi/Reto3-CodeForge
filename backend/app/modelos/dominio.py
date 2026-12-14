@@ -23,7 +23,7 @@ class Casa(StrEnum):
     SLYTHERIN = "Slytherin"
     RAVENCLAW = "Ravenclaw"
     HUFFLEPUFF = "Hufflepuff"
-    SIN_CASA = "SinCasa"
+    SIN_CASA = "Sin casa"
 
 
 class Rol(StrEnum):
@@ -48,7 +48,7 @@ class Varita(ModeloAnuario):
     """Tipo compuesto del SGBD: siempre se lee junto al personaje."""
 
     madera: str | None = Field(default=None, max_length=40)
-    nucleo: str | None = Field(default=None, max_length=40)
+    nucleo: str | None = Field(default=None, max_length=60)
     longitud_cm: float | None = Field(default=None, ge=0, le=50)
 
     @field_validator("madera", "nucleo", mode="before")
@@ -116,10 +116,13 @@ class Personaje(ModeloAnuario):
     nombre: str = Field(min_length=1, max_length=120)
     casa: Casa = Casa.SIN_CASA
     rol: str | None = Field(default=None, max_length=40)
+    anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
     descripcion: str | None = None
+    # Trazabilidad: identificador de la ficha original en PotterDB.
+    origen_id: UUID | None = None
     medios: Medios = Field(default_factory=Medios)
     creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
     actualizado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -177,6 +180,7 @@ class PersonajeAlta(ModeloAnuario):
     slug: str | None = Field(default=None, max_length=80)
     casa: Casa = Casa.SIN_CASA
     rol: str | None = Field(default=None, max_length=40)
+    anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
@@ -189,6 +193,7 @@ class PersonajeParche(ModeloAnuario):
     nombre: str | None = Field(default=None, min_length=1, max_length=120)
     casa: Casa | None = None
     rol: str | None = Field(default=None, max_length=40)
+    anio_nacimiento: int | None = Field(default=None, ge=1000, le=2026)
     alias: list[str] | None = None
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
@@ -277,6 +282,84 @@ class ImportacionSolicitud(ModeloAnuario):
     forzar_origen: bool = False
 
 
+class MotivoRevision(StrEnum):
+    """Por qué un valor de PotterDB no se pudo normalizar sin dudas."""
+
+    DESCONOCIDO = "DESCONOCIDO"
+    AMBIGUO = "AMBIGUO"
+    FUERA_DE_RANGO = "FUERA_DE_RANGO"
+    SOBRE_LIMITE = "SOBRE_LIMITE"
+    FORMATO = "FORMATO"
+    APROXIMADO = "APROXIMADO"
+
+
+class EstadoRevision(StrEnum):
+    """Ciclo de vida de un dato pendiente de revisión humana."""
+
+    PENDIENTE = "PENDIENTE"
+    ACEPTADO = "ACEPTADO"
+    DESCARTADO = "DESCARTADO"
+
+
+class Pendiente(ModeloAnuario):
+    """Valor dudoso guardado para que una persona decida qué hacer con él."""
+
+    id: UUID = Field(default_factory=uuid4)
+    personaje_id: UUID
+    campo: str = Field(min_length=1, max_length=40)
+    valor_origen: str | None = None
+    valor_propuesto: str | None = None
+    motivo: MotivoRevision = MotivoRevision.FORMATO
+    sugerencias: list[str] = Field(default_factory=list)
+    estado: EstadoRevision = EstadoRevision.PENDIENTE
+    resuelto_por: str | None = None
+    resuelto_en: datetime | None = None
+    creado_en: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class RevisionResumen(ModeloAnuario):
+    """Pendiente tal como viaja en el informe de importación."""
+
+    id: UUID
+    campo: str
+    valor_origen: str | None = None
+    valor_propuesto: str | None = None
+    motivo: MotivoRevision
+    sugerencias: list[str] = Field(default_factory=list)
+
+    @classmethod
+    def desde_pendiente(cls, pendiente: Pendiente) -> RevisionResumen:
+        return cls(
+            id=pendiente.id,
+            campo=pendiente.campo,
+            valor_origen=pendiente.valor_origen,
+            valor_propuesto=pendiente.valor_propuesto,
+            motivo=pendiente.motivo,
+            sugerencias=list(pendiente.sugerencias),
+        )
+
+
+class AccionRevision(StrEnum):
+    """Decisión del revisor sobre un pendiente."""
+
+    ACEPTAR = "ACEPTAR"
+    DESCARTAR = "DESCARTAR"
+
+
+class RevisionDecision(ModeloAnuario):
+    """Cuerpo del PATCH: aceptar con el valor escrito o descartar."""
+
+    accion: AccionRevision
+    valor: str | None = Field(default=None, max_length=4000)
+
+
+class RevisionAplicada(ModeloAnuario):
+    """Resultado de resolver un pendiente: el pendiente y la ficha tocada."""
+
+    revision: Pendiente
+    personaje: Personaje | None = None
+
+
 class ImportacionResultado(ModeloAnuario):
     """Informe de la importación: qué entró, qué se actualizó y qué se conservó."""
 
@@ -287,6 +370,9 @@ class ImportacionResultado(ModeloAnuario):
     descartados: int = 0
     origen: str = "potterdb"
     candidatos: list[Candidato] | None = None
+    pendientes: list[RevisionResumen] = Field(default_factory=list)
+    # Ficha resultante: el cliente la abre sin tener que buscarla otra vez.
+    personaje_id: UUID | None = None
 
 
 class CacheEstado(ModeloAnuario):

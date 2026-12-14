@@ -24,7 +24,7 @@ def test_exportacion_incluye_cabecera_y_filas(
     assert respuesta.status_code == 200
     assert "text/csv" in respuesta.headers["content-type"]
     lineas = respuesta.text.splitlines()
-    assert lineas[0].startswith("slug,nombre,casa,rol,alias")
+    assert lineas[0].startswith("slug,nombre,casa,rol,anioNacimiento,alias")
     assert "albus-dumbledore" in lineas[1]
     assert "Dumbledore|El director" in lineas[1]
 

@@ -32,6 +32,7 @@ from app.routers import (
     informes,
     media,
     personajes,
+    revision,
     salud,
     xml,
 )
@@ -179,7 +180,18 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
 
     app.include_router(salud.router)
     api = APIRouter(prefix="/api/v1")
-    for modulo in (auth, casas, personajes, media, export, importacion, xml, informes, cache):
+    for modulo in (
+        auth,
+        casas,
+        personajes,
+        media,
+        export,
+        importacion,
+        xml,
+        informes,
+        cache,
+        revision,
+    ):
         api.include_router(modulo.router)
     # Alias en castellano: siguen funcionando pero no ensucian el OpenAPI.
     for modulo in (personajes, importacion, xml):

@@ -1,40 +1,202 @@
-"""Reglas de normalización de PotterDB."""
+"""Reglas de normalización de PotterDB y dudas que se envían a revisión."""
 
 from __future__ import annotations
 
 from typing import Any
+from uuid import uuid4
 
 import pytest
-from app.modelos.dominio import Casa
+from app.modelos.dominio import Casa, MotivoRevision
 from app.servicios.normalizador import normalizar, normalizar_varita
 
 
 def registro(**atributos: Any) -> dict[str, Any]:
-    base = {"name": "Albus Dumbledore", "house": "Gryffindor", "slug": "albus-dumbledore"}
+    base = {
+        "name": "Albus Dumbledore",
+        "house": "Gryffindor",
+        "slug": "albus-dumbledore",
+    }
     base.update(atributos)
-    return {"id": "x", "type": "character", "attributes": base}
+    return {"id": str(uuid4()), "type": "character", "attributes": base}
 
 
-def test_casa_desconocida_cae_en_sin_casa() -> None:
-    personaje, motivo = normalizar(registro(house="Beauxbatons"))
-
-    assert motivo is None
-    assert personaje is not None
-    assert personaje.casa is Casa.SIN_CASA
+def campos(resultado) -> dict[str, Any]:
+    return {pendiente.campo: pendiente for pendiente in resultado.pendientes}
 
 
-def test_casa_nula_cae_en_sin_casa() -> None:
-    personaje, _ = normalizar(registro(house=None))
-
-    assert personaje is not None
-    assert personaje.casa is Casa.SIN_CASA
+# --- Casa ----------------------------------------------------------------
 
 
-def test_alias_separados_por_coma() -> None:
-    personaje, _ = normalizar(registro(alias_names=["Dumbledore", "El director, Albus"]))
+def test_casa_desconocida_cae_en_sin_casa_y_pide_revision() -> None:
+    resultado = normalizar(registro(house="Beauxbatons"))
 
-    assert personaje is not None
-    assert personaje.alias == ["Dumbledore", "El director", "Albus"]
+    assert resultado.motivo is None
+    assert resultado.personaje is not None
+    assert resultado.personaje.casa is Casa.SIN_CASA
+    pendiente = campos(resultado)["casa"]
+    assert pendiente.motivo is MotivoRevision.DESCONOCIDO
+    assert pendiente.valor_origen == "Beauxbatons"
+    assert "Gryffindor" in pendiente.sugerencias
+
+
+def test_casa_nula_cae_en_sin_casa_sin_avisar() -> None:
+    resultado = normalizar(registro(house=None))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.casa is Casa.SIN_CASA
+    assert resultado.pendientes == []
+
+
+def test_casa_se_lee_sin_distinguir_mayusculas() -> None:
+    resultado = normalizar(registro(house="ravenclaw"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.casa is Casa.RAVENCLAW
+    assert resultado.pendientes == []
+
+
+# --- Nombre, alias y descripción -----------------------------------------
+
+
+def test_nombre_largo_se_corta_y_avisa() -> None:
+    resultado = normalizar(registro(name="A" * 90))
+
+    assert resultado.personaje is not None
+    assert len(resultado.personaje.nombre) == 80
+    assert campos(resultado)["nombre"].motivo is MotivoRevision.SOBRE_LIMITE
+
+
+def test_alias_separados_por_coma_y_sin_repetir() -> None:
+    resultado = normalizar(
+        registro(alias_names=["Dumbledore", "El director, Albus", " dumbledore "])
+    )
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.alias == ["Dumbledore", "El director", "Albus"]
+
+
+def test_alias_de_mas_se_quedan_en_revision() -> None:
+    resultado = normalizar(registro(alias_names=[f"Alumno {indice}" for indice in range(12)]))
+
+    assert resultado.personaje is not None
+    assert len(resultado.personaje.alias) == 10
+    assert campos(resultado)["alias"].motivo is MotivoRevision.SOBRE_LIMITE
+
+
+def test_alias_demasiado_largo_no_se_guarda_y_se_revisa() -> None:
+    resultado = normalizar(registro(alias_names=["x" * 70]))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.alias == []
+    pendiente = campos(resultado)["alias"]
+    assert pendiente.motivo is MotivoRevision.SOBRE_LIMITE
+    assert pendiente.valor_propuesto is None
+
+
+def test_descripcion_usa_la_de_potterdb_y_quita_html() -> None:
+    resultado = normalizar(registro(description="<b>Director</b> de Hogwarts."))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.descripcion == "Director de Hogwarts."
+
+
+def test_descripcion_compuesta_si_no_hay_descripcion() -> None:
+    resultado = normalizar(registro(species="Humano", born="1881"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.descripcion is not None
+    assert "Especie: Humano" in resultado.personaje.descripcion
+
+
+def test_descripcion_larga_se_corta_y_avisa() -> None:
+    resultado = normalizar(registro(description="a" * 4200))
+
+    assert resultado.personaje is not None
+    assert len(resultado.personaje.descripcion or "") == 4000
+    assert campos(resultado)["descripcion"].motivo is MotivoRevision.SOBRE_LIMITE
+
+
+# --- Año de nacimiento ----------------------------------------------------
+
+
+def test_anio_sale_del_texto_libre() -> None:
+    resultado = normalizar(registro(born="31 July 1980"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.anio_nacimiento == 1980
+    assert resultado.pendientes == []
+
+
+def test_anio_aproximado_va_a_revision() -> None:
+    resultado = normalizar(registro(born="c. 1926"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.anio_nacimiento is None
+    pendiente = campos(resultado)["anioNacimiento"]
+    assert pendiente.motivo is MotivoRevision.APROXIMADO
+    assert pendiente.valor_propuesto == "1926"
+
+
+def test_dos_anios_en_el_mismo_campo_son_ambiguos() -> None:
+    resultado = normalizar(registro(born="born 1926, died 1997"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.anio_nacimiento is None
+    assert campos(resultado)["anioNacimiento"].motivo is MotivoRevision.AMBIGUO
+
+
+def test_anio_fuera_de_rango() -> None:
+    resultado = normalizar(registro(born="2099"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.anio_nacimiento is None
+    assert campos(resultado)["anioNacimiento"].motivo is MotivoRevision.FUERA_DE_RANGO
+
+
+def test_sin_anio_no_hay_aviso() -> None:
+    resultado = normalizar(registro(born="fecha desconocida"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.anio_nacimiento is None
+    assert resultado.pendientes == []
+
+
+# --- Rol ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("cargo", "esperado"),
+    [
+        ("Student", "Estudiante"),
+        ("Professor of Potions", "Profesor"),
+        ("Hogwarts groundskeeper", "Personal"),
+    ],
+)
+def test_rol_sale_del_cargo(cargo: str, esperado: str) -> None:
+    resultado = normalizar(registro(jobs=[cargo]))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.rol == esperado
+    assert resultado.pendientes == []
+
+
+def test_dos_categorias_de_rol_son_ambiguas() -> None:
+    resultado = normalizar(registro(jobs=["Student", "Professor"]))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.rol == "Estudiante"
+    assert campos(resultado)["rol"].motivo is MotivoRevision.AMBIGUO
+
+
+def test_rol_desconocido_se_guarda_y_se_revisa() -> None:
+    resultado = normalizar(registro(jobs=["Magizoólogo"]))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.rol == "Magizoólogo"
+    assert campos(resultado)["rol"].motivo is MotivoRevision.DESCONOCIDO
+
+
+# --- Varita ---------------------------------------------------------------
 
 
 def test_varita_sin_datos_utiles_es_nula() -> None:
@@ -43,80 +205,99 @@ def test_varita_sin_datos_utiles_es_nula() -> None:
     assert normalizar_varita([]) is None
 
 
-def test_longitud_de_varita_se_parsea() -> None:
-    personaje, _ = normalizar(
-        registro(
-            wands=[{"wood": "Sauco", "core": "Pluma de fénix", "length": "38 cm"}],
-        )
-    )
-
-    assert personaje is not None
-    assert personaje.varita is not None
-    assert personaje.varita.longitud_cm == 38.0
-
-
-def test_longitud_fuera_de_rango_se_descarta_pero_se_guarda_la_varita() -> None:
-    varita = normalizar_varita([{"wood": "Sauco", "core": "Pluma de fénix", "length": "90"}])
-
-    assert varita is not None
-    assert varita.madera == "Sauco"
-    assert varita.longitud_cm is None
-
-
-def test_varita_con_solo_longitud_cuenta_como_util() -> None:
-    personaje, _ = normalizar(registro(wands=[{"wood": "", "core": "", "length": "12.5"}]))
-
-    assert personaje is not None
-    assert personaje.varita is not None
-    assert personaje.varita.longitud_cm == 12.5
-
-
-def test_descripcion_compuesta_y_sin_html() -> None:
-    personaje, _ = normalizar(
-        registro(species="Humano", gender="Masculino", born="<b>1881</b>")
-    )
-
-    assert personaje is not None
-    assert personaje.descripcion is not None
-    assert "Especie: Humano" in personaje.descripcion
-    assert "Nacimiento: 1881" in personaje.descripcion
-    assert "<b>" not in personaje.descripcion
-
-
-def test_sin_atributos_suficientes_se_descarta() -> None:
-    assert normalizar({"id": "x"}) == (None, "registro sin atributos")
-    assert normalizar({"attributes": {"name": "   "}}) == (None, "sin nombre")
-    assert normalizar("texto")[1] == "registro no es un objeto"
-
-
-def test_rol_sale_del_primer_cargo() -> None:
-    personaje, _ = normalizar(registro(jobs=["Director", "Profesor"]))
-
-    assert personaje is not None
-    assert personaje.rol == "Director"
-
-
-def test_slug_se_deriva_del_nombre_si_falta() -> None:
-    personaje, _ = normalizar(registro(slug=None, name="Nymphadora Tonks"))
-
-    assert personaje is not None
-    assert personaje.slug == "nymphadora-tonks"
-
-
-def test_el_registro_original_se_conserva() -> None:
-    original = registro(house="Ravenclaw")
-    personaje, _ = normalizar(original)
-
-    assert personaje is not None
-    assert personaje.datos_origen["attributes"]["house"] == "Ravenclaw"
-
-
 @pytest.mark.parametrize(
     ("valor", "esperado"),
-    [("9.5", 9.5), ("9,5", 9.5), (10, 10.0), (None, None)],
+    [
+        ("9½", 9.5),
+        ("9 ½", 9.5),
+        ("9,5", 9.5),
+        ("38 cm", 38.0),
+        (10, 10.0),
+        (None, None),
+    ],
 )
 def test_longitudes_admitidas(valor: Any, esperado: float | None) -> None:
     varita = normalizar_varita([{"wood": "Roble", "core": "Unicornio", "length": valor}])
 
     assert varita is not None
     assert varita.longitud_cm == esperado
+
+
+def test_longitud_fuera_de_rango_va_a_revision() -> None:
+    resultado = normalizar(
+        registro(wands=[{"wood": "Sauco", "core": "Pluma de fénix", "length": "90"}])
+    )
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.varita is not None
+    assert resultado.personaje.varita.longitud_cm is None
+    assert campos(resultado)["varitaLongitudCm"].motivo is MotivoRevision.FUERA_DE_RANGO
+
+
+def test_longitud_sin_numero_va_a_revision() -> None:
+    resultado = normalizar(registro(wands=[{"wood": "Sauco", "length": "larga"}]))
+
+    assert resultado.personaje is not None
+    assert campos(resultado)["varitaLongitudCm"].motivo is MotivoRevision.FORMATO
+
+
+def test_madera_y_nucleo_se_cortan_a_su_limite() -> None:
+    resultado = normalizar(
+        registro(wands=[{"wood": "w" * 50, "core": "c" * 70, "length": "30"}])
+    )
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.varita is not None
+    assert len(resultado.personaje.varita.madera or "") == 40
+    assert len(resultado.personaje.varita.nucleo or "") == 60
+    assert campos(resultado)["varitaMadera"].motivo is MotivoRevision.SOBRE_LIMITE
+    assert campos(resultado)["varitaNucleo"].motivo is MotivoRevision.SOBRE_LIMITE
+
+
+# --- Origen y descartes ---------------------------------------------------
+
+
+def test_origen_id_se_conserva() -> None:
+    identificador = uuid4()
+    resultado = normalizar({**registro(), "id": str(identificador)})
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.origen_id == identificador
+    assert resultado.pendientes == []
+
+
+def test_origen_id_invalido_va_a_revision() -> None:
+    resultado = normalizar({**registro(), "id": "no-es-uuid"})
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.origen_id is None
+    assert campos(resultado)["origenId"].motivo is MotivoRevision.FORMATO
+
+
+def test_sin_atributos_suficientes_se_descarta() -> None:
+    assert normalizar({"id": "x"}).motivo == "registro sin atributos"
+    assert normalizar({"attributes": {"name": "   "}}).motivo == "sin nombre"
+    assert normalizar({"attributes": {"name": "x"}}).motivo == "sin nombre"
+    assert normalizar("texto").motivo == "registro no es un objeto"
+
+
+def test_slug_se_deriva_del_nombre_si_falta() -> None:
+    resultado = normalizar(registro(slug=None, name="Nymphadora Tonks"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.slug == "nymphadora-tonks"
+
+
+def test_el_registro_original_se_conserva() -> None:
+    original = registro(house="Ravenclaw")
+    resultado = normalizar(original)
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.datos_origen["attributes"]["house"] == "Ravenclaw"
+
+
+def test_los_pendientes_apuntan_a_la_ficha() -> None:
+    resultado = normalizar(registro(house="Beauxbatons"))
+
+    assert resultado.personaje is not None
+    assert all(p.personaje_id == resultado.personaje.id for p in resultado.pendientes)

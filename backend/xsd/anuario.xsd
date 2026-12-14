@@ -11,7 +11,7 @@
       <xs:enumeration value="Slytherin"/>
       <xs:enumeration value="Ravenclaw"/>
       <xs:enumeration value="Hufflepuff"/>
-      <xs:enumeration value="SinCasa"/>
+      <xs:enumeration value="Sin casa"/>
     </xs:restriction>
   </xs:simpleType>
 

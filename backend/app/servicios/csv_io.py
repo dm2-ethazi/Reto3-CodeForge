@@ -26,6 +26,7 @@ CABECERA = [
     "nombre",
     "casa",
     "rol",
+    "anioNacimiento",
     "alias",
     "varita_madera",
     "varita_nucleo",
@@ -56,6 +57,7 @@ def exportar(personajes: list[Personaje]) -> str:
                 personaje.nombre,
                 personaje.casa.value,
                 _celda(personaje.rol),
+                _celda(personaje.anio_nacimiento),
                 SEPARADOR_ALIAS.join(personaje.alias),
                 _celda(personaje.varita.madera if personaje.varita else None),
                 _celda(personaje.varita.nucleo if personaje.varita else None),
@@ -89,11 +91,15 @@ def _fila_a_alta(fila: dict[str, str]) -> PersonajeAlta:
         longitud_cm=float(longitud_cm) if longitud_cm else None,
     )
     casa = _CASAS.get((fila.get("casa") or "").strip().casefold(), Casa.SIN_CASA)
+    # El contrato llama a la columna «anioNacimiento»; se admite también el
+    # nombre en snake_case que usaban exportaciones anteriores.
+    anio_bruto = (fila.get("anioNacimiento") or fila.get("anio_nacimiento") or "").strip()
     return PersonajeAlta(
         nombre=(fila.get("nombre") or "").strip(),
         slug=(fila.get("slug") or "").strip() or None,
         casa=casa,
         rol=(fila.get("rol") or "").strip() or None,
+        anio_nacimiento=int(anio_bruto) if anio_bruto else None,
         alias=[
             parte
             for parte in (fila.get("alias") or "").split(SEPARADOR_ALIAS)
@@ -155,6 +161,7 @@ class ServicioCsv:
                 "nombre": alta.nombre,
                 "casa": alta.casa,
                 "rol": alta.rol,
+                "anio_nacimiento": alta.anio_nacimiento,
                 "alias": normalizar_alias(alta.alias),
                 "varita": alta.varita,
                 "descripcion": alta.descripcion,
