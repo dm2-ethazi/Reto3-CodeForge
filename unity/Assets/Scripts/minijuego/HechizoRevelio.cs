@@ -19,42 +19,43 @@ public class HechizoRevelio : MonoBehaviour
         }
     }
 
-    private void LanzarRevelio()
+    
+private void LanzarRevelio()
+{
+    // Si está en cooldown, no hacer absolutamente nada.
+    if (Time.time < siguienteUso)
     {
-        // Comprobar si Revelio está en cooldown.
-        if (Time.time < siguienteUso)
-        {
-            float restante = siguienteUso - Time.time;
-            Debug.Log("Revelio disponible en " +
-                      restante.ToString("F1") + " segundos.");
-            return;
-        }
-
-        // Iniciar cooldown.
-        siguienteUso = Time.time + cooldown;
-
-        PinturaRobada[] pinturas =
-            FindObjectsByType<PinturaRobada>(
-                FindObjectsSortMode.None
-            );
-
-        int pinturasDetectadas = 0;
-
-        foreach (PinturaRobada pintura in pinturas)
-        {
-            float distancia = Vector3.Distance(
-                transform.position,
-                pintura.transform.position
-            );
-
-            if (distancia <= distanciaDeteccion)
-            {
-                pintura.Revelar(duracionAura);
-                pinturasDetectadas++;
-            }
-        }
-
-        Debug.Log("Revelio: " + pinturasDetectadas +
-                  " pinturas detectadas.");
+        Debug.Log("Revelio todavía está en cooldown.");
+        return;
     }
+
+    // Buscar pinturas.
+    PinturaRobada[] pinturas =
+        FindObjectsByType<PinturaRobada>(
+            FindObjectsSortMode.None
+        );
+
+    int detectadas = 0;
+
+    foreach (PinturaRobada pintura in pinturas)
+    {
+        float distancia = Vector3.Distance(
+            transform.position,
+            pintura.transform.position
+        );
+
+        if (distancia <= distanciaDeteccion)
+        {
+            pintura.Revelar(duracionAura);
+            detectadas++;
+        }
+    }
+
+    // Iniciar cooldown después de lanzar el hechizo.
+    siguienteUso = Time.time + cooldown;
+
+    Debug.Log("Revelio: " + detectadas +
+              " pinturas detectadas.");
+}
+
 }

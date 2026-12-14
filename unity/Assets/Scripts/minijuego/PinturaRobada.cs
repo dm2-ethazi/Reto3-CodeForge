@@ -6,38 +6,217 @@ public class PinturaRobada : MonoBehaviour
     [Header("Aura de Revelio")]
     [SerializeField] private GameObject aura;
 
+    [Header("Aura de Accio")]
+    [SerializeField] private GameObject auraAccio;
+
+    [Header("Cuadro original")]
+    [SerializeField] private CuadroInteractuable cuadroOriginal;
+
+    [Header("Absorcion")]
+    [SerializeField] private float distanciaAbsorcion = 0.8f;
+    [SerializeField] private float alturaAbsorcion = 0f;
+
     private Coroutine corrutinaAura;
+    private bool siendoAtraida;
+    private bool accioActivo;
+    private float tiempoRestanteRevelio;
 
     private void Awake()
     {
         if (aura != null)
             aura.SetActive(false);
+
+        if (auraAccio != null)
+            auraAccio.SetActive(false);
     }
+
+    // =================================
+    // REVELIO
+    // =================================
 
     public void Revelar(float duracion)
     {
-        if (aura == null)
-        {
-            Debug.LogWarning("No se ha asignado el aura en " + name);
+        if (aura == null || siendoAtraida)
             return;
-        }
 
-        // Reinicia el tiempo si Revelio vuelve a detectar la pintura.
+        tiempoRestanteRevelio = duracion;
+
         if (corrutinaAura != null)
             StopCoroutine(corrutinaAura);
 
         corrutinaAura = StartCoroutine(
-            ActivarAuraTemporalmente(duracion)
+            ActivarAuraTemporalmente()
         );
     }
 
-    private IEnumerator ActivarAuraTemporalmente(float duracion)
+    private IEnumerator ActivarAuraTemporalmente()
     {
-        aura.SetActive(true);
+        while (tiempoRestanteRevelio > 0f)
+        {
+            if (!accioActivo)
+                aura.SetActive(true);
+            else
+                aura.SetActive(false);
 
-        yield return new WaitForSeconds(duracion);
+            tiempoRestanteRevelio -= Time.deltaTime;
+
+            yield return null;
+        }
 
         aura.SetActive(false);
         corrutinaAura = null;
+    }
+
+    // =================================
+    // AURA DE ACCIO
+    // =================================
+
+    public void MostrarAuraAccio(bool activar)
+    {
+        if (siendoAtraida)
+            return;
+
+        accioActivo = activar;
+
+        if (activar)
+        {
+            // Accio tiene prioridad sobre Revelio.
+            if (aura != null)
+                aura.SetActive(false);
+
+            if (auraAccio != null)
+                auraAccio.SetActive(true);
+        }
+        else
+        {
+            if (auraAccio != null)
+                auraAccio.SetActive(false);
+
+            // Revelio vuelve si todavía tiene tiempo.
+            if (aura != null && tiempoRestanteRevelio > 0f)
+                aura.SetActive(true);
+        }
+    }
+
+    public bool EstaSiendoAtraida()
+    {
+        return siendoAtraida;
+    }
+
+    // =================================
+    // ATRACCION DE ACCIO
+    // =================================
+
+    public void AtraerHacia(Transform puntoAbsorcion, float velocidad)
+    {
+        if (siendoAtraida || puntoAbsorcion == null)
+            return;
+
+        siendoAtraida = true;
+        accioActivo = false;
+        tiempoRestanteRevelio = 0f;
+
+        if (corrutinaAura != null)
+        {
+            StopCoroutine(corrutinaAura);
+            corrutinaAura = null;
+        }
+
+        if (aura != null)
+            aura.SetActive(false);
+
+        if (auraAccio != null)
+            auraAccio.SetActive(false);
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        }
+
+        Collider[] colliders =
+            GetComponentsInChildren<Collider>();
+
+        foreach (Collider col in colliders)
+            col.enabled = false;
+
+        StartCoroutine(
+            MoverHaciaAbsorcion(puntoAbsorcion, velocidad)
+        );
+    }
+
+    private IEnumerator MoverHaciaAbsorcion(
+        Transform puntoAbsorcion,
+        float velocidad)
+    {
+        while (puntoAbsorcion != null)
+        {
+            Vector3 destino = puntoAbsorcion.TransformPoint(
+                new Vector3(
+                    0f,
+                    alturaAbsorcion,
+                    -distanciaAbsorcion
+                )
+            );
+
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                destino,
+                velocidad * Time.deltaTime
+            );
+
+            if (Vector3.Distance(
+                transform.position,
+                destino) <= 0.1f)
+            {
+                break;
+            }
+
+            yield return null;
+        }
+
+        if (puntoAbsorcion == null)
+            yield break;
+
+        // El pergamino desaparece al ser recogido.
+        gameObject.SetActive(false);
+
+        // Restaurar el cuadro original.
+        if (cuadroOriginal != null)
+        {
+            cuadroOriginal.estaRobado = false;
+            cuadroOriginal.ActualizarEstadoCuadro();
+
+            Debug.Log(
+                "Cuadro recuperado: " + cuadroOriginal.name
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "No se ha asignado el cuadro original de " + name
+            );
+        }
+    }
+
+    // =================================
+    // DESACTIVACION
+    // =================================
+
+    private void OnDisable()
+    {
+        if (corrutinaAura != null)
+        {
+            StopCoroutine(corrutinaAura);
+            corrutinaAura = null;
+        }
+
+        if (aura != null)
+            aura.SetActive(false);
+
+        if (auraAccio != null)
+            auraAccio.SetActive(false);
     }
 }
