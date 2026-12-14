@@ -87,10 +87,23 @@ public enum Casa {
         if (texto == null) {
             throw new IllegalArgumentException("El servidor no indicó ninguna casa.");
         }
-        String buscado = texto.trim().toLowerCase(Locale.ROOT);
+        // El servidor devuelve «Sin casa» en las fichas y el contrato usa
+        // «SinCasa» en las peticiones: se aceptan las dos formas.
+        String buscado = normalizar(texto);
         return Arrays.stream(values())
-                .filter(casa -> casa.valor.toLowerCase(Locale.ROOT).equals(buscado))
+                .filter(casa -> normalizar(casa.valor).equals(buscado)
+                        || normalizar(casa.name()).equals(buscado))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Casa desconocida: " + texto));
+    }
+
+    /**
+     * Deja el texto en minúsculas y sin separadores, para compararlo.
+     *
+     * @param texto valor de la casa
+     * @return texto comparable, por ejemplo {@code sincasa}
+     */
+    private static String normalizar(String texto) {
+        return texto.trim().toLowerCase(Locale.ROOT).replace(" ", "").replace("_", "");
     }
 }

@@ -737,6 +737,7 @@ public final class AnuarioControlador implements AutoCloseable {
         Dialogos.abrir("importar.fxml", dialogo, "Importar de PotterDB", 640, 560, ventana());
         if (dialogo.huboCambios()) {
             avisar(I18n.t("aviso.importacionTerminada"));
+            alertar(Alert.AlertType.INFORMATION, I18n.t("aviso.importacionTitulo"), dialogo.resumen());
             refrescar();
         }
     }
@@ -1285,12 +1286,34 @@ public final class AnuarioControlador implements AutoCloseable {
      * @param causa excepción recibida
      */
     private void mostrarFallo(Throwable causa) {
-        marcarConexion(EstadoConexion.SIN_CONEXION);
+        // Si el servidor contestó, la conexión está bien: el fallo es del dato.
+        marcarConexion(causa instanceof ExcepcionConexion
+                ? EstadoConexion.SIN_CONEXION
+                : EstadoConexion.CONECTADA);
         if (!estado.getStyleClass().contains("pie__estado--mal")) {
             estado.getStyleClass().add("pie__estado--mal");
         }
-        anunciar(mensaje(causa));
+        String texto = mensaje(causa);
+        anunciar(texto);
         ficha.limpiar();
+        alertar(Alert.AlertType.ERROR, I18n.t("error.titulo"), texto);
+    }
+
+    /**
+     * Enseña un aviso en una ventana, además del pie.
+     *
+     * @param tipo   información o error
+     * @param titulo cabecera de la ventana
+     * @param texto  detalle del aviso
+     */
+    private void alertar(Alert.AlertType tipo, String titulo, String texto) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(titulo);
+        alerta.setContentText(texto == null || texto.isBlank() ? titulo : texto);
+        alerta.getDialogPane().setMinWidth(520);
+        estilizar(alerta);
+        alerta.showAndWait();
     }
 
     /**
