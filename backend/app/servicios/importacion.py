@@ -231,6 +231,10 @@ class ServicioImportacion:
             and existente.datos_origen == personaje.datos_origen
         ):
             resultado.reutilizados += 1
+            if existente.campos_editados and not forzar_origen:
+                # La ficha existe con cambios a mano: el cliente avisa de que no
+                # se pisan porque «forzarOrigen» viene apagado.
+                resultado.editados += 1
             resultado.personaje_id = existente.id
             self._sincronizar_xml(self._con_retrato(item, existente))
             self._recoger_pendientes(existente.id, resultado)
@@ -240,6 +244,7 @@ class ServicioImportacion:
             resultado.importados += 1
         elif estado == "conservado":
             resultado.conservados += 1
+            resultado.editados += 1
         else:
             resultado.actualizados += 1
         guardado = self._repositorio.obtener_por_slug(personaje.slug) or personaje

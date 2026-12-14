@@ -40,6 +40,12 @@ CREATE TABLE personaje (
     alias            TEXT[] NOT NULL DEFAULT '{}',
     varita           tipo_varita,
     ubicacion_muggle tipo_ubicacion,
+    -- Perfil: cada dato de PotterDB en su columna, no dentro de la descripción.
+    especie          VARCHAR(60),
+    genero           VARCHAR(40),
+    linaje           VARCHAR(40),
+    patronus         VARCHAR(60),
+    animagus         VARCHAR(60),
     descripcion      TEXT,
     datos_origen     JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- Procedencia por campo: lo que ha tocado el anuario no lo pisa PotterDB.

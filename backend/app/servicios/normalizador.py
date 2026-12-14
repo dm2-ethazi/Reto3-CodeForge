@@ -29,6 +29,20 @@ LONGITUD_MIN = 0.0
 LONGITUD_MAX = 40.0
 MAX_ALIAS = 10
 MAX_ALIAS_LARGO = 60
+MAX_ESPECIE = 60
+MAX_GENERO = 40
+MAX_LINAJE = 40
+MAX_PATRONUS = 60
+MAX_ANIMAGUS = 60
+
+# Valores que el anuario admite en el perfil; lo demás se revisa a mano.
+_GENEROS = {"male": "Masculino", "female": "Femenino", "unknown": "Desconocido"}
+_LINAJES = {
+    "pure-blood": "Sangre pura",
+    "half-blood": "Mestizo",
+    "muggle-born": "Hijo de muggles",
+    "squib": "Squib",
+}
 MAX_DESCRIPCION = 4000
 MAX_NOMBRE = 80
 MAX_MADERA = 40
@@ -298,19 +312,88 @@ def normalizar_varita(
     return None
 
 
+def _limitado(
+    valor: str | None,
+    maximo: int,
+    campo: str,
+    pendientes: list[Pendiente],
+    personaje_id: UUID,
+) -> str | None:
+    """Deja el texto si cabe en el campo; si no, se revisa a mano."""
+    if not valor:
+        return None
+    if len(valor) <= maximo:
+        return valor
+    pendientes.append(
+        _pendiente(personaje_id, campo, valor, None, MotivoRevision.SOBRE_LIMITE)
+    )
+    return None
+
+
+def _valor_conocido(
+    valor: str | None,
+    tabla: dict[str, str],
+    campo: str,
+    pendientes: list[Pendiente],
+    personaje_id: UUID,
+) -> str | None:
+    """Traduce a la forma canónica y avisa si PotterDB trae algo raro."""
+    if not valor:
+        return None
+    canonico = tabla.get(valor.casefold())
+    if canonico is not None:
+        return canonico
+    if len(valor) > MAX_GENERO:
+        pendientes.append(
+            _pendiente(personaje_id, campo, valor, None, MotivoRevision.SOBRE_LIMITE)
+        )
+        return None
+    pendientes.append(
+        _pendiente(
+            personaje_id,
+            campo,
+            valor,
+            None,
+            MotivoRevision.AMBIGUO,
+            list(tabla.values()),
+        )
+    )
+    return None
+
+
+def _perfil(
+    atributos: dict[str, Any], pendientes: list[Pendiente], personaje_id: UUID
+) -> dict[str, str | None]:
+    """Especie, género, linaje, patronus y animago, cada uno en su campo."""
+    return {
+        "especie": _limitado(
+            _texto(atributos.get("species")), MAX_ESPECIE, "especie", pendientes, personaje_id
+        ),
+        "genero": _valor_conocido(
+            _texto(atributos.get("gender")), _GENEROS, "genero", pendientes, personaje_id
+        ),
+        "linaje": _valor_conocido(
+            _texto(atributos.get("blood_status")), _LINAJES, "linaje", pendientes, personaje_id
+        ),
+        "patronus": _limitado(
+            _texto(atributos.get("patronus")), MAX_PATRONUS, "patronus", pendientes, personaje_id
+        ),
+        "animagus": _limitado(
+            _texto(atributos.get("animagus")), MAX_ANIMAGUS, "animagus", pendientes, personaje_id
+        ),
+    }
+
+
 def _descripcion(atributos: dict[str, Any]) -> str | None:
     """Descripción de PotterDB; si falta, un resumen legible de sus campos."""
     descripcion = _texto(atributos.get("description"))
     if descripcion:
         return descripcion
+    # Especie, género, linaje, patronus y animago ya tienen su campo: aquí solo
+    # quedan las fechas, que el modelo guarda como año de nacimiento.
     etiquetas = (
-        ("species", "Especie"),
-        ("gender", "Género"),
-        ("blood_status", "Linaje"),
         ("born", "Nacimiento"),
         ("died", "Fallecimiento"),
-        ("patronus", "Patronus"),
-        ("animagus", "Animago"),
     )
     partes: list[str] = []
     for clave, etiqueta in etiquetas:
@@ -321,38 +404,37 @@ def _descripcion(atributos: dict[str, Any]) -> str | None:
 
 
 def _alias(valores: object, pendientes: list[Pendiente], personaje_id: UUID) -> list[str]:
-    """Alias limpios, con tope de cantidad y longitud; lo descartado se avisa."""
+    """Un solo alias se guarda; con varios no se adivina y se revisan todos.
+
+    PotterDB trae apodos de todo tipo: unos sirven y otros no. Cuando hay más de
+    uno, la ficha se importa sin ninguno y cada valor se manda a revisión, para
+    que se guarden solo los que elija una persona.
+    """
     if not isinstance(valores, list):
         return []
     limpios = [_nfc(alias) for alias in normalizar_alias(valores)]
-    aceptados: list[str] = []
-    for indice, alias in enumerate(limpios):
-        if indice >= MAX_ALIAS:
-            pendientes.append(
-                _pendiente(
-                    personaje_id,
-                    "alias",
-                    alias,
-                    None,
-                    MotivoRevision.SOBRE_LIMITE,
-                    limpios[:MAX_ALIAS],
-                )
-            )
-            continue
-        if len(alias) > MAX_ALIAS_LARGO:
-            # No se guarda un alias cortado a mitad de frase: se revisa a mano.
-            pendientes.append(
-                _pendiente(
-                    personaje_id,
-                    "alias",
-                    alias,
-                    None,
-                    MotivoRevision.SOBRE_LIMITE,
-                )
-            )
-            continue
-        aceptados.append(alias)
-    return aceptados
+    if not limpios:
+        return []
+    if len(limpios) == 1:
+        unico = limpios[0]
+        if len(unico) <= MAX_ALIAS_LARGO:
+            return [unico]
+        # No se guarda un alias cortado a mitad de frase: se revisa a mano.
+        pendientes.append(
+            _pendiente(personaje_id, "alias", unico, None, MotivoRevision.SOBRE_LIMITE)
+        )
+        return []
+
+    candidatos = limpios[:MAX_ALIAS]
+    for alias in limpios:
+        motivo = (
+            MotivoRevision.SOBRE_LIMITE if len(alias) > MAX_ALIAS_LARGO
+            else MotivoRevision.AMBIGUO
+        )
+        pendientes.append(
+            _pendiente(personaje_id, "alias", alias, None, motivo, candidatos)
+        )
+    return []
 
 
 def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
@@ -435,6 +517,7 @@ def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
 
     alias = _alias(atributos.get("alias_names") or [], pendientes, personaje_id)
     varita = normalizar_varita(atributos.get("wands"), pendientes, personaje_id)
+    perfil = _perfil(atributos, pendientes, personaje_id)
 
     origen_id: UUID | None = None
     origen_bruto = registro.get("id")
@@ -472,6 +555,11 @@ def normalizar(registro: dict[str, Any]) -> ResultadoNormalizacion:
         anio_nacimiento=anio,
         alias=alias,
         varita=varita,
+        especie=perfil["especie"],
+        genero=perfil["genero"],
+        linaje=perfil["linaje"],
+        patronus=perfil["patronus"],
+        animagus=perfil["animagus"],
         descripcion=descripcion,
         origen_id=origen_id,
         datos_origen=registro,

@@ -118,7 +118,7 @@ def test_un_valor_invalido_no_se_acepta(
     assert "Casa no válida" in respuesta.json()["mensaje"]
 
 
-def test_aceptar_un_alias_no_borra_los_demas(
+def test_solo_se_guardan_los_alias_que_se_aceptan(
     cliente: TestClient, cabeceras_admin: dict[str, str], app
 ) -> None:
     ficha = registro(
@@ -126,16 +126,53 @@ def test_aceptar_un_alias_no_borra_los_demas(
     )
     app.state.contenedor.servicio_importacion._cliente = ClienteFalso(ficha)
     cuerpo = _importar(cliente, cabeceras_admin, slug="harry-potter").json()
-    pendiente = next(p for p in cuerpo["pendientes"] if p["campo"] == "alias")
+    pendientes = [p for p in cuerpo["pendientes"] if p["campo"] == "alias"]
+    assert len(pendientes) == 2
 
-    respuesta = cliente.patch(
-        f"/api/v1/reviews/{pendiente['id']}",
+    primero = cliente.patch(
+        f"/api/v1/reviews/{pendientes[0]['id']}",
         json={"accion": "ACEPTAR", "valor": "Neville Longbottom"},
         headers=cabeceras_admin,
     )
 
+    assert primero.status_code == 200, primero.text
+    assert primero.json()["personaje"]["alias"] == ["Neville Longbottom"]
+
+    segundo = cliente.patch(
+        f"/api/v1/reviews/{pendientes[1]['id']}",
+        json={"accion": "ACEPTAR", "valor": "El elegido"},
+        headers=cabeceras_admin,
+    )
+
+    assert segundo.status_code == 200, segundo.text
+    assert segundo.json()["personaje"]["alias"] == ["Neville Longbottom", "El elegido"]
+
+
+def test_aceptar_un_dato_del_perfil_lo_guarda_en_su_campo(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app
+) -> None:
+    ficha = registro(
+        name="Nymphadora Tonks",
+        house="Hufflepuff",
+        species="Humano",
+        blood_status="half-blood",
+        gender="otro",
+    )
+    app.state.contenedor.servicio_importacion._cliente = ClienteFalso(ficha)
+    cuerpo = _importar(cliente, cabeceras_admin, slug="tonks").json()
+    pendiente = next(p for p in cuerpo["pendientes"] if p["campo"] == "genero")
+
+    respuesta = cliente.patch(
+        f"/api/v1/reviews/{pendiente['id']}",
+        json={"accion": "ACEPTAR", "valor": "Femenino"},
+        headers=cabeceras_admin,
+    )
+
     assert respuesta.status_code == 200, respuesta.text
-    assert respuesta.json()["personaje"]["alias"] == ["The Boy Who Lived", "Neville Longbottom"]
+    personaje = respuesta.json()["personaje"]
+    assert personaje["genero"] == "Femenino"
+    assert personaje["especie"] == "Humano"
+    assert personaje["linaje"] == "Mestizo"
 
 
 def test_descartar_no_toca_la_ficha(

@@ -33,6 +33,14 @@ _ROLES = ("Estudiante", "Profesor", "Personal")
 ALIAS_MAXIMO = 10
 ALIAS_LARGO = 60
 DESCRIPCION_MAXIMA = 4000
+# Longitud máxima de cada dato del perfil, la misma que el modelo.
+LIMITES_PERFIL = {
+    "especie": 60,
+    "genero": 40,
+    "linaje": 40,
+    "patronus": 60,
+    "animagus": 60,
+}
 
 
 class ServicioRevision:
@@ -177,6 +185,13 @@ class ServicioRevision:
             varita = varita.model_copy(update={"longitud_cm": round(numero, 1)})
             return PersonajeParche(varita=varita), f"{numero:g}"
 
+        if campo in LIMITES_PERFIL:
+            if len(texto) > LIMITES_PERFIL[campo]:
+                raise validacion(
+                    f"El campo «{campo}» no puede superar los {LIMITES_PERFIL[campo]} caracteres."
+                )
+            return _parche_perfil(campo, texto or None), texto
+
         if campo == "origenId":
             try:
                 UUID(texto)
@@ -186,3 +201,16 @@ class ServicioRevision:
             return PersonajeParche(), texto
 
         raise validacion(f"El campo «{campo}» no se puede normalizar desde aquí.")
+
+
+def _parche_perfil(campo: str, texto: str | None) -> PersonajeParche:
+    """Parche de un dato del perfil, campo a campo y sin construir por nombre."""
+    if campo == "especie":
+        return PersonajeParche(especie=texto)
+    if campo == "genero":
+        return PersonajeParche(genero=texto)
+    if campo == "linaje":
+        return PersonajeParche(linaje=texto)
+    if campo == "patronus":
+        return PersonajeParche(patronus=texto)
+    return PersonajeParche(animagus=texto)

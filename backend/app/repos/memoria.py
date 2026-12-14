@@ -189,6 +189,11 @@ class PersonajesMemoria:
                     "anio_nacimiento",
                     "alias",
                     "varita",
+                    "especie",
+                    "genero",
+                    "linaje",
+                    "patronus",
+                    "animagus",
                     "descripcion",
                 ):
                     if campo in existente.campos_editados and not forzar_origen:

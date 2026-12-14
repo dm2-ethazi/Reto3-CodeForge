@@ -66,21 +66,34 @@ def test_nombre_largo_se_corta_y_avisa() -> None:
     assert campos(resultado)["nombre"].motivo is MotivoRevision.SOBRE_LIMITE
 
 
-def test_alias_separados_por_coma_y_sin_repetir() -> None:
+def test_varios_alias_no_se_guardan_y_se_revisan_uno_a_uno() -> None:
     resultado = normalizar(
         registro(alias_names=["Dumbledore", "El director, Albus", " dumbledore "])
     )
 
     assert resultado.personaje is not None
-    assert resultado.personaje.alias == ["Dumbledore", "El director", "Albus"]
+    assert resultado.personaje.alias == []
+    alias = [p for p in resultado.pendientes if p.campo == "alias"]
+    assert [p.valor_origen for p in alias] == ["Dumbledore", "El director", "Albus"]
+    assert {p.motivo for p in alias} == {MotivoRevision.AMBIGUO}
 
 
-def test_alias_de_mas_se_quedan_en_revision() -> None:
+def test_un_solo_alias_se_guarda_sin_preguntar() -> None:
+    resultado = normalizar(registro(alias_names=["El niño que vivió"]))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.alias == ["El niño que vivió"]
+    assert resultado.pendientes == []
+
+
+def test_muchos_alias_se_quedan_en_revision() -> None:
     resultado = normalizar(registro(alias_names=[f"Alumno {indice}" for indice in range(12)]))
 
     assert resultado.personaje is not None
-    assert len(resultado.personaje.alias) == 10
-    assert campos(resultado)["alias"].motivo is MotivoRevision.SOBRE_LIMITE
+    assert resultado.personaje.alias == []
+    alias = [p for p in resultado.pendientes if p.campo == "alias"]
+    assert len(alias) == 12
+    assert {p.motivo for p in alias} == {MotivoRevision.AMBIGUO}
 
 
 def test_alias_demasiado_largo_no_se_guarda_y_se_revisa() -> None:
@@ -93,6 +106,55 @@ def test_alias_demasiado_largo_no_se_guarda_y_se_revisa() -> None:
     assert pendiente.valor_propuesto is None
 
 
+# --- Perfil: especie, género, linaje, patronus y animago ------------------
+
+
+def test_el_perfil_va_en_campos_separados() -> None:
+    resultado = normalizar(
+        registro(
+            species="Humano",
+            gender="male",
+            blood_status="half-blood",
+            patronus="Ciervo",
+            animagus="Ciervo",
+        )
+    )
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.especie == "Humano"
+    assert resultado.personaje.genero == "Masculino"
+    assert resultado.personaje.linaje == "Mestizo"
+    assert resultado.personaje.patronus == "Ciervo"
+    assert resultado.personaje.animagus == "Ciervo"
+    assert resultado.pendientes == []
+
+
+def test_genero_desconocido_se_revisa() -> None:
+    resultado = normalizar(registro(gender="otro"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.genero is None
+    pendiente = campos(resultado)["genero"]
+    assert pendiente.motivo is MotivoRevision.AMBIGUO
+    assert "Masculino" in pendiente.sugerencias
+
+
+def test_linaje_desconocido_se_revisa() -> None:
+    resultado = normalizar(registro(blood_status="medio gigante"))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.linaje is None
+    assert campos(resultado)["linaje"].motivo is MotivoRevision.AMBIGUO
+
+
+def test_dato_del_perfil_demasiado_largo_se_revisa() -> None:
+    resultado = normalizar(registro(species="x" * 61))
+
+    assert resultado.personaje is not None
+    assert resultado.personaje.especie is None
+    assert campos(resultado)["especie"].motivo is MotivoRevision.SOBRE_LIMITE
+
+
 def test_descripcion_usa_la_de_potterdb_y_quita_html() -> None:
     resultado = normalizar(registro(description="<b>Director</b> de Hogwarts."))
 
@@ -100,12 +162,12 @@ def test_descripcion_usa_la_de_potterdb_y_quita_html() -> None:
     assert resultado.personaje.descripcion == "Director de Hogwarts."
 
 
-def test_descripcion_compuesta_si_no_hay_descripcion() -> None:
+def test_descripcion_compuesta_solo_con_las_fechas() -> None:
     resultado = normalizar(registro(species="Humano", born="1881"))
 
     assert resultado.personaje is not None
-    assert resultado.personaje.descripcion is not None
-    assert "Especie: Humano" in resultado.personaje.descripcion
+    assert resultado.personaje.descripcion == "Nacimiento: 1881"
+    assert resultado.personaje.especie == "Humano"
 
 
 def test_descripcion_larga_se_corta_y_avisa() -> None:

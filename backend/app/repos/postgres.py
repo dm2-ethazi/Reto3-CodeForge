@@ -53,6 +53,7 @@ COLUMNAS = """
     (ubicacion_muggle).longitud AS ubic_longitud,
     (ubicacion_muggle).nombre_lugar AS ubic_nombre,
     retrato_sha, video_sha, autorretrato_sha,
+    especie, genero, linaje, patronus, animagus,
     descripcion, datos_origen, campos_editados, origen_actualizado_en,
     creado_en, actualizado_en
 """
@@ -65,6 +66,11 @@ CAMPOS_EDITABLES = (
     "anio_nacimiento",
     "alias",
     "varita",
+    "especie",
+    "genero",
+    "linaje",
+    "patronus",
+    "animagus",
     "descripcion",
     "ubicacion_muggle",
 )
@@ -113,6 +119,11 @@ def fila_a_personaje(fila: dict[str, Any]) -> Personaje:
         alias=list(fila.get("alias") or []),
         varita=varita,
         ubicacion_muggle=ubicacion,
+        especie=fila.get("especie"),
+        genero=fila.get("genero"),
+        linaje=fila.get("linaje"),
+        patronus=fila.get("patronus"),
+        animagus=fila.get("animagus"),
         descripcion=fila.get("descripcion"),
         medios=Medios(
             retrato=f"/media/{fila['retrato_sha']}" if fila.get("retrato_sha") else None,
@@ -213,8 +224,10 @@ class PersonajesPostgres:
                 f"""
                 INSERT INTO personaje
                     (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
-                     varita, ubicacion_muggle, descripcion, datos_origen)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::tipo_varita, %s::tipo_ubicacion, %s, %s)
+                     varita, ubicacion_muggle, especie, genero, linaje, patronus,
+                     animagus, descripcion, datos_origen)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::tipo_varita, %s::tipo_ubicacion,
+                        %s, %s, %s, %s, %s, %s, %s)
                 RETURNING {COLUMNAS}
                 """,
                 (
@@ -228,6 +241,11 @@ class PersonajesPostgres:
                     personaje.alias,
                     _varita_param(personaje.varita),
                     _ubicacion_param(personaje.ubicacion_muggle),
+                    personaje.especie,
+                    personaje.genero,
+                    personaje.linaje,
+                    personaje.patronus,
+                    personaje.animagus,
                     personaje.descripcion,
                     Jsonb(personaje.datos_origen),
                 ),
@@ -326,7 +344,20 @@ class PersonajesPostgres:
         ``forzar_origen``. Los medios y la ubicación no se tocan aquí: la
         importación solo rellena el retrato cuando está vacío.
         """
-        campos = ("nombre", "casa", "rol", "anio_nacimiento", "alias", "varita", "descripcion")
+        campos = (
+            "nombre",
+            "casa",
+            "rol",
+            "anio_nacimiento",
+            "alias",
+            "varita",
+            "especie",
+            "genero",
+            "linaje",
+            "patronus",
+            "animagus",
+            "descripcion",
+        )
         with self._conexion() as conexion:
             previo = conexion.execute(
                 "SELECT campos_editados FROM personaje WHERE slug = %s", (personaje.slug,)
@@ -357,10 +388,12 @@ class PersonajesPostgres:
                 f"""
                 INSERT INTO personaje
                     (id, slug, nombre, casa, rol, anio_nacimiento, origen_id, alias,
-                     varita, descripcion, datos_origen, origen_actualizado_en)
+                     varita, especie, genero, linaje, patronus, animagus,
+                     descripcion, datos_origen, origen_actualizado_en)
                 VALUES (%(id)s, %(slug)s, %(nombre)s, %(casa)s, %(rol)s,
                         %(anio_nacimiento)s, %(origen_id)s, %(alias)s,
-                        %(varita)s::tipo_varita, %(descripcion)s, %(datos_origen)s, now())
+                        %(varita)s::tipo_varita, %(especie)s, %(genero)s, %(linaje)s,
+                        %(patronus)s, %(animagus)s, %(descripcion)s, %(datos_origen)s, now())
                 ON CONFLICT (slug) DO UPDATE SET
                     {', '.join(actualizaciones)},
                     datos_origen = EXCLUDED.datos_origen,
@@ -381,6 +414,11 @@ class PersonajesPostgres:
                     "origen_id": personaje.origen_id,
                     "alias": personaje.alias,
                     "varita": _varita_param(personaje.varita),
+                    "especie": personaje.especie,
+                    "genero": personaje.genero,
+                    "linaje": personaje.linaje,
+                    "patronus": personaje.patronus,
+                    "animagus": personaje.animagus,
                     "descripcion": personaje.descripcion,
                     "datos_origen": Jsonb(personaje.datos_origen),
                     "forzar": forzar_origen,

@@ -120,6 +120,12 @@ class Personaje(ModeloAnuario):
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
+    # Perfil: cada dato de PotterDB en su campo, no dentro de la descripción.
+    especie: str | None = Field(default=None, max_length=60)
+    genero: str | None = Field(default=None, max_length=40)
+    linaje: str | None = Field(default=None, max_length=40)
+    patronus: str | None = Field(default=None, max_length=60)
+    animagus: str | None = Field(default=None, max_length=60)
     descripcion: str | None = None
     # Trazabilidad: identificador de la ficha original en PotterDB.
     origen_id: UUID | None = None
@@ -184,6 +190,11 @@ class PersonajeAlta(ModeloAnuario):
     alias: list[str] = Field(default_factory=list)
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
+    especie: str | None = Field(default=None, max_length=60)
+    genero: str | None = Field(default=None, max_length=40)
+    linaje: str | None = Field(default=None, max_length=40)
+    patronus: str | None = Field(default=None, max_length=60)
+    animagus: str | None = Field(default=None, max_length=60)
     descripcion: str | None = None
 
 
@@ -197,6 +208,11 @@ class PersonajeParche(ModeloAnuario):
     alias: list[str] | None = None
     varita: Varita | None = None
     ubicacion_muggle: UbicacionMuggle | None = None
+    especie: str | None = Field(default=None, max_length=60)
+    genero: str | None = Field(default=None, max_length=40)
+    linaje: str | None = Field(default=None, max_length=40)
+    patronus: str | None = Field(default=None, max_length=60)
+    animagus: str | None = Field(default=None, max_length=60)
     descripcion: str | None = None
 
 
@@ -369,6 +385,8 @@ class ImportacionResultado(ModeloAnuario):
     reutilizados: int = 0
     descartados: int = 0
     origen: str = "potterdb"
+    # Fichas que ya existían con campos editados a mano y no se pisaron.
+    editados: int = 0
     candidatos: list[Candidato] | None = None
     pendientes: list[RevisionResumen] = Field(default_factory=list)
     # Ficha resultante: el cliente la abre sin tener que buscarla otra vez.

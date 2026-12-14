@@ -149,6 +149,11 @@ class ServicioPersonajes:
             alias=normalizar_alias(alta.alias),
             varita=alta.varita if alta.varita and alta.varita.util() else None,
             ubicacion_muggle=alta.ubicacion_muggle,
+            especie=alta.especie,
+            genero=alta.genero,
+            linaje=alta.linaje,
+            patronus=alta.patronus,
+            animagus=alta.animagus,
             descripcion=alta.descripcion,
         )
         creado = self._repositorio.insertar(personaje)
