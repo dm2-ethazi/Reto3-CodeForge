@@ -102,6 +102,41 @@ def test_aceptar_sin_valor_usa_la_propuesta(
     assert respuesta.json()["personaje"]["anioNacimiento"] == 1926
 
 
+def test_un_rango_de_anios_se_rechaza_con_un_mensaje_claro(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app
+) -> None:
+    cuerpo = _importar_con_dudas(cliente, cabeceras_admin, app)
+    anio = next(p for p in cuerpo["pendientes"] if p["campo"] == "anioNacimiento")
+
+    respuesta = cliente.patch(
+        f"/api/v1/reviews/{anio['id']}",
+        json={
+            "accion": "ACEPTAR",
+            "valor": "Between 1 September 1883 and 31 August 1884",
+        },
+        headers=cabeceras_admin,
+    )
+
+    assert respuesta.status_code == 422
+    assert "un solo año" in respuesta.json()["mensaje"]
+
+
+def test_el_anio_sale_de_una_fecha_completa(
+    cliente: TestClient, cabeceras_admin: dict[str, str], app
+) -> None:
+    cuerpo = _importar_con_dudas(cliente, cabeceras_admin, app)
+    anio = next(p for p in cuerpo["pendientes"] if p["campo"] == "anioNacimiento")
+
+    respuesta = cliente.patch(
+        f"/api/v1/reviews/{anio['id']}",
+        json={"accion": "ACEPTAR", "valor": "31 July 1926"},
+        headers=cabeceras_admin,
+    )
+
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.json()["personaje"]["anioNacimiento"] == 1926
+
+
 def test_un_valor_invalido_no_se_acepta(
     cliente: TestClient, cabeceras_admin: dict[str, str], app
 ) -> None:

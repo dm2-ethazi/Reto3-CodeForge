@@ -8,6 +8,7 @@ persona) y se aplica al personaje con las mismas reglas que el resto de la API.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from uuid import UUID
 
@@ -133,13 +134,23 @@ class ServicioRevision:
         if campo == "anioNacimiento":
             if not texto:
                 return PersonajeParche(anio_nacimiento=None), ""
-            try:
-                anio = int(texto)
-            except ValueError as exc:
-                raise validacion("El año de nacimiento debe estar entre 1000 y 2026.") from exc
-            if not 1000 <= anio <= 2026:
+            # PotterDB mezcla fechas y rangos: se leen las cifras de cuatro
+            # dígitos y, si hay más de un año, la persona tiene que elegir uno.
+            anios = sorted(
+                {
+                    int(trozo)
+                    for trozo in re.findall(r"\d{4}", texto)
+                    if 1000 <= int(trozo) <= 2026
+                }
+            )
+            if len(anios) > 1:
+                raise validacion(
+                    "El año de nacimiento guarda un solo año: elige uno, por ejemplo "
+                    f"{anios[0]}."
+                )
+            if not anios:
                 raise validacion("El año de nacimiento debe estar entre 1000 y 2026.")
-            return PersonajeParche(anio_nacimiento=anio), str(anio)
+            return PersonajeParche(anio_nacimiento=anios[0]), str(anios[0])
 
         if campo == "fechaNacimiento":
             if not texto:
