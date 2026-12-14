@@ -103,6 +103,7 @@ class EditorialServicioTest {
     private static Personaje personaje() {
         return new Personaje(UUID.fromString("84d9e815-947c-45be-9670-0bd4aad9748e"),
                 "albus-dumbledore", "Albus Dumbledore", Casa.GRYFFINDOR, "Director", List.of(),
-                null, null, null, Medios.oVacios(null), null, null, null);
+                null, null, null, null, null, null, null, null, null, null, Medios.oVacios(null), null, null,
+                null);
     }
 }

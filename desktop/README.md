@@ -53,6 +53,10 @@ nocturna, el cuerpo claro y el pie con la nota y las acciones.
   orden y paginación; ficha con medios, ubicación y editorial.
 - **Escrituras:** alta, edición por diferencias, ubicación muggle, autorretrato,
   vídeo, borrado e importación acotada desde PotterDB.
+- **Revisión de datos dudosos:** lo que PotterDB no entrega en la forma del
+  contrato no bloquea la importación. La ficha entra y el valor queda pendiente;
+  el diálogo de revisión pide normalizarlo (`Normalizar`) o dejarlo fuera del
+  campo (`No normalizar`) con un `PATCH /reviews/{id}`.
 - **Informe:** recuentos y barras por casa de `/informes/anuario` en un diálogo,
   con PDF compuesto por la plantilla JasperReports y CSV del listado filtrado.
 - **Caché `.anu`:** sobre MessagePack guardado byte a byte, con la huella

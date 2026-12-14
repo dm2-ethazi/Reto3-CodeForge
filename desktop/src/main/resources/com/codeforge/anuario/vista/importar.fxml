@@ -69,6 +69,10 @@
   <HBox spacing="10" alignment="CENTER_RIGHT">
     <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
                        visible="false" managed="false"/>
+    <Button fx:id="revisar" styleClass="boton-secundario" text="%importar.revisar"
+            accessibleText="%importar.revisar" disable="true"
+            accessibleHelp="Abre los datos que PotterDB no encajaba para normalizarlos o descartarlos."
+            onAction="#revisarPendientes"/>
     <Region HBox.hgrow="ALWAYS"/>
     <Button fx:id="importarElegido" styleClass="boton-secundario" text="%importar.elegir"
             accessibleText="Importar la coincidencia elegida" onAction="#importarCandidato"/>

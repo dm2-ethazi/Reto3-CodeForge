@@ -7,6 +7,7 @@ import com.codeforge.anuario.modelo.FiltroPersonajes;
 import com.codeforge.anuario.modelo.ImportacionResultado;
 import com.codeforge.anuario.modelo.ImportacionSolicitud;
 import com.codeforge.anuario.modelo.Personaje;
+import com.codeforge.anuario.modelo.RevisionAplicada;
 import com.codeforge.anuario.modelo.UbicacionMuggle;
 import com.codeforge.anuario.modelo.Varita;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -143,6 +144,21 @@ public final class FichaServicio {
     }
 
     /**
+     * Resuelve un dato dudoso de una importación.
+     *
+     * @param revision identificador del pendiente
+     * @param accion   {@code ACEPTAR} o {@code DESCARTAR}
+     * @param valor    valor normalizado, o {@code null} al descartar
+     * @return pendiente cerrado y ficha tocada
+     * @throws ExcepcionConexion si el servidor no responde
+     * @throws ErrorApi          si falta permiso, el valor no vale o ya se revisó
+     */
+    public RevisionAplicada revisar(UUID revision, String accion, String valor)
+            throws ExcepcionConexion, ErrorApi {
+        return api.revisar(revision, accion, valor);
+    }
+
+    /**
      * Exporta el catálogo filtrado a CSV.
      *
      * @param filtro filtros activos del listado
@@ -180,9 +196,6 @@ public final class FichaServicio {
         if (datos.ubicacion() != null) {
             nodo.set("ubicacionMuggle", ubicacion(datos.ubicacion()));
         }
-        if (datos.descripcion() != null) {
-            nodo.put("descripcion", datos.descripcion());
-        }
         return nodo;
     }
 
@@ -211,13 +224,6 @@ public final class FichaServicio {
         if (!original.alias().equals(nuevos.alias())) {
             ArrayNode alias = nodo.putArray("alias");
             nuevos.alias().forEach(alias::add);
-        }
-        if (!Objects.equals(original.descripcion(), nuevos.descripcion())) {
-            if (nuevos.descripcion() == null) {
-                nodo.putNull("descripcion");
-            } else {
-                nodo.put("descripcion", nuevos.descripcion());
-            }
         }
         if (!varitaIgual(original.varita(), nuevos.varita())) {
             if (nuevos.tieneVarita()) {

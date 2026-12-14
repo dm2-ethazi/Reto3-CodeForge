@@ -481,7 +481,7 @@ class CapturaAnuarioTest {
     private static Personaje conAutorretrato() {
         return new Personaje(UUID.fromString("66666666-6666-6666-6666-666666666666"),
                 "ivan", "Iván", Casa.SIN_CASA, "Practicante", List.of(),
-                null, null, "Autorretrato subido desde Medios.",
+                null, null, null, null, null, null, null, null, null, null,
                 new Medios(null, null, "/media/retrato-demo"),
                 Instant.parse("2026-11-27T10:00:00Z"), Instant.parse("2026-11-27T10:00:00Z"), null);
     }
@@ -495,7 +495,7 @@ class CapturaAnuarioTest {
         return new Personaje(UUID.fromString("11111111-1111-1111-1111-111111111111"),
                 "minerva-mcgonagall", "Minerva McGonagall", Casa.GRYFFINDOR,
                 "Profesora de Transformaciones", List.of("McGonagall"),
-                null, null, "Profesora de Transformaciones en Hogwarts.",
+                null, null, null, null, null, null, null, null, null, null,
                 new Medios(null, null, null),
                 Instant.parse("2026-11-24T10:00:00Z"), Instant.parse("2026-11-24T10:00:00Z"), null);
     }

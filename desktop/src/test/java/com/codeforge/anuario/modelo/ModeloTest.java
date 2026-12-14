@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,16 +27,23 @@ class ModeloTest {
      */
     @Test
     void resumeLaImportacion() {
-        ImportacionResultado vacio = new ImportacionResultado(0, 0, 0, 0, 0, "PotterDB", null);
+        ImportacionResultado vacio = new ImportacionResultado(0, 0, 0, 0, 0, "PotterDB", 0, null,
+                null, null);
         assertEquals("Sin cambios.", vacio.resumen());
         assertFalse(vacio.hayCandidatos());
+        assertFalse(vacio.hayPendientes());
         assertEquals(List.of(), vacio.candidatos());
+        assertEquals(List.of(), vacio.pendientes());
 
-        ImportacionResultado lleno = new ImportacionResultado(1, 2, 0, 3, 4, "PotterDB",
-                List.of(new ImportacionResultado.Candidato("albus-dumbledore", "Albus Dumbledore")));
+        ImportacionResultado lleno = new ImportacionResultado(1, 2, 0, 3, 4, "PotterDB", 1,
+                List.of(new ImportacionResultado.Candidato("albus-dumbledore", "Albus Dumbledore")),
+                List.of(new PendienteRevision(UUID.randomUUID(), "alias", "Neville Longbottom",
+                        null, "SOBRE_LIMITE", List.of(), "PENDIENTE")), null);
         assertEquals("1 importado · 2 actualizados · 3 medios reutilizados · 4 descartados",
                 lleno.resumen());
         assertTrue(lleno.hayCandidatos());
+        assertTrue(lleno.hayPendientes());
+        assertEquals("SOBRE_LIMITE", lleno.pendientes().get(0).motivo());
         assertEquals("Albus Dumbledore  ·  albus-dumbledore", lleno.candidatos().get(0).toString());
     }
 
@@ -120,11 +128,11 @@ class ModeloTest {
     @Test
     void validaLaFichaCompleta() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Personaje(null, "x", " ", Casa.SIN_CASA, null, null, null, null, null,
-                        null, null, null, null));
+                () -> new Personaje(null, "x", " ", Casa.SIN_CASA, null, null, null, null,
+                        null, null, null, null, null, null, null, null, null, null, null, null));
 
         Personaje ficha = new Personaje(null, "dobby", "Dobby", null, null, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null);
         assertEquals(Casa.SIN_CASA, ficha.casa());
         assertEquals(List.of(), ficha.alias());
         assertEquals(Medios.oVacios(null), ficha.medios());

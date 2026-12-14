@@ -15,7 +15,6 @@ import java.util.List;
  * @param casa        casa del personaje
  * @param rol         cargo o papel, puede ser nulo
  * @param alias       otras formas de nombrarlo
- * @param descripcion resumen libre, puede ser nulo
  * @param madera      madera de la varita, puede ser nula
  * @param nucleo      núcleo de la varita, puede ser nulo
  * @param longitudCm  longitud de la varita, puede ser nula
@@ -27,7 +26,6 @@ public record DatosFicha(
         Casa casa,
         String rol,
         List<String> alias,
-        String descripcion,
         String madera,
         String nucleo,
         Double longitudCm,
@@ -42,7 +40,6 @@ public record DatosFicha(
         casa = casa == null ? Casa.SIN_CASA : casa;
         rol = rol == null || rol.isBlank() ? null : rol.trim();
         alias = alias == null ? List.of() : List.copyOf(alias);
-        descripcion = descripcion == null || descripcion.isBlank() ? null : descripcion.trim();
         madera = madera == null || madera.isBlank() ? null : madera.trim();
         nucleo = nucleo == null || nucleo.isBlank() ? null : nucleo.trim();
     }
@@ -53,7 +50,7 @@ public record DatosFicha(
      * @return formulario inicial
      */
     public static DatosFicha nueva() {
-        return new DatosFicha(null, null, Casa.SIN_CASA, null, List.of(), null, null, null, null, null);
+        return new DatosFicha(null, null, Casa.SIN_CASA, null, List.of(), null, null, null, null);
     }
 
     /**
@@ -70,7 +67,6 @@ public record DatosFicha(
                 personaje.casa(),
                 personaje.rol(),
                 personaje.alias(),
-                personaje.descripcion(),
                 varita == null ? null : varita.madera(),
                 varita == null ? null : varita.nucleo(),
                 varita == null ? null : varita.longitudCm(),

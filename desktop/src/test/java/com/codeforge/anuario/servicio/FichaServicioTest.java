@@ -42,7 +42,7 @@ class FichaServicioTest {
     @Test
     void elAltaIncluyeTodosLosDatos() {
         DatosFicha datos = new DatosFicha("Albus Dumbledore", "albus-dumbledore", Casa.GRYFFINDOR, "Director",
-                List.of("Dumbledore", "El director"), "Director de Hogwarts",
+                List.of("Dumbledore", "El director"),
                 "Sauco", "Pluma de fénix", 38.0, new UbicacionMuggle(51.75, -1.25, "The Eagle and Child"));
 
         JsonNode cuerpo = servicio.alta(datos);
@@ -55,7 +55,7 @@ class FichaServicioTest {
         assertEquals("Sauco", cuerpo.get("varita").get("madera").asText());
         assertEquals(38.0, cuerpo.get("varita").get("longitudCm").asDouble());
         assertEquals("The Eagle and Child", cuerpo.get("ubicacionMuggle").get("nombreLugar").asText());
-        assertEquals("Director de Hogwarts", cuerpo.get("descripcion").asText());
+        assertFalse(cuerpo.has("descripcion"));
     }
 
     /**
@@ -64,14 +64,14 @@ class FichaServicioTest {
     @Test
     void elParcheLlevaSoloLoQueCambia() {
         DatosFicha original = datos();
-        DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(), original.rol(),
-                original.alias(), "Otra descripción.", original.madera(), original.nucleo(),
+        DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(),
+                "Director de Hogwarts", original.alias(), original.madera(), original.nucleo(),
                 original.longitudCm(), original.ubicacion());
 
         JsonNode parche = servicio.parche(original, nuevos);
 
         assertEquals(1, parche.size(), parche.toString());
-        assertEquals("Otra descripción.", parche.get("descripcion").asText());
+        assertEquals("Director de Hogwarts", parche.get("rol").asText());
     }
 
     /**
@@ -81,7 +81,7 @@ class FichaServicioTest {
     void vaciarElRolSeEnviaComoNulo() {
         DatosFicha original = datos();
         DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(), null,
-                original.alias(), original.descripcion(), original.madera(), original.nucleo(),
+                original.alias(), original.madera(), original.nucleo(),
                 original.longitudCm(), original.ubicacion());
 
         JsonNode parche = servicio.parche(original, nuevos);
@@ -97,7 +97,7 @@ class FichaServicioTest {
     void quitarLaVaritaSeEnviaComoNulo() {
         DatosFicha original = datos();
         DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(), original.rol(),
-                original.alias(), original.descripcion(), null, null, null, original.ubicacion());
+                original.alias(), null, null, null, original.ubicacion());
 
         JsonNode parche = servicio.parche(original, nuevos);
 
@@ -137,7 +137,7 @@ class FichaServicioTest {
     @Test
     void elAltaMinimaOmiteLosCamposVacios() {
         DatosFicha datos = new DatosFicha("Dobby", null, Casa.SIN_CASA, null, List.of(),
-                null, null, null, null, null);
+                null, null, null, null);
 
         JsonNode cuerpo = servicio.alta(datos);
 
@@ -149,20 +149,19 @@ class FichaServicioTest {
     }
 
     /**
-     * El parche cubre casa, alias, descripción, varita y ubicación vacías.
+     * El parche cubre casa, alias, varita y ubicación vacías.
      */
     @Test
     void elParcheCubreTodosLosCampos() {
         DatosFicha original = datos();
         DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), Casa.SLYTHERIN,
-                original.rol(), List.of("Albus"), null, null, null, null, null);
+                original.rol(), List.of("Albus"), null, null, null, null);
 
         JsonNode parche = servicio.parche(original, nuevos);
 
-        assertEquals(5, parche.size(), parche.toString());
+        assertEquals(4, parche.size(), parche.toString());
         assertEquals("Slytherin", parche.get("casa").asText());
         assertEquals(1, parche.get("alias").size());
-        assertTrue(parche.get("descripcion").isNull());
         assertTrue(parche.get("varita").isNull());
         assertTrue(parche.get("ubicacionMuggle").isNull());
     }
@@ -174,7 +173,7 @@ class FichaServicioTest {
     void elParcheIncluyeLaVaritaCambiada() {
         DatosFicha original = datos();
         DatosFicha nuevos = new DatosFicha(original.nombre(), original.slug(), original.casa(), original.rol(),
-                original.alias(), original.descripcion(), original.madera(), original.nucleo(), 39.0,
+                original.alias(), original.madera(), original.nucleo(), 39.0,
                 original.ubicacion());
 
         JsonNode parche = servicio.parche(original, nuevos);
@@ -193,7 +192,7 @@ class FichaServicioTest {
     void actualizarEnviaElParche() throws Exception {
         DatosFicha original = datos();
         DatosFicha nuevos = new DatosFicha("Albus Percival Wulfric Brian Dumbledore", original.slug(),
-                original.casa(), original.rol(), original.alias(), original.descripcion(),
+                original.casa(), original.rol(), original.alias(),
                 original.madera(), original.nucleo(), original.longitudCm(), original.ubicacion());
         UUID id = UUID.fromString("84d9e815-947c-45be-9670-0bd4aad9748e");
         try (SoporteHttp servidor = new SoporteHttp()) {
@@ -217,7 +216,7 @@ class FichaServicioTest {
      */
     private static DatosFicha datos() {
         return new DatosFicha("Albus Dumbledore", "albus-dumbledore", Casa.GRYFFINDOR, "Director",
-                List.of("Dumbledore", "El director"), "Director de Hogwarts",
+                List.of("Dumbledore", "El director"),
                 "Sauco", "Pluma de fénix", 38.0, new UbicacionMuggle(51.75, -1.25, "The Eagle and Child"));
     }
 

@@ -63,6 +63,7 @@ class DetalleListadoServicioTest {
 
     private static Personaje ficha(UUID id) {
         return new Personaje(id, "slug", "Nombre", Casa.GRYFFINDOR, "Rol", List.of(),
-                null, null, null, Medios.VACIOS, Instant.now(), Instant.now(), null);
+                null, null, null, null, null, null, null, null, null, null, Medios.VACIOS, Instant.now(),
+                Instant.now(), null);
     }
 }

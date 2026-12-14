@@ -3,6 +3,7 @@ package com.codeforge.anuario.modelo;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,7 +22,14 @@ import java.util.UUID;
  * @param alias           otras formas de nombrarlo
  * @param varita          varita, puede faltar
  * @param ubicacionMuggle lugar favorito, puede faltar
- * @param descripcion     resumen libre
+ * @param especie         especie, si el origen la trae
+ * @param genero          género en su forma canónica
+ * @param linaje          linaje en su forma canónica
+ * @param patronus        forma del patronus
+ * @param animagus        forma de animago
+ * @param fechaNacimiento fecha completa, si el origen la trae
+ * @param lugarNacimiento lugar de nacimiento normalizado
+ * @param paisNacimiento  país de nacimiento en su forma canónica
  * @param medios          referencias de retrato, vídeo y autorretrato
  * @param creadoEn        alta en el catálogo
  * @param actualizadoEn   último cambio
@@ -37,7 +45,14 @@ public record Personaje(
         List<String> alias,
         Varita varita,
         UbicacionMuggle ubicacionMuggle,
-        String descripcion,
+        String especie,
+        String genero,
+        String linaje,
+        String patronus,
+        String animagus,
+        LocalDate fechaNacimiento,
+        String lugarNacimiento,
+        String paisNacimiento,
         Medios medios,
         Instant creadoEn,
         Instant actualizadoEn,

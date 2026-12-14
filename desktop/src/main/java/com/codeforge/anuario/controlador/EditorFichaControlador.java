@@ -66,7 +66,6 @@ public final class EditorFichaControlador {
     @FXML private ComboBox<Casa> casa;
     @FXML private TextField alias;
     @FXML private FlowPane etiquetasAlias;
-    @FXML private TextArea descripcion;
     @FXML private TextField madera;
     @FXML private TextField nucleo;
     @FXML private TextField varitaLongitud;
@@ -116,7 +115,6 @@ public final class EditorFichaControlador {
             nombre.textProperty().addListener((observable, viejo, nuevo) -> slug.setText(slugDe(nuevo)));
             slug.setText(slugDe(inicial.nombre()));
         }
-        descripcion.setText(inicial.descripcion());
         madera.setText(inicial.madera());
         nucleo.setText(inicial.nucleo());
         varitaLongitud.setText(numero(inicial.longitudCm()));
@@ -200,7 +198,6 @@ public final class EditorFichaControlador {
                 casa.getValue(),
                 rol.getText(),
                 List.copyOf(aliasActuales),
-                descripcion.getText(),
                 madera.getText(),
                 nucleo.getText(),
                 longitud,
