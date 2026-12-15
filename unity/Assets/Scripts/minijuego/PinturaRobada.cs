@@ -13,16 +13,25 @@ public class PinturaRobada : MonoBehaviour
     [SerializeField] private CuadroInteractuable cuadroOriginal;
 
     [Header("Absorcion")]
-    [SerializeField] private float distanciaAbsorcion = 0.8f;
+    [SerializeField] private float distanciaAbsorcion = 0f;
     [SerializeField] private float alturaAbsorcion = 0f;
 
     private Coroutine corrutinaAura;
+    private Coroutine corrutinaAtraccion;
+
     private bool siendoAtraida;
     private bool accioActivo;
+
     private float tiempoRestanteRevelio;
+
+    private Collider[] collidersPergamino;
+    private Rigidbody rb;
 
     private void Awake()
     {
+        collidersPergamino = GetComponentsInChildren<Collider>();
+        rb = GetComponent<Rigidbody>();
+
         if (aura != null)
             aura.SetActive(false);
 
@@ -63,7 +72,9 @@ public class PinturaRobada : MonoBehaviour
             yield return null;
         }
 
-        aura.SetActive(false);
+        if (aura != null)
+            aura.SetActive(false);
+
         corrutinaAura = null;
     }
 
@@ -93,8 +104,11 @@ public class PinturaRobada : MonoBehaviour
                 auraAccio.SetActive(false);
 
             // Revelio vuelve si todavía tiene tiempo.
-            if (aura != null && tiempoRestanteRevelio > 0f)
+            if (aura != null &&
+                tiempoRestanteRevelio > 0f)
+            {
                 aura.SetActive(true);
+            }
         }
     }
 
@@ -107,12 +121,24 @@ public class PinturaRobada : MonoBehaviour
     // ATRACCION DE ACCIO
     // =================================
 
-    public void AtraerHacia(Transform puntoAbsorcion, float velocidad)
+    public void AtraerHacia(
+        Transform puntoAbsorcion,
+        float velocidad)
     {
         if (siendoAtraida || puntoAbsorcion == null)
             return;
 
         siendoAtraida = true;
+
+        // Desactivar el efecto de flotacion.
+        FlotarPintura flotacion =
+            GetComponent<FlotarPintura>();
+
+        if (flotacion != null)
+        {
+            flotacion.DetenerFlotacion();
+        }
+
         accioActivo = false;
         tiempoRestanteRevelio = 0f;
 
@@ -128,22 +154,28 @@ public class PinturaRobada : MonoBehaviour
         if (auraAccio != null)
             auraAccio.SetActive(false);
 
-        Rigidbody rb = GetComponent<Rigidbody>();
-
+        // Desactivar la fisica mientras vuela.
         if (rb != null)
         {
             rb.isKinematic = true;
             rb.useGravity = false;
         }
 
-        Collider[] colliders =
-            GetComponentsInChildren<Collider>();
+        // Desactivar todos los colliders del pergamino.
+        if (collidersPergamino != null)
+        {
+            foreach (Collider col in collidersPergamino)
+            {
+                if (col != null)
+                    col.enabled = false;
+            }
+        }
 
-        foreach (Collider col in colliders)
-            col.enabled = false;
-
-        StartCoroutine(
-            MoverHaciaAbsorcion(puntoAbsorcion, velocidad)
+        corrutinaAtraccion = StartCoroutine(
+            MoverHaciaAbsorcion(
+                puntoAbsorcion,
+                Mathf.Max(velocidad, 0.1f)
+            )
         );
     }
 
@@ -153,13 +185,11 @@ public class PinturaRobada : MonoBehaviour
     {
         while (puntoAbsorcion != null)
         {
-            Vector3 destino = puntoAbsorcion.TransformPoint(
-                new Vector3(
-                    0f,
-                    alturaAbsorcion,
-                    -distanciaAbsorcion
-                )
-            );
+            // El destino es exactamente el punto asignado.
+            Vector3 destino = puntoAbsorcion.position;
+
+            if (alturaAbsorcion != 0f)
+                destino += puntoAbsorcion.up * alturaAbsorcion;
 
             transform.position = Vector3.MoveTowards(
                 transform.position,
@@ -169,7 +199,7 @@ public class PinturaRobada : MonoBehaviour
 
             if (Vector3.Distance(
                 transform.position,
-                destino) <= 0.1f)
+                destino) <= 0.05f)
             {
                 break;
             }
@@ -178,10 +208,10 @@ public class PinturaRobada : MonoBehaviour
         }
 
         if (puntoAbsorcion == null)
+        {
+            siendoAtraida = false;
             yield break;
-
-        // El pergamino desaparece al ser recogido.
-        gameObject.SetActive(false);
+        }
 
         // Restaurar el cuadro original.
         if (cuadroOriginal != null)
@@ -199,6 +229,9 @@ public class PinturaRobada : MonoBehaviour
                 "No se ha asignado el cuadro original de " + name
             );
         }
+
+        // El pergamino desaparece al ser recogido.
+        gameObject.SetActive(false);
     }
 
     // =================================

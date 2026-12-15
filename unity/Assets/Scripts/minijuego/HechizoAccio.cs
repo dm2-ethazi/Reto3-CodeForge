@@ -38,29 +38,46 @@ public class HechizoAccio : MonoBehaviour
             camaraJugador.transform.forward
         );
 
-        if (Physics.Raycast(
+        // RaycastAll permite encontrar pergaminos aunque haya
+        // paredes u otros objetos delante.
+        RaycastHit[] impactos = Physics.RaycastAll(
             rayo,
-            out RaycastHit impacto,
-            distanciaMaxima))
+            distanciaMaxima,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Collide
+        );
+
+        System.Array.Sort(
+            impactos,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        foreach (RaycastHit impacto in impactos)
         {
-            nuevaPintura =
+            PinturaRobada pintura =
                 impacto.collider.GetComponentInParent<PinturaRobada>();
 
-            if (nuevaPintura != null &&
-                nuevaPintura.EstaSiendoAtraida())
-            {
-                nuevaPintura = null;
-            }
+            if (pintura == null)
+                continue;
+
+            if (pintura.EstaSiendoAtraida())
+                continue;
+
+            nuevaPintura = pintura;
+            break;
         }
 
+        // Si seguimos mirando el mismo pergamino, no hacemos nada.
         if (pinturaMirada == nuevaPintura)
             return;
 
+        // Apagar el aura del pergamino anterior.
         if (pinturaMirada != null)
             pinturaMirada.MostrarAuraAccio(false);
 
         pinturaMirada = nuevaPintura;
 
+        // Activar el aura del nuevo pergamino.
         if (pinturaMirada != null)
             pinturaMirada.MostrarAuraAccio(true);
     }

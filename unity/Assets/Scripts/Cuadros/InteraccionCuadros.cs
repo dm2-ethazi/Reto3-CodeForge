@@ -12,6 +12,9 @@ public class InteraccionCuadros : MonoBehaviour
     public PlayerMovement movimientoJugador;
     public ApiAnuario api;
 
+    [Header("Mirilla")]
+    public GameObject mirilla;
+
     [Header("Indicador de interaccion")]
     public GameObject indicadorInteraccion;
     public GameObject teclaE;
@@ -48,12 +51,12 @@ public class InteraccionCuadros : MonoBehaviour
     private Texture2D texturaActual;
     private Sprite spriteActual;
 
-    // Ruta de la fotografia obtenida durante la busqueda.
     private string rutaRetratoPendiente;
 
     private void Start()
     {
         MostrarIndicador(false);
+        MostrarTecla(false);
 
         if (panelFicha != null)
             panelFicha.SetActive(false);
@@ -109,6 +112,18 @@ public class InteraccionCuadros : MonoBehaviour
                 continue;
             }
 
+            // Si el objeto más cercano es un NPC,
+            // dejamos que InteraccionNPCs gestione el indicador.
+            NPCInteractuable npc =
+                impacto.collider.GetComponentInParent<NPCInteractuable>();
+
+            if (npc != null)
+            {
+                CambiarCuadroActual(null);
+                return;
+            }
+
+            // Comprobamos si es un cuadro.
             CuadroInteractuable cuadro =
                 impacto.collider.GetComponentInParent<CuadroInteractuable>();
 
@@ -118,8 +133,7 @@ public class InteraccionCuadros : MonoBehaviour
                 return;
             }
 
-            CambiarCuadroActual(null);
-            return;
+            // Si es otro collider, seguimos buscando.
         }
 
         CambiarCuadroActual(null);
@@ -139,7 +153,8 @@ public class InteraccionCuadros : MonoBehaviour
         {
             cuadroActual.Resaltar();
 
-            textoInteraccion.text = "Examinar retrato";
+            if (textoInteraccion != null)
+                textoInteraccion.text = "Examinar retrato";
 
             MostrarIndicador(true);
             MostrarTecla(true);
@@ -147,6 +162,7 @@ public class InteraccionCuadros : MonoBehaviour
         else
         {
             MostrarIndicador(false);
+            MostrarTecla(false);
         }
     }
 
@@ -189,7 +205,9 @@ public class InteraccionCuadros : MonoBehaviour
 
         if (cuadroActual.estaRobado)
         {
-            textoInteraccion.text = "Este cuadro ha sido robado";
+            if (textoInteraccion != null)
+                textoInteraccion.text = "Este cuadro ha sido robado";
+
             MostrarTecla(false);
             return;
         }
@@ -214,7 +232,8 @@ public class InteraccionCuadros : MonoBehaviour
         MostrarTecla(false);
         MostrarIndicador(true);
 
-        textoInteraccion.text = "Buscando personaje...";
+        if (textoInteraccion != null)
+            textoInteraccion.text = "Buscando personaje...";
 
         Debug.Log("[Anuario] Buscando personaje: " + nombre);
 
@@ -279,7 +298,6 @@ public class InteraccionCuadros : MonoBehaviour
             return;
         }
 
-        // Guardamos la ruta del retrato antes de consultar el detalle.
         rutaRetratoPendiente =
             personajeEncontrado["retrato"]?.ToString();
 
@@ -296,7 +314,8 @@ public class InteraccionCuadros : MonoBehaviour
             return;
         }
 
-        textoInteraccion.text = "Cargando ficha...";
+        if (textoInteraccion != null)
+            textoInteraccion.text = "Cargando ficha...";
 
         Debug.Log("[Anuario] ID encontrado: " + id);
 
@@ -320,12 +339,8 @@ public class InteraccionCuadros : MonoBehaviour
         }
 
         textoNombre.text = LeerCampo(datos, "nombre");
-
-        textoCasa.text =
-            "Casa: " + LeerCampo(datos, "casa");
-
-        textoRol.text =
-            "Rol: " + LeerCampo(datos, "rol");
+        textoCasa.text = "Casa: " + LeerCampo(datos, "casa");
+        textoRol.text = "Rol: " + LeerCampo(datos, "rol");
 
         string descripcion = LeerCampo(datos, "descripcion");
 
@@ -356,20 +371,17 @@ public class InteraccionCuadros : MonoBehaviour
 
         textoDescripcion.text = descripcion;
 
-        // Primero intentamos obtener el retrato del detalle.
         string rutaImagen = datos["retrato"]?.ToString();
 
-        // Si el detalle no lo contiene, usamos el de la búsqueda.
         if (string.IsNullOrWhiteSpace(rutaImagen))
-        {
             rutaImagen = rutaRetratoPendiente;
-        }
 
         Debug.Log("[Anuario] Ruta final del retrato: " + rutaImagen);
 
         if (!string.IsNullOrWhiteSpace(rutaImagen))
         {
-            textoInteraccion.text = "Cargando retrato...";
+            if (textoInteraccion != null)
+                textoInteraccion.text = "Cargando retrato...";
 
             StartCoroutine(
                 api.ObtenerImagen(
@@ -404,58 +416,46 @@ public class InteraccionCuadros : MonoBehaviour
         return "Información no disponible";
     }
 
-    // FILTRO SEPIA Y DESGASTE
+    // FILTRO SEPIA
 
-    
-
-
-private void AplicarFiltroSepia(Texture2D textura)
-{
-    int ancho = textura.width;
-    int alto = textura.height;
-
-    Color[] pixeles = textura.GetPixels();
-
-    for (int i = 0; i < pixeles.Length; i++)
+    private void AplicarFiltroSepia(Texture2D textura)
     {
-        Color original = pixeles[i];
+        Color[] pixeles = textura.GetPixels();
 
-        // Convertir ligeramente a tonos antiguos.
-        float gris =
-            original.r * 0.299f +
-            original.g * 0.587f +
-            original.b * 0.114f;
+        for (int i = 0; i < pixeles.Length; i++)
+        {
+            Color original = pixeles[i];
 
-        Color sepia = new Color(
-            gris * 1.12f,
-            gris * 1.04f,
-            gris * 0.86f,
-            original.a
-        );
+            float gris =
+                original.r * 0.299f +
+                original.g * 0.587f +
+                original.b * 0.114f;
 
-        // Mezclar fotografía original y sepia.
-        Color resultado = Color.Lerp(
-            original,
-            sepia,
-            intensidadSepia
-        );
+            Color sepia = new Color(
+                gris * 1.12f,
+                gris * 1.04f,
+                gris * 0.86f,
+                original.a
+            );
 
-        // Tono cálido de fotografía envejecida.
-        resultado.r = Mathf.Lerp(resultado.r, 0.88f, 0.12f);
-        resultado.g = Mathf.Lerp(resultado.g, 0.78f, 0.12f);
-        resultado.b = Mathf.Lerp(resultado.b, 0.61f, 0.12f);
+            Color resultado = Color.Lerp(
+                original,
+                sepia,
+                intensidadSepia
+            );
 
-        // Mantener la transparencia original.
-        resultado.a = original.a;
+            resultado.r = Mathf.Lerp(resultado.r, 0.88f, 0.12f);
+            resultado.g = Mathf.Lerp(resultado.g, 0.78f, 0.12f);
+            resultado.b = Mathf.Lerp(resultado.b, 0.61f, 0.12f);
 
-        pixeles[i] = resultado;
+            resultado.a = original.a;
+
+            pixeles[i] = resultado;
+        }
+
+        textura.SetPixels(pixeles);
+        textura.Apply();
     }
-
-    textura.SetPixels(pixeles);
-    textura.Apply();
-}
-
-
 
     // CARGAR Y MOSTRAR IMAGEN
 
@@ -480,7 +480,6 @@ private void AplicarFiltroSepia(Texture2D textura)
 
         texturaActual = textura;
 
-        // Asignamos primero la imagen original.
         spriteActual = Sprite.Create(
             textura,
             new Rect(0, 0, textura.width, textura.height),
@@ -491,14 +490,11 @@ private void AplicarFiltroSepia(Texture2D textura)
         imagenPersonaje.preserveAspect = true;
         imagenPersonaje.gameObject.SetActive(true);
 
-        // Después aplicamos el filtro.
         try
         {
             AplicarFiltroSepia(textura);
 
-            Debug.Log(
-                "[Anuario] Filtro sepia y desgaste aplicados."
-            );
+            Debug.Log("[Anuario] Filtro sepia aplicado.");
         }
         catch (System.Exception excepcion)
         {
@@ -543,6 +539,9 @@ private void AplicarFiltroSepia(Texture2D textura)
     {
         consultandoAPI = false;
 
+        if (mirilla != null)
+            mirilla.SetActive(false);
+
         panelFicha.SetActive(true);
         fichaAbierta = true;
 
@@ -567,6 +566,9 @@ private void AplicarFiltroSepia(Texture2D textura)
         panelFicha.SetActive(false);
         fichaAbierta = false;
 
+        if (mirilla != null)
+            mirilla.SetActive(true);
+
         if (movimientoJugador != null)
             movimientoJugador.enabled = true;
 
@@ -590,6 +592,9 @@ private void AplicarFiltroSepia(Texture2D textura)
         if (fichaAbierta)
         {
             fichaAbierta = false;
+
+            if (mirilla != null)
+                mirilla.SetActive(true);
 
             if (movimientoJugador != null)
                 movimientoJugador.enabled = true;
