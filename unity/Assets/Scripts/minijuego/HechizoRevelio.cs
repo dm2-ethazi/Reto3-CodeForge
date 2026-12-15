@@ -4,9 +4,19 @@ using UnityEngine.InputSystem;
 public class HechizoRevelio : MonoBehaviour
 {
     [Header("Configuracion de Revelio")]
-    [SerializeField] private float distanciaDeteccion = 15f;
+    [SerializeField] private float distanciaDeteccion = 300f;
     [SerializeField] private float duracionAura = 3f;
     [SerializeField] private float cooldown = 5f;
+
+    [Header("Sonido")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip sonidoRevelio;
+
+    [Header("Efecto de la varita")]
+    [SerializeField] private EfectoVarita efectoVarita;
+
+    [Header("Onda expansiva de Revelio")]
+    [SerializeField] private OndaRevelio ondaRevelio;
 
     private float siguienteUso;
 
@@ -19,43 +29,69 @@ public class HechizoRevelio : MonoBehaviour
         }
     }
 
-    
-private void LanzarRevelio()
-{
-    // Si está en cooldown, no hacer absolutamente nada.
-    if (Time.time < siguienteUso)
+    // =================================
+    // LANZAR REVELIO
+    // =================================
+
+    private void LanzarRevelio()
     {
-        Debug.Log("Revelio todavía está en cooldown.");
-        return;
-    }
+        // Bloquear Revelio mientras Lumos esté activo.
+        if (efectoVarita != null && efectoVarita.LumosActivo)
+            return;
 
-    // Buscar pinturas.
-    PinturaRobada[] pinturas =
-        FindObjectsByType<PinturaRobada>(
-            FindObjectsSortMode.None
-        );
-
-    int detectadas = 0;
-
-    foreach (PinturaRobada pintura in pinturas)
-    {
-        float distancia = Vector3.Distance(
-            transform.position,
-            pintura.transform.position
-        );
-
-        if (distancia <= distanciaDeteccion)
+        // Comprobar cooldown.
+        if (Time.time < siguienteUso)
         {
-            pintura.Revelar(duracionAura);
-            detectadas++;
+            Debug.Log("Revelio todavía está en cooldown.");
+            return;
         }
+
+        // Buscar pinturas robadas.
+        PinturaRobada[] pinturas =
+            FindObjectsByType<PinturaRobada>(
+                FindObjectsSortMode.None
+            );
+
+        int detectadas = 0;
+
+        foreach (PinturaRobada pintura in pinturas)
+        {
+            if (pintura == null)
+                continue;
+
+            float distancia = Vector3.Distance(
+                transform.position,
+                pintura.transform.position
+            );
+
+            if (distancia <= distanciaDeteccion)
+            {
+                pintura.Revelar(duracionAura);
+                detectadas++;
+            }
+        }
+
+        // Revelio siempre se ejecuta, haya pinturas o no.
+        siguienteUso = Time.time + cooldown;
+
+        // Reproducir sonido.
+        if (audioSource != null && sonidoRevelio != null)
+            audioSource.PlayOneShot(sonidoRevelio);
+
+        // Activar efecto azul de la varita.
+        if (efectoVarita != null)
+            efectoVarita.LanzarRevelio();
+
+        // Activar onda expansiva.
+        if (ondaRevelio != null)
+            ondaRevelio.LanzarOnda();
+        else
+            Debug.LogWarning(
+                "No has asignado OndaRevelio en el Inspector."
+            );
+
+        Debug.Log(
+            "Revelio lanzado. Pinturas detectadas: " + detectadas
+        );
     }
-
-    // Iniciar cooldown después de lanzar el hechizo.
-    siguienteUso = Time.time + cooldown;
-
-    Debug.Log("Revelio: " + detectadas +
-              " pinturas detectadas.");
-}
-
 }

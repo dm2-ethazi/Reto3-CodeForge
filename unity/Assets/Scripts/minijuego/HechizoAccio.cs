@@ -13,10 +13,28 @@ public class HechizoAccio : MonoBehaviour
     [Header("Atraccion Accio")]
     [SerializeField] private float velocidadAtraccion = 15f;
 
+    [Header("Cooldown")]
+    [SerializeField] private float cooldown = 3f;
+
+    [Header("Sonido")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip sonidoAccio;
+
+    [Header("Efecto de la varita")]
+    [SerializeField] private EfectoVarita efectoVarita;
+
     private PinturaRobada pinturaMirada;
+    private float siguienteUso;
 
     private void Update()
     {
+        // No detectar pergaminos mientras Lumos esté activo.
+        if (efectoVarita != null && efectoVarita.LumosActivo)
+        {
+            QuitarAuraActual();
+            return;
+        }
+
         DetectarPintura();
 
         if (Keyboard.current != null &&
@@ -25,6 +43,10 @@ public class HechizoAccio : MonoBehaviour
             LanzarAccio();
         }
     }
+
+    // =================================
+    // DETECCION DE PERGAMINOS
+    // =================================
 
     private void DetectarPintura()
     {
@@ -38,8 +60,6 @@ public class HechizoAccio : MonoBehaviour
             camaraJugador.transform.forward
         );
 
-        // RaycastAll permite encontrar pergaminos aunque haya
-        // paredes u otros objetos delante.
         RaycastHit[] impactos = Physics.RaycastAll(
             rayo,
             distanciaMaxima,
@@ -67,23 +87,34 @@ public class HechizoAccio : MonoBehaviour
             break;
         }
 
-        // Si seguimos mirando el mismo pergamino, no hacemos nada.
         if (pinturaMirada == nuevaPintura)
             return;
 
-        // Apagar el aura del pergamino anterior.
         if (pinturaMirada != null)
             pinturaMirada.MostrarAuraAccio(false);
 
         pinturaMirada = nuevaPintura;
 
-        // Activar el aura del nuevo pergamino.
         if (pinturaMirada != null)
             pinturaMirada.MostrarAuraAccio(true);
     }
 
+    // =================================
+    // LANZAR ACCIO
+    // =================================
+
     private void LanzarAccio()
     {
+        // Bloquear Accio mientras Lumos esté activo.
+        if (efectoVarita != null && efectoVarita.LumosActivo)
+            return;
+
+        if (Time.time < siguienteUso)
+        {
+            Debug.Log("Accio todavía está en cooldown.");
+            return;
+        }
+
         if (pinturaMirada == null)
             return;
 
@@ -105,14 +136,31 @@ public class HechizoAccio : MonoBehaviour
             velocidadAtraccion
         );
 
+        siguienteUso = Time.time + cooldown;
+
+        if (audioSource != null && sonidoAccio != null)
+            audioSource.PlayOneShot(sonidoAccio);
+
+        if (efectoVarita != null)
+            efectoVarita.LanzarAccio();
+
         Debug.Log("Accio lanzado: " + pintura.name);
     }
 
-    private void OnDisable()
+    // =================================
+    // LIMPIEZA
+    // =================================
+
+    private void QuitarAuraActual()
     {
         if (pinturaMirada != null)
             pinturaMirada.MostrarAuraAccio(false);
 
         pinturaMirada = null;
+    }
+
+    private void OnDisable()
+    {
+        QuitarAuraActual();
     }
 }

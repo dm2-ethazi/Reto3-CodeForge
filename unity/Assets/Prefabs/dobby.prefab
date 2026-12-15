@@ -158,6 +158,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NPCInteractuable
   nombreNPC: Dobby
   dialogos:
+  - "Ho... Hola se\xF1or, Dobby necesita su ayuda, \xBFPuede ayudar a Dobby?"
   - "Dobby ha escondido algunas pinturas del museo. Dobby solo estaba aburrido, pero
     ahora Dobby no se acuerda de d\xF3nde las puso."
   - "\xBFPodr\xEDa usted, se\xF1or mago, hablar con Dumbledore por Dobby?"
