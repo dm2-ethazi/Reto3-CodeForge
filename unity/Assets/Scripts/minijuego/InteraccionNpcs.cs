@@ -9,10 +9,8 @@ public class InteraccionNPCs : MonoBehaviour
     [SerializeField] private Camera camaraJugador;
     [SerializeField] private float distanciaInteraccion = 4f;
 
-    [Header("Interfaz")]
-    [SerializeField] private GameObject indicadorInteraccion;
-    [SerializeField] private GameObject teclaE;
-    [SerializeField] private TMP_Text textoInteraccion;
+    [Header("Gestor del indicador")]
+    [SerializeField] private GestorIndicador gestorIndicador;
 
     [Header("Panel de dialogo")]
     [SerializeField] private GameObject panelDialogo;
@@ -53,8 +51,6 @@ public class InteraccionNPCs : MonoBehaviour
             return;
         }
 
-        // La deteccion se realiza en LateUpdate.
-        // Aqui solamente comprobamos si se ha pulsado E.
         if (npcActual != null &&
             Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame)
@@ -63,7 +59,9 @@ public class InteraccionNPCs : MonoBehaviour
         }
     }
 
+    // =================================
     // DETECCION DE NPC
+    // =================================
 
     private void LateUpdate()
     {
@@ -71,69 +69,74 @@ public class InteraccionNPCs : MonoBehaviour
             DetectarNPC();
     }
 
-    
-private void DetectarNPC()
-{
-    npcActual = null;
-
-    if (camaraJugador == null)
-        return;
-
-    Ray rayo = camaraJugador.ViewportPointToRay(
-        new Vector3(0.5f, 0.5f, 0f)
-    );
-
-    RaycastHit[] impactos = Physics.RaycastAll(
-        rayo,
-        distanciaInteraccion
-    );
-
-    System.Array.Sort(
-        impactos,
-        (a, b) => a.distance.CompareTo(b.distance)
-    );
-
-    foreach (RaycastHit impacto in impactos)
+    private void DetectarNPC()
     {
-        if (movimientoJugador != null &&
-            (impacto.collider.transform == movimientoJugador.transform ||
-             impacto.collider.transform.IsChildOf(
-                 movimientoJugador.transform)))
+        npcActual = null;
+
+        if (camaraJugador == null)
         {
-            continue;
-        }
-
-        NPCInteractuable npc =
-            impacto.collider.GetComponentInParent<NPCInteractuable>();
-
-        if (npc != null)
-        {
-            npcActual = npc;
-            break;
-        }
-
-        CuadroInteractuable cuadro =
-            impacto.collider.GetComponentInParent<CuadroInteractuable>();
-
-        if (cuadro != null)
+            gestorIndicador?.Ocultar("NPC");
             return;
+        }
+
+        Ray rayo = camaraJugador.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
+
+        RaycastHit[] impactos = Physics.RaycastAll(
+            rayo,
+            distanciaInteraccion
+        );
+
+        System.Array.Sort(
+            impactos,
+            (a, b) => a.distance.CompareTo(b.distance)
+        );
+
+        foreach (RaycastHit impacto in impactos)
+        {
+            if (movimientoJugador != null &&
+                (impacto.collider.transform == movimientoJugador.transform ||
+                 impacto.collider.transform.IsChildOf(
+                     movimientoJugador.transform)))
+            {
+                continue;
+            }
+
+            NPCInteractuable npc =
+                impacto.collider.GetComponentInParent<NPCInteractuable>();
+
+            if (npc != null)
+            {
+                npcActual = npc;
+                break;
+            }
+
+            CuadroInteractuable cuadro =
+                impacto.collider.GetComponentInParent<CuadroInteractuable>();
+
+            if (cuadro != null)
+            {
+                // El indicador del cuadro lo gestiona
+                // InteraccionCuadros.
+                gestorIndicador?.Ocultar("NPC");
+                return;
+            }
+        }
+
+        if (npcActual != null)
+        {
+            gestorIndicador?.MostrarNPC();
+        }
+        else
+        {
+            gestorIndicador?.Ocultar("NPC");
+        }
     }
 
-    if (npcActual != null)
-    {
-        if (textoInteraccion != null)
-            textoInteraccion.text = "Hablar";
-
-        if (indicadorInteraccion != null)
-            indicadorInteraccion.SetActive(true);
-
-        if (teclaE != null)
-            teclaE.SetActive(true);
-    }
-}
-
-
+    // =================================
     // ABRIR DIALOGO
+    // =================================
 
     private void AbrirDialogo()
     {
@@ -147,16 +150,13 @@ private void DetectarNPC()
         dialogoAbierto = true;
         indiceDialogo = 0;
 
-        if (indicadorInteraccion != null)
-            indicadorInteraccion.SetActive(false);
+        gestorIndicador?.Ocultar("NPC");
 
-        if (teclaE != null)
-            teclaE.SetActive(false);
+        if (panelDialogo != null)
+            panelDialogo.SetActive(true);
 
-        panelDialogo.SetActive(true);
-
-        // Siempre visible durante la escritura.
-        textoContinuar.text = "N - Continuar";
+        if (textoContinuar != null)
+            textoContinuar.text = "N - Continuar";
 
         if (movimientoJugador != null)
             movimientoJugador.enabled = false;
@@ -164,12 +164,15 @@ private void DetectarNPC()
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
-        textoNombreNPC.text = npcActual.nombreNPC;
+        if (textoNombreNPC != null)
+            textoNombreNPC.text = npcActual.nombreNPC;
 
         MostrarDialogo();
     }
 
+    // =================================
     // MOSTRAR DIALOGO
+    // =================================
 
     private void MostrarDialogo()
     {
@@ -184,31 +187,42 @@ private void DetectarNPC()
     private IEnumerator EscribirTexto(string frase)
     {
         escribiendo = true;
-        textoDialogo.text = "";
+
+        if (textoDialogo != null)
+            textoDialogo.text = "";
 
         foreach (char letra in frase)
         {
-            textoDialogo.text += letra;
+            if (textoDialogo != null)
+                textoDialogo.text += letra;
 
             yield return new WaitForSeconds(velocidadLetras);
         }
 
         escribiendo = false;
+        corrutinaTexto = null;
     }
 
+    // =================================
     // SIGUIENTE FRASE
+    // =================================
 
     private void SiguienteDialogo()
     {
+        if (npcActual == null)
+            return;
+
         if (escribiendo)
         {
             if (corrutinaTexto != null)
                 StopCoroutine(corrutinaTexto);
 
-            textoDialogo.text =
-                npcActual.dialogos[indiceDialogo];
+            if (textoDialogo != null)
+                textoDialogo.text =
+                    npcActual.dialogos[indiceDialogo];
 
             escribiendo = false;
+            corrutinaTexto = null;
 
             return;
         }
@@ -224,16 +238,21 @@ private void DetectarNPC()
         MostrarDialogo();
     }
 
+    // =================================
     // CERRAR DIALOGO
+    // =================================
 
     private void CerrarDialogo()
     {
         if (corrutinaTexto != null)
             StopCoroutine(corrutinaTexto);
 
+        corrutinaTexto = null;
+        escribiendo = false;
         dialogoAbierto = false;
 
-        panelDialogo.SetActive(false);
+        if (panelDialogo != null)
+            panelDialogo.SetActive(false);
 
         if (movimientoJugador != null)
             movimientoJugador.enabled = true;
@@ -243,10 +262,6 @@ private void DetectarNPC()
 
         npcActual = null;
 
-        if (indicadorInteraccion != null)
-            indicadorInteraccion.SetActive(false);
-
-        if (teclaE != null)
-            teclaE.SetActive(false);
+        gestorIndicador?.Ocultar("NPC");
     }
 }

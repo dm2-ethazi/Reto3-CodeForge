@@ -91,7 +91,6 @@ public class PinturaRobada : MonoBehaviour
 
         if (activar)
         {
-            // Accio tiene prioridad sobre Revelio.
             if (aura != null)
                 aura.SetActive(false);
 
@@ -103,7 +102,6 @@ public class PinturaRobada : MonoBehaviour
             if (auraAccio != null)
                 auraAccio.SetActive(false);
 
-            // Revelio vuelve si todavía tiene tiempo.
             if (aura != null &&
                 tiempoRestanteRevelio > 0f)
             {
@@ -185,7 +183,6 @@ public class PinturaRobada : MonoBehaviour
     {
         while (puntoAbsorcion != null)
         {
-            // El destino es exactamente el punto asignado.
             Vector3 destino = puntoAbsorcion.position;
 
             if (alturaAbsorcion != 0f)
@@ -222,6 +219,14 @@ public class PinturaRobada : MonoBehaviour
             Debug.Log(
                 "Cuadro recuperado: " + cuadroOriginal.name
             );
+
+            // Mostrar mensaje de recuperacion.
+            if (MensajeRecuperacion.Instance != null)
+            {
+                MensajeRecuperacion.Instance.MostrarMensaje(
+                    "¡PINTURA RECUPERADA!"
+                );
+            }
         }
         else
         {

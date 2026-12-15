@@ -12,6 +12,9 @@ public class InteraccionCuadros : MonoBehaviour
     public PlayerMovement movimientoJugador;
     public ApiAnuario api;
 
+    [Header("Gestor del indicador")]
+    public GestorIndicador gestorIndicador;
+
     [Header("Mirilla")]
     public GameObject mirilla;
 
@@ -53,10 +56,14 @@ public class InteraccionCuadros : MonoBehaviour
 
     private string rutaRetratoPendiente;
 
+    // =================================
+    // INICIO
+    // =================================
+
     private void Start()
     {
-        MostrarIndicador(false);
-        MostrarTecla(false);
+        if (gestorIndicador != null)
+            gestorIndicador.OcultarTodo();
 
         if (panelFicha != null)
             panelFicha.SetActive(false);
@@ -74,16 +81,20 @@ public class InteraccionCuadros : MonoBehaviour
         ComprobarTeclaInteraccion();
     }
 
+    // =================================
     // DETECCION DE CUADROS
+    // =================================
 
     private void DetectarCuadro()
     {
         if (camaraJugador == null)
+        {
+            CambiarCuadroActual(null);
             return;
+        }
 
-        Ray rayo = new Ray(
-            camaraJugador.transform.position,
-            camaraJugador.transform.forward
+        Ray rayo = camaraJugador.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
         );
 
         Debug.DrawRay(
@@ -104,6 +115,7 @@ public class InteraccionCuadros : MonoBehaviour
 
         foreach (RaycastHit impacto in impactos)
         {
+            // Ignorar colliders del jugador.
             if (movimientoJugador != null &&
                 (impacto.collider.transform == movimientoJugador.transform ||
                  impacto.collider.transform.IsChildOf(
@@ -112,18 +124,18 @@ public class InteraccionCuadros : MonoBehaviour
                 continue;
             }
 
-            // Si el objeto más cercano es un NPC,
-            // dejamos que InteraccionNPCs gestione el indicador.
+            // Si encontramos un NPC, dejamos que
+            // InteraccionNPCs gestione el indicador.
             NPCInteractuable npc =
                 impacto.collider.GetComponentInParent<NPCInteractuable>();
 
             if (npc != null)
             {
-                CambiarCuadroActual(null);
+                QuitarCuadroActual();
                 return;
             }
 
-            // Comprobamos si es un cuadro.
+            // Comprobar si estamos mirando un cuadro.
             CuadroInteractuable cuadro =
                 impacto.collider.GetComponentInParent<CuadroInteractuable>();
 
@@ -132,14 +144,14 @@ public class InteraccionCuadros : MonoBehaviour
                 CambiarCuadroActual(cuadro);
                 return;
             }
-
-            // Si es otro collider, seguimos buscando.
         }
 
+        // No hay NPC ni cuadro delante.
         CambiarCuadroActual(null);
     }
 
-    private void CambiarCuadroActual(CuadroInteractuable nuevoCuadro)
+    private void CambiarCuadroActual(
+        CuadroInteractuable nuevoCuadro)
     {
         if (cuadroActual == nuevoCuadro)
             return;
@@ -153,36 +165,33 @@ public class InteraccionCuadros : MonoBehaviour
         {
             cuadroActual.Resaltar();
 
-            if (textoInteraccion != null)
-                textoInteraccion.text = "Examinar retrato";
-
-            MostrarIndicador(true);
-            MostrarTecla(true);
+            if (gestorIndicador != null)
+                gestorIndicador.MostrarCuadro();
         }
         else
         {
-            MostrarIndicador(false);
-            MostrarTecla(false);
+            if (gestorIndicador != null)
+                gestorIndicador.Ocultar("CUADRO");
         }
     }
 
-    private void MostrarIndicador(bool mostrar)
+    private void QuitarCuadroActual()
     {
-        if (indicadorInteraccion != null)
+        if (cuadroActual != null)
         {
-            indicadorInteraccion.SetActive(mostrar);
+            cuadroActual.QuitarResaltado();
+            cuadroActual = null;
         }
-        else if (textoInteraccion != null)
-        {
-            textoInteraccion.gameObject.SetActive(mostrar);
-        }
+
+        // No ocultamos el indicador:
+        // puede pertenecer al NPC.
+        if (gestorIndicador != null)
+            gestorIndicador.Ocultar("CUADRO");
     }
 
-    private void MostrarTecla(bool mostrar)
-    {
-        if (teclaE != null)
-            teclaE.SetActive(mostrar);
-    }
+    // =================================
+    // COMPROBAR TECLA E
+    // =================================
 
     private void ComprobarTeclaInteraccion()
     {
@@ -196,7 +205,9 @@ public class InteraccionCuadros : MonoBehaviour
         }
     }
 
+    // =================================
     // INTERACCION
+    // =================================
 
     private void Interactuar()
     {
@@ -208,7 +219,9 @@ public class InteraccionCuadros : MonoBehaviour
             if (textoInteraccion != null)
                 textoInteraccion.text = "Este cuadro ha sido robado";
 
-            MostrarTecla(false);
+            if (teclaE != null)
+                teclaE.SetActive(false);
+
             return;
         }
 
@@ -222,15 +235,20 @@ public class InteraccionCuadros : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(nombre))
         {
-            MostrarError("El cuadro no tiene un nombre de personaje.");
+            MostrarError(
+                "El cuadro no tiene un nombre de personaje."
+            );
             return;
         }
 
         consultandoAPI = true;
         rutaRetratoPendiente = null;
 
-        MostrarTecla(false);
-        MostrarIndicador(true);
+        if (teclaE != null)
+            teclaE.SetActive(false);
+
+        if (indicadorInteraccion != null)
+            indicadorInteraccion.SetActive(true);
 
         if (textoInteraccion != null)
             textoInteraccion.text = "Buscando personaje...";
@@ -246,13 +264,17 @@ public class InteraccionCuadros : MonoBehaviour
         );
     }
 
+    // =================================
     // RESULTADOS DE BUSQUEDA
+    // =================================
 
     private void ResultadosBusqueda(JObject respuesta)
     {
         if (respuesta == null)
         {
-            MostrarError("La búsqueda no ha devuelto resultados.");
+            MostrarError(
+                "La búsqueda no ha devuelto resultados."
+            );
             return;
         }
 
@@ -260,13 +282,17 @@ public class InteraccionCuadros : MonoBehaviour
 
         if (elementos == null || elementos.Count == 0)
         {
-            MostrarError("No se ha encontrado el personaje.");
+            MostrarError(
+                "No se ha encontrado el personaje."
+            );
             return;
         }
 
         if (cuadroActual == null)
         {
-            MostrarError("No se ha podido identificar el cuadro.");
+            MostrarError(
+                "No se ha podido identificar el cuadro."
+            );
             return;
         }
 
@@ -310,7 +336,9 @@ public class InteraccionCuadros : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(id))
         {
-            MostrarError("La búsqueda no ha devuelto el ID del personaje.");
+            MostrarError(
+                "La búsqueda no ha devuelto el ID del personaje."
+            );
             return;
         }
 
@@ -328,13 +356,17 @@ public class InteraccionCuadros : MonoBehaviour
         );
     }
 
+    // =================================
     // MOSTRAR DATOS DEL PERSONAJE
+    // =================================
 
     private void MostrarPersonaje(JObject datos)
     {
         if (datos == null)
         {
-            MostrarError("La API no ha devuelto ningún personaje.");
+            MostrarError(
+                "La API no ha devuelto ningún personaje."
+            );
             return;
         }
 
@@ -342,11 +374,15 @@ public class InteraccionCuadros : MonoBehaviour
         textoCasa.text = "Casa: " + LeerCampo(datos, "casa");
         textoRol.text = "Rol: " + LeerCampo(datos, "rol");
 
-        string descripcion = LeerCampo(datos, "descripcion");
+        string descripcion = LeerCampo(
+            datos,
+            "descripcion"
+        );
 
         if (descripcion == "Información no disponible")
         {
-            JToken biografiaToken = datos["editorial"]?["biografia"];
+            JToken biografiaToken =
+                datos["editorial"]?["biografia"];
 
             if (biografiaToken != null &&
                 biografiaToken.Type == JTokenType.String)
@@ -376,7 +412,9 @@ public class InteraccionCuadros : MonoBehaviour
         if (string.IsNullOrWhiteSpace(rutaImagen))
             rutaImagen = rutaRetratoPendiente;
 
-        Debug.Log("[Anuario] Ruta final del retrato: " + rutaImagen);
+        Debug.Log(
+            "[Anuario] Ruta final del retrato: " + rutaImagen
+        );
 
         if (!string.IsNullOrWhiteSpace(rutaImagen))
         {
@@ -402,7 +440,9 @@ public class InteraccionCuadros : MonoBehaviour
         }
     }
 
-    private string LeerCampo(JObject datos, string nombre)
+    private string LeerCampo(
+        JObject datos,
+        string nombre)
     {
         JToken valor = datos[nombre];
 
@@ -416,7 +456,9 @@ public class InteraccionCuadros : MonoBehaviour
         return "Información no disponible";
     }
 
+    // =================================
     // FILTRO SEPIA
+    // =================================
 
     private void AplicarFiltroSepia(Texture2D textura)
     {
@@ -444,9 +486,17 @@ public class InteraccionCuadros : MonoBehaviour
                 intensidadSepia
             );
 
-            resultado.r = Mathf.Lerp(resultado.r, 0.88f, 0.12f);
-            resultado.g = Mathf.Lerp(resultado.g, 0.78f, 0.12f);
-            resultado.b = Mathf.Lerp(resultado.b, 0.61f, 0.12f);
+            resultado.r = Mathf.Lerp(
+                resultado.r, 0.88f, 0.12f
+            );
+
+            resultado.g = Mathf.Lerp(
+                resultado.g, 0.78f, 0.12f
+            );
+
+            resultado.b = Mathf.Lerp(
+                resultado.b, 0.61f, 0.12f
+            );
 
             resultado.a = original.a;
 
@@ -457,13 +507,17 @@ public class InteraccionCuadros : MonoBehaviour
         textura.Apply();
     }
 
+    // =================================
     // CARGAR Y MOSTRAR IMAGEN
+    // =================================
 
     private void MostrarImagen(Texture2D textura)
     {
         if (textura == null)
         {
-            ErrorImagen("La imagen recibida está vacía.");
+            ErrorImagen(
+                "La imagen recibida está vacía."
+            );
             return;
         }
 
@@ -475,14 +529,22 @@ public class InteraccionCuadros : MonoBehaviour
         if (spriteActual != null)
             Destroy(spriteActual);
 
-        if (texturaActual != null && texturaActual != textura)
+        if (texturaActual != null &&
+            texturaActual != textura)
+        {
             Destroy(texturaActual);
+        }
 
         texturaActual = textura;
 
         spriteActual = Sprite.Create(
             textura,
-            new Rect(0, 0, textura.width, textura.height),
+            new Rect(
+                0,
+                0,
+                textura.width,
+                textura.height
+            ),
             new Vector2(0.5f, 0.5f)
         );
 
@@ -494,7 +556,9 @@ public class InteraccionCuadros : MonoBehaviour
         {
             AplicarFiltroSepia(textura);
 
-            Debug.Log("[Anuario] Filtro sepia aplicado.");
+            Debug.Log(
+                "[Anuario] Filtro sepia aplicado."
+            );
         }
         catch (System.Exception excepcion)
         {
@@ -526,14 +590,22 @@ public class InteraccionCuadros : MonoBehaviour
         if (textoInteraccion != null)
         {
             textoInteraccion.text = mensaje;
-            MostrarIndicador(true);
-            MostrarTecla(false);
+
+            if (indicadorInteraccion != null)
+                indicadorInteraccion.SetActive(true);
+
+            if (teclaE != null)
+                teclaE.SetActive(false);
         }
 
-        Debug.LogError("[Anuario Unity] " + mensaje);
+        Debug.LogError(
+            "[Anuario Unity] " + mensaje
+        );
     }
 
+    // =================================
     // ABRIR Y CERRAR FICHA
+    // =================================
 
     private void AbrirFicha()
     {
@@ -542,14 +614,13 @@ public class InteraccionCuadros : MonoBehaviour
         if (mirilla != null)
             mirilla.SetActive(false);
 
-        panelFicha.SetActive(true);
+        if (panelFicha != null)
+            panelFicha.SetActive(true);
+
         fichaAbierta = true;
 
-        MostrarIndicador(false);
-        MostrarTecla(false);
-
-        if (cuadroActual != null)
-            cuadroActual.QuitarResaltado();
+        if (gestorIndicador != null)
+            gestorIndicador.Ocultar("CUADRO");
 
         if (movimientoJugador != null)
             movimientoJugador.enabled = false;
@@ -563,7 +634,9 @@ public class InteraccionCuadros : MonoBehaviour
         if (!fichaAbierta)
             return;
 
-        panelFicha.SetActive(false);
+        if (panelFicha != null)
+            panelFicha.SetActive(false);
+
         fichaAbierta = false;
 
         if (mirilla != null)
@@ -584,10 +657,17 @@ public class InteraccionCuadros : MonoBehaviour
         DetectarCuadro();
     }
 
+    // =================================
+    // DESACTIVACION
+    // =================================
+
     private void OnDisable()
     {
         if (cuadroActual != null)
             cuadroActual.QuitarResaltado();
+
+        if (gestorIndicador != null)
+            gestorIndicador.Ocultar("CUADRO");
 
         if (fichaAbierta)
         {
