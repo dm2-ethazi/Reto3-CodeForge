@@ -26,6 +26,9 @@ public class HechizoAccio : MonoBehaviour
     private PinturaRobada pinturaMirada;
     private float siguienteUso;
 
+    public float TiempoRestanteCooldown =>
+    Mathf.Max(0f, siguienteUso - Time.time);
+
     private void Update()
     {
         // No detectar pergaminos mientras Lumos esté activo.

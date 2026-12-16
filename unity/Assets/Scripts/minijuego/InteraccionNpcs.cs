@@ -12,6 +12,9 @@ public class InteraccionNPCs : MonoBehaviour
     [Header("Gestor del indicador")]
     [SerializeField] private GestorIndicador gestorIndicador;
 
+    [Header("HUD de hechizos")]
+    [SerializeField] private HUDHechizos hudHechizos;
+
     [Header("Panel de dialogo")]
     [SerializeField] private GameObject panelDialogo;
     [SerializeField] private TMP_Text textoNombreNPC;
@@ -23,6 +26,8 @@ public class InteraccionNPCs : MonoBehaviour
 
     private NPCInteractuable npcActual;
     private PlayerMovement movimientoJugador;
+
+    private string[] dialogosActuales;
 
     private int indiceDialogo;
     private bool dialogoAbierto;
@@ -117,8 +122,6 @@ public class InteraccionNPCs : MonoBehaviour
 
             if (cuadro != null)
             {
-                // El indicador del cuadro lo gestiona
-                // InteraccionCuadros.
                 gestorIndicador?.Ocultar("NPC");
                 return;
             }
@@ -140,15 +143,27 @@ public class InteraccionNPCs : MonoBehaviour
 
     private void AbrirDialogo()
     {
-        if (npcActual == null ||
-            npcActual.dialogos == null ||
-            npcActual.dialogos.Length == 0)
+        if (npcActual == null)
+            return;
+
+        dialogosActuales = npcActual.ObtenerDialogos();
+
+        if (dialogosActuales == null ||
+            dialogosActuales.Length == 0)
         {
+            Debug.LogWarning(
+                "El NPC " + npcActual.nombreNPC +
+                " no tiene diálogos configurados."
+            );
+
             return;
         }
 
         dialogoAbierto = true;
         indiceDialogo = 0;
+
+        if (hudHechizos != null)
+            hudHechizos.EstablecerDialogoAbierto(true);
 
         gestorIndicador?.Ocultar("NPC");
 
@@ -180,7 +195,7 @@ public class InteraccionNPCs : MonoBehaviour
             StopCoroutine(corrutinaTexto);
 
         corrutinaTexto = StartCoroutine(
-            EscribirTexto(npcActual.dialogos[indiceDialogo])
+            EscribirTexto(dialogosActuales[indiceDialogo])
         );
     }
 
@@ -209,7 +224,8 @@ public class InteraccionNPCs : MonoBehaviour
 
     private void SiguienteDialogo()
     {
-        if (npcActual == null)
+        if (npcActual == null ||
+            dialogosActuales == null)
             return;
 
         if (escribiendo)
@@ -219,7 +235,7 @@ public class InteraccionNPCs : MonoBehaviour
 
             if (textoDialogo != null)
                 textoDialogo.text =
-                    npcActual.dialogos[indiceDialogo];
+                    dialogosActuales[indiceDialogo];
 
             escribiendo = false;
             corrutinaTexto = null;
@@ -229,7 +245,7 @@ public class InteraccionNPCs : MonoBehaviour
 
         indiceDialogo++;
 
-        if (indiceDialogo >= npcActual.dialogos.Length)
+        if (indiceDialogo >= dialogosActuales.Length)
         {
             CerrarDialogo();
             return;
@@ -251,6 +267,11 @@ public class InteraccionNPCs : MonoBehaviour
         escribiendo = false;
         dialogoAbierto = false;
 
+        if (hudHechizos != null)
+            hudHechizos.EstablecerDialogoAbierto(false);
+
+        dialogosActuales = null;
+
         if (panelDialogo != null)
             panelDialogo.SetActive(false);
 
@@ -263,5 +284,11 @@ public class InteraccionNPCs : MonoBehaviour
         npcActual = null;
 
         gestorIndicador?.Ocultar("NPC");
+    }
+
+    private void OnDisable()
+    {
+        if (hudHechizos != null)
+            hudHechizos.EstablecerDialogoAbierto(false);
     }
 }

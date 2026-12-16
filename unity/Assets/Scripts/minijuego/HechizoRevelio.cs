@@ -20,6 +20,9 @@ public class HechizoRevelio : MonoBehaviour
 
     private float siguienteUso;
 
+    public float TiempoRestanteCooldown =>
+    Mathf.Max(0f, siguienteUso - Time.time);
+
     private void Update()
     {
         if (Keyboard.current != null &&

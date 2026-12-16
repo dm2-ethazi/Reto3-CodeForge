@@ -1,4 +1,7 @@
+
 using System.Collections;
+using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -14,6 +17,9 @@ public class InteraccionCuadros : MonoBehaviour
 
     [Header("Gestor del indicador")]
     public GestorIndicador gestorIndicador;
+
+    [Header("HUD de hechizos")]
+    [SerializeField] private HUDHechizos hudHechizos;
 
     [Header("Mirilla")]
     public GameObject mirilla;
@@ -161,6 +167,12 @@ public class InteraccionCuadros : MonoBehaviour
 
         cuadroActual = nuevoCuadro;
 
+        // Ocultar el HUD cuando se mira un cuadro.
+        if (hudHechizos != null)
+            hudHechizos.EstablecerMirandoCuadro(
+                cuadroActual != null
+            );
+
         if (cuadroActual != null)
         {
             cuadroActual.Resaltar();
@@ -182,6 +194,10 @@ public class InteraccionCuadros : MonoBehaviour
             cuadroActual.QuitarResaltado();
             cuadroActual = null;
         }
+
+        // Dejar de ocultar el HUD al abandonar el cuadro.
+        if (hudHechizos != null)
+            hudHechizos.EstablecerMirandoCuadro(false);
 
         // No ocultamos el indicador:
         // puede pertenecer al NPC.
@@ -364,57 +380,65 @@ public class InteraccionCuadros : MonoBehaviour
     {
         if (datos == null)
         {
-            MostrarError(
-                "La API no ha devuelto ningún personaje."
-            );
+            MostrarError("La API no ha devuelto ningún personaje.");
             return;
         }
 
-        textoNombre.text = LeerCampo(datos, "nombre");
-        textoCasa.text = "Casa: " + LeerCampo(datos, "casa");
-        textoRol.text = "Rol: " + LeerCampo(datos, "rol");
+        if (textoNombre != null)
+            textoNombre.text = LeerCampo(datos, "nombre");
 
-        string descripcion = LeerCampo(
-            datos,
-            "descripcion"
-        );
+        if (textoCasa != null)
+            textoCasa.text = "Casa: " + LeerCampo(datos, "casa");
 
-        if (descripcion == "Información no disponible")
+        if (textoRol != null)
+            textoRol.text = "Rol: " + LeerCampo(datos, "rol");
+
+        StringBuilder informacion = new StringBuilder();
+        string biografia = ObtenerBiografia(datos);
+
+        if (!string.IsNullOrWhiteSpace(biografia))
         {
-            JToken biografiaToken =
-                datos["editorial"]?["biografia"];
-
-            if (biografiaToken != null &&
-                biografiaToken.Type == JTokenType.String)
-            {
-                descripcion = biografiaToken.ToString();
-            }
-            else if (biografiaToken is JArray biografiaArray &&
-                     biografiaArray.Count > 0)
-            {
-                descripcion = string.Join(
-                    "\n\n",
-                    biografiaArray.ToObject<string[]>()
-                );
-            }
+            informacion.AppendLine(biografia.Trim());
+            informacion.AppendLine();
         }
 
-        if (!string.IsNullOrWhiteSpace(descripcion) &&
-            descripcion != "Información no disponible")
+        AgregarCampo(informacion, "Año de nacimiento", datos["anioNacimiento"]);
+        AgregarCampo(informacion, "Fecha de nacimiento", datos["fechaNacimiento"]);
+        AgregarCampo(informacion, "Lugar de nacimiento", datos["lugarNacimiento"]);
+        AgregarCampo(informacion, "País de nacimiento", datos["paisNacimiento"]);
+        AgregarCampo(informacion, "Especie", datos["especie"]);
+        AgregarCampo(informacion, "Género", datos["genero"]);
+        AgregarCampo(informacion, "Linaje", datos["linaje"]);
+        AgregarCampo(informacion, "Patronus", datos["patronus"]);
+        AgregarCampo(informacion, "Animago", datos["animago"]);
+        AgregarCampo(informacion, "Varita", datos["varita"]);
+
+        string alias = ObtenerLista(datos["alias"]);
+
+        // Mostrar únicamente el primer alias.
+        int indiceComa = alias.IndexOf(',');
+        if (indiceComa >= 0)
+            alias = alias.Substring(0, indiceComa).Trim();
+
+        if (!string.IsNullOrWhiteSpace(alias))
+            AgregarTexto(informacion, "Alias", alias);
+
+        if (textoDescripcion != null)
         {
-            descripcion = descripcion.Replace(". ", "\n");
+            textoDescripcion.text = informacion.Length > 0
+                ? informacion.ToString().Trim()
+                : "No hay biografía ni información adicional registrada.";
         }
 
-        textoDescripcion.text = descripcion;
+        string rutaImagen = datos["medios"]?["retrato"]?.ToString();
 
-        string rutaImagen = datos["retrato"]?.ToString();
+        if (string.IsNullOrWhiteSpace(rutaImagen))
+            rutaImagen = datos["retrato"]?.ToString();
 
         if (string.IsNullOrWhiteSpace(rutaImagen))
             rutaImagen = rutaRetratoPendiente;
 
-        Debug.Log(
-            "[Anuario] Ruta final del retrato: " + rutaImagen
-        );
+        Debug.Log("[Anuario] Ruta final del retrato: " + rutaImagen);
 
         if (!string.IsNullOrWhiteSpace(rutaImagen))
         {
@@ -431,18 +455,89 @@ public class InteraccionCuadros : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(
-                "[Anuario] Este personaje no tiene retrato."
-            );
+            Debug.LogWarning("[Anuario] Este personaje no tiene retrato.");
 
-            imagenPersonaje.gameObject.SetActive(false);
+            if (imagenPersonaje != null)
+                imagenPersonaje.gameObject.SetActive(false);
+
             AbrirFicha();
         }
     }
 
-    private string LeerCampo(
-        JObject datos,
-        string nombre)
+    private string ObtenerBiografia(JObject datos)
+    {
+        JToken biografia = datos["editorial"]?["biografia"];
+
+        if (biografia == null || biografia.Type == JTokenType.Null)
+            biografia = datos["biografia"] ?? datos["descripcion"];
+
+        if (biografia == null || biografia.Type == JTokenType.Null)
+            return string.Empty;
+
+        if (biografia.Type == JTokenType.Array)
+            return ObtenerLista(biografia);
+
+        if (biografia.Type == JTokenType.String)
+            return biografia.ToString().Trim();
+
+        return string.Empty;
+    }
+
+    private string ObtenerLista(JToken token)
+    {
+        if (!(token is JArray elementos) || elementos.Count == 0)
+            return string.Empty;
+
+        List<string> valores = new List<string>();
+
+        foreach (JToken elemento in elementos)
+        {
+            if (elemento != null &&
+                elemento.Type != JTokenType.Null &&
+                !string.IsNullOrWhiteSpace(elemento.ToString()))
+            {
+                valores.Add(elemento.ToString().Trim());
+            }
+        }
+
+        return string.Join(", ", valores);
+    }
+
+    private void AgregarCampo(
+        StringBuilder destino,
+        string etiqueta,
+        JToken valor)
+    {
+        if (valor == null || valor.Type == JTokenType.Null)
+            return;
+
+        string texto;
+
+        if (valor.Type == JTokenType.Array)
+            texto = ObtenerLista(valor);
+        else if (valor.Type == JTokenType.Object)
+            texto = valor.ToString(Newtonsoft.Json.Formatting.None);
+        else
+            texto = valor.ToString().Trim();
+
+        if (!string.IsNullOrWhiteSpace(texto))
+            AgregarTexto(destino, etiqueta, texto);
+    }
+
+    private void AgregarTexto(
+        StringBuilder destino,
+        string etiqueta,
+        string valor)
+    {
+        if (destino.Length > 0 && destino[destino.Length - 1] != '\n')
+            destino.AppendLine();
+
+        destino.Append(etiqueta);
+        destino.Append(": ");
+        destino.AppendLine(valor);
+    }
+
+    private string LeerCampo(JObject datos, string nombre)
     {
         JToken valor = datos[nombre];
 
@@ -663,6 +758,11 @@ public class InteraccionCuadros : MonoBehaviour
 
     private void OnDisable()
     {
+        // Evitar que el HUD se quede oculto
+        // si se desactiva este componente.
+        if (hudHechizos != null)
+            hudHechizos.EstablecerMirandoCuadro(false);
+
         if (cuadroActual != null)
             cuadroActual.QuitarResaltado();
 
