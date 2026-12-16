@@ -4858,6 +4858,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 32900000, guid: 21e1753d51e46cf4d9ad406d9b56d5d8, type: 3}
     - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5273869038860186713, guid: cc4ff39907b654640a9ac8b994e820f7, type: 3}
       propertyPath: m_TargetTexture
       value: 
       objectReference: {fileID: 8400000, guid: e3ea33fe8e96da447abf4f8c788f82ae, type: 2}
