@@ -25,6 +25,7 @@ public class HechizoRevelio : MonoBehaviour
 
     private void Update()
     {
+        if (MenuJuego.Pausado) return;
         if (Keyboard.current != null &&
             Keyboard.current.rKey.wasPressedThisFrame)
         {

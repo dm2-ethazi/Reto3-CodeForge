@@ -36,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (MenuJuego.Pausado) return;
         Move();
         Look();
     }
@@ -103,13 +104,6 @@ public class PlayerMovement : MonoBehaviour
 
         playerCamera.localRotation =
             Quaternion.Euler(cameraRotationX, 0f, 0f);
-
-        if (Keyboard.current != null &&
-            Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {

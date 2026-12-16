@@ -45,6 +45,7 @@ public class InteraccionNPCs : MonoBehaviour
 
     private void Update()
     {
+        if (MenuJuego.Pausado) return;
         if (dialogoAbierto)
         {
             if (Keyboard.current != null &&

@@ -12,6 +12,7 @@ public class HechizoLumos : MonoBehaviour
 
     private void Update()
     {
+        if (MenuJuego.Pausado) return;
         if (Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame)
         {
             AlternarLumos();

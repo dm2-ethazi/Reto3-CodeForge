@@ -31,6 +31,7 @@ public class HechizoAccio : MonoBehaviour
 
     private void Update()
     {
+        if (MenuJuego.Pausado) return;
         // No detectar pergaminos mientras Lumos esté activo.
         if (efectoVarita != null && efectoVarita.LumosActivo)
         {

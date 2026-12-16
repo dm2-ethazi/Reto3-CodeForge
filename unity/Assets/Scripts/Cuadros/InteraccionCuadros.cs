@@ -80,6 +80,7 @@ public class InteraccionCuadros : MonoBehaviour
 
     private void Update()
     {
+        if (MenuJuego.Pausado) return;
         if (fichaAbierta || consultandoAPI)
             return;
 
