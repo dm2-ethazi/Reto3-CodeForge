@@ -55542,6 +55542,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4418084358516119890, guid: 42cf563ccd1b9f246a2eba48ae3c18f7, type: 3}
   m_PrefabInstance: {fileID: 32217736}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2129484749
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2129484751}
+  - component: {fileID: 2129484750}
+  m_Layer: 0
+  m_Name: GestorMusica
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2129484750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129484749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dac323eb7bf81a84dbbadc5255af6108, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GestorMusica
+  musicaFondo: {fileID: 8300000, guid: 5228cb837e7fa9c4aa990f81bb301a23, type: 3}
+  volumen: 0.1
+--- !u!4 &2129484751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129484749}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2132384145
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57190,5 +57236,6 @@ SceneRoots:
   - {fileID: 1548204450}
   - {fileID: 1213457036}
   - {fileID: 816155059}
+  - {fileID: 2129484751}
   - {fileID: 1913625015}
   - {fileID: 1069441305}
