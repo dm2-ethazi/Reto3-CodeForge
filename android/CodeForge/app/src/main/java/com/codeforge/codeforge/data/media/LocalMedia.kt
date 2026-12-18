@@ -74,10 +74,16 @@ object LocalMedia {
      * @param maxBytes Límite de bytes que puede tener la copia.
      * @return Archivo de borrador creado dentro del directorio captures de la caché.
      */
-    fun copyFromUri(context: Context, uri: Uri, maxBytes: Long): File {
+    fun copyFromUri(
+        context: Context,
+        uri: Uri,
+        maxBytes: Long,
+        extension: String = "bin",
+    ): File {
         require(uri.scheme == "content") { "Only content URIs are accepted" }
+        require(extension.matches(Regex("[a-zA-Z0-9]{1,8}"))) { "Invalid media extension" }
         val directory = File(context.cacheDir, "captures").apply { mkdirs() }
-        val output = File.createTempFile("picked-", ".bin", directory)
+        val output = File.createTempFile("picked-", ".$extension", directory)
         return clientResult {
                 val input =
                     context.contentResolver.openInputStream(uri)

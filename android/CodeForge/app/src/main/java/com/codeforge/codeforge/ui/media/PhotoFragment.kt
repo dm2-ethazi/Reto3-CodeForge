@@ -107,7 +107,7 @@ class PhotoFragment : ApiAccessFragment() {
                 form.addView(it)
             }
         status = form.loadingStatus()
-        form.action(R.string.photo_gallery) {
+        form.action(R.string.photo_gallery, sameColor = true) {
             provider?.unbindAll()
             capture = null
             gallery.launch(
@@ -116,17 +116,19 @@ class PhotoFragment : ApiAccessFragment() {
                 )
             )
         }
-        form.action(R.string.camera_start) { requestCamera() }
-        form.action(R.string.photo_capture) { takePhoto() }.tag = "capture"
+        form.action(R.string.camera_start, sameColor = true) { requestCamera() }
+        form.action(R.string.photo_capture, sameColor = true) { takePhoto() }.tag = "capture"
         form
-            .action(R.string.retake) {
+            .action(R.string.retake, sameColor = true) {
                 model.clear()
                 requestCamera()
             }
             .tag = "draft"
-        form.action(R.string.remove_draft) { model.clear() }.tag = "draft"
-        form.action(R.string.send_photo) { withApiAccess { model.uploadImage() } }.tag = "draft"
-        form.action(R.string.cancel_upload) { model.cancelOperation() }.tag = "cancel"
+        form.action(R.string.remove_draft, sameColor = true) { model.clear() }.tag = "draft"
+        form
+            .action(R.string.send_photo, sameColor = true) { withApiAccess { model.uploadImage() } }
+            .tag = "draft"
+        form.action(R.string.cancel_upload, sameColor = true) { model.cancelOperation() }.tag = "cancel"
         if (!application.session.canEdit) form.label(getString(R.string.edit_unavailable))
         return requireContext().scroll(form)
     }
