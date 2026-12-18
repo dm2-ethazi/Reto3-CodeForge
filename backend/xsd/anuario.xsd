@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Esquema del anuario (contrato 8.2). Todo documento entra en BaseX validado. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="https://anuario.hogwarts/schema/v1"
+           xmlns="https://anuario.hogwarts/schema/v1"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="casaTipo">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Gryffindor"/>
+      <xs:enumeration value="Slytherin"/>
+      <xs:enumeration value="Ravenclaw"/>
+      <xs:enumeration value="Hufflepuff"/>
+      <xs:enumeration value="Sin casa"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Ficha editorial: los hechos viven en PostgreSQL, no aquí. -->
+  <xs:complexType name="editorialTipo">
+    <xs:sequence>
+      <xs:element name="biografia" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="parrafo" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="citas" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cita" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="curiosidades" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="curiosidad" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="etiquetas" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="etiqueta" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="revision" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="usuario" type="xs:string"/>
+          <xs:attribute name="fecha" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="personaje">
+    <xs:complexType>
+      <xs:sequence>
+        <!-- Espejo de identidad: lo escribe la fusión, nadie lo edita por XQuery. -->
+        <xs:element name="identidad">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="nombre" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="editorial" type="editorialTipo"/>
+      </xs:sequence>
+      <xs:attribute name="slug" type="xs:string" use="required"/>
+      <xs:attribute name="casa" type="casaTipo" use="required"/>
+      <xs:attribute name="rol" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
