@@ -28,6 +28,12 @@ orden desde `desktop/` (ver [Compilar y empaquetar](#compilar-y-empaquetar)):
 java -jar target/anuario-desktop-win.jar
 ```
 
+`jar:jar` también funciona tras `clean` y desde el panel de Maven de IntelliJ o
+NetBeans, que lo lanzan como `org.apache.maven.plugins:maven-jar-plugin:jar`: la
+extensión `anuario-ciclo-jar` (en `herramientas/ciclo-jar`) lo convierte en
+`package`. El JAR correcto pesa unos 30 MB; si sale de pocos KB, la extensión no
+se ha cargado (borra `~/.m2/repository/com/codeforge/anuario-ciclo-jar` y repite).
+
 En Windows el wrapper es `mvnw.cmd`. Al arrancar por `classpath`, JavaFX avisa
 de que las clases vienen de un módulo sin nombre; es esperado y no afecta al uso.
 
@@ -262,7 +268,20 @@ suelto no compila y dejaría un JAR vacío, así que la extensión
 `anuario-ciclo-jar` lo cambia por el ciclo `package` y sale el mismo JAR
 completo. Su código está en `herramientas/ciclo-jar` y la versión compilada, en
 `.mvn/repositorio`. Si se toca su código, se regenera con
-`herramientas/ciclo-jar/construir.sh <carpeta lib de Maven>`.
+`herramientas/ciclo-jar/construir.sh <carpeta lib de Maven>` y se sube su
+versión, porque cada equipo guarda la anterior en `~/.m2`.
+
+### Qué deja el empaquetado en `target/`
+
+| Archivo | Tamaño aprox. | Qué es | ¿Se usa? |
+| --- | --- | --- | --- |
+| `anuario-desktop-win.jar` (o `-linux.jar`) | ~31 MB | **Fat JAR**: el código de la aplicación más todas sus dependencias (JavaFX con sus nativos, Jackson, JasperReports...), unido por `maven-shade-plugin`. | **Sí.** Es el ejecutable que se entrega y se abre con `java -jar`. |
+| `original-anuario-desktop-win.jar` | ~1,8 MB | JAR «fino» que genera `maven-jar-plugin` antes de Shade: solo las clases, FXML, CSS, fuentes e informes `.jrxml` del proyecto, sin librerías. | No. Sin las dependencias falla al arrancar (`ClassNotFoundException`). Shade lo conserva con el prefijo `original-`; se puede borrar. |
+| `jacoco.exec` | ~150 KB | Datos de cobertura de los tests que recoge JaCoCo. | Solo para el informe y el umbral del 80 %; no es parte de la aplicación. |
+
+Si el JAR principal pesa unos pocos KB, la extensión no se ha cargado y no hay
+nada compilado dentro: borra `~/.m2/repository/com/codeforge/anuario-ciclo-jar`
+y vuelve a empaquetar.
 
 ## Pruebas y cobertura
 
