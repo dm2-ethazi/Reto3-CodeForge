@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Informe del anuario con la identidad de CodeForge.
+
+  La lámina sigue la paleta del apartado 9.1 del contrato: el membrete va en
+  Azul Noche con texto Pergamino y filete de Bronce, el cuerpo en Azul Noche
+  sobre blanco, las microcaps en Ceniza y los totales en Verde Invernadero. No
+  hay ningún color fuera de la tabla.
+
+  El sello de la empresa se usa tres veces: en el membrete (48 pt), como marca
+  de agua de la página (320 pt al 7 %) y en el pie (13 pt). El membrete y el
+  pie llegan compuestos sobre su fondo; la marca de agua es la única imagen con
+  canal alfa, porque JasperReports no aplica opacidad a las imágenes.
+
+  Se usan las fuentes que trae el motor (Serif, SansSerif y Monospaced) para que
+  la plantilla compile en Jaspersoft Studio sin registrar familias externas.
+-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="informe-anuario" language="java" pageWidth="595" pageHeight="842"
+              columnWidth="515" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="32"
+              isSummaryWithPageHeaderAndFooter="true">
+
+  <parameter name="TOTAL" class="java.lang.Integer"/>
+  <parameter name="GENERADO" class="java.lang.String"/>
+  <parameter name="RETRATO" class="java.lang.Integer"/>
+  <parameter name="AUTORRETRATO" class="java.lang.Integer"/>
+  <parameter name="VIDEO" class="java.lang.Integer"/>
+  <parameter name="UBICACION" class="java.lang.Integer"/>
+  <parameter name="VARITA" class="java.lang.Integer"/>
+  <parameter name="MATERIALES" class="java.lang.Integer"/>
+  <parameter name="FUENTE" class="java.lang.String"/>
+
+  <parameter name="SELLO_NOCHE" class="java.io.InputStream"/>
+  <parameter name="SELLO_MARCA" class="java.io.InputStream"/>
+  <parameter name="SELLO_AGUA" class="java.io.InputStream"/>
+
+  <!-- Galería de retratos: subinforme retratos.jrxml con las fichas y sus fotos. -->
+  <parameter name="PLANTILLA_RETRATOS" class="net.sf.jasperreports.engine.JasperReport"/>
+  <parameter name="RETRATOS" class="net.sf.jasperreports.engine.JRDataSource"/>
+  <parameter name="RETRATOS_TOTAL" class="java.lang.Integer">
+    <defaultValueExpression><![CDATA[0]]></defaultValueExpression>
+  </parameter>
+  <parameter name="RETRATOS_NOTA" class="java.lang.String">
+    <defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+  </parameter>
+
+  <field name="apartado" class="java.lang.String"/>
+  <field name="detalle" class="java.lang.String"/>
+  <field name="total" class="java.lang.Integer"/>
+
+  <!--
+    Marca de agua: un solo sello de 320 pt centrado en el cuerpo, ya recortado
+    a Azul Noche con alfa al 7 % en el recurso, para que no tape la tabla.
+  -->
+  <background>
+    <band height="770">
+      <image scaleImage="RetainShape">
+        <reportElement x="97" y="225" width="320" height="320"/>
+        <imageExpression><![CDATA[$P{SELLO_AGUA}]]></imageExpression>
+      </image>
+    </band>
+  </background>
+
+  <title>
+    <band height="168">
+
+      <!-- Membrete corporativo -->
+      <rectangle>
+        <reportElement x="0" y="0" width="515" height="88" mode="Opaque" backcolor="#16233A"/>
+        <graphicElement>
+          <pen lineWidth="0"/>
+        </graphicElement>
+      </rectangle>
+      <rectangle>
+        <reportElement x="0" y="0" width="5" height="88" mode="Opaque" backcolor="#B8874A"/>
+        <graphicElement>
+          <pen lineWidth="0"/>
+        </graphicElement>
+      </rectangle>
+
+      <image scaleImage="RetainShape" hAlign="Center" vAlign="Middle">
+        <reportElement x="20" y="20" width="48" height="48"/>
+        <imageExpression><![CDATA[$P{SELLO_NOCHE}]]></imageExpression>
+      </image>
+
+      <staticText>
+        <reportElement x="82" y="18" width="300" height="28" forecolor="#F2E8D5"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="15"/>
+        </textElement>
+        <text><![CDATA[CODEFORGE]]></text>
+      </staticText>
+
+      <staticText>
+        <reportElement x="82" y="48" width="330" height="10" forecolor="#D9B25F"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[ANUARIO DIGITAL DE HOGWARTS · INFORME]]></text>
+      </staticText>
+
+      <line>
+        <reportElement x="82" y="66" width="84" height="1" forecolor="#B8874A"/>
+        <graphicElement>
+          <pen lineWidth="0.75" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <staticText>
+        <reportElement x="345" y="62" width="150" height="10" forecolor="#F2E8D5"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[RETO 3 · CLIENTE 1.0]]></text>
+      </staticText>
+
+      <!-- Titular -->
+      <staticText>
+        <reportElement x="0" y="96" width="420" height="44" forecolor="#16233A"/>
+        <textElement verticalAlignment="Bottom">
+          <font fontName="Source Serif 4" size="25"/>
+        </textElement>
+        <text><![CDATA[Informe del catálogo]]></text>
+      </staticText>
+
+      <textField>
+        <reportElement x="0" y="142" width="440" height="14" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Inter" size="9"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Generado el " + $P{GENERADO} + "  ·  " + String.valueOf($P{TOTAL}) + " fichas  ·  " + $P{FUENTE}]]></textFieldExpression>
+      </textField>
+
+      <line>
+        <reportElement x="0" y="158" width="515" height="2" forecolor="#16233A"/>
+        <graphicElement>
+          <pen lineWidth="2" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+      <line>
+        <reportElement x="0" y="162" width="515" height="1" forecolor="#B8874A"/>
+        <graphicElement>
+          <pen lineWidth="0.75" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+    </band>
+  </title>
+
+  <columnHeader>
+    <band height="26">
+      <staticText>
+        <reportElement x="0" y="8" width="90" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[APARTADO]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="100" y="8" width="300" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[DETALLE]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="410" y="8" width="101" height="10" forecolor="#3B4046"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[TOTAL]]></text>
+      </staticText>
+      <line>
+        <reportElement x="0" y="24" width="515" height="1" forecolor="#3B4046"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+    </band>
+  </columnHeader>
+
+  <detail>
+    <band height="22">
+      <textField>
+        <reportElement x="0" y="4" width="90" height="14" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Inter" size="8"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$F{apartado}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="100" y="4" width="300" height="14" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Inter" size="9.5"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$F{detalle}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="410" y="4" width="101" height="14" forecolor="#2E5247"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="9.5"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($F{total})]]></textFieldExpression>
+      </textField>
+      <line>
+        <reportElement x="0" y="21" width="515" height="1" forecolor="#3B4046"/>
+        <graphicElement>
+          <pen lineWidth="0.4" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+    </band>
+  </detail>
+
+  <pageFooter>
+    <band height="26">
+      <line>
+        <reportElement x="0" y="2" width="515" height="1" forecolor="#3B4046"/>
+        <graphicElement>
+          <pen lineWidth="0.4" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <image scaleImage="RetainShape" hAlign="Center" vAlign="Middle">
+        <reportElement x="0" y="8" width="13" height="13"/>
+        <imageExpression><![CDATA[$P{SELLO_MARCA}]]></imageExpression>
+      </image>
+
+      <staticText>
+        <reportElement x="18" y="9" width="330" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[CodeForge · Anuario Digital de Hogwarts · informe 1.0]]></text>
+      </staticText>
+
+      <textField evaluationTime="Page">
+        <reportElement x="415" y="9" width="100" height="10" forecolor="#3B4046"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Página " + String.valueOf($V{PAGE_NUMBER})]]></textFieldExpression>
+      </textField>
+    </band>
+  </pageFooter>
+
+  <!-- Cierre: las seis cifras del catálogo en rejilla de tres columnas. -->
+  <summary>
+    <band height="392" splitType="Immediate">
+      <line>
+        <reportElement x="0" y="8" width="515" height="1" forecolor="#B8874A"/>
+        <graphicElement>
+          <pen lineWidth="0.75" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <staticText>
+        <reportElement x="0" y="16" width="320" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[MATERIAL DEL CATÁLOGO]]></text>
+      </staticText>
+
+      <staticText>
+        <reportElement x="0" y="34" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[RETRATOS]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="42" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{RETRATO})]]></textFieldExpression>
+      </textField>
+
+      <staticText>
+        <reportElement x="172" y="34" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[AUTORRETRATOS]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="172" y="42" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{AUTORRETRATO})]]></textFieldExpression>
+      </textField>
+
+      <staticText>
+        <reportElement x="344" y="34" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[VÍDEOS]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="344" y="42" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{VIDEO})]]></textFieldExpression>
+      </textField>
+
+      <staticText>
+        <reportElement x="0" y="90" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[UBICACIONES MUGGLES]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="98" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{UBICACION})]]></textFieldExpression>
+      </textField>
+
+      <staticText>
+        <reportElement x="172" y="90" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[VARITAS DESCRITAS]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="172" y="98" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{VARITA})]]></textFieldExpression>
+      </textField>
+
+      <staticText>
+        <reportElement x="344" y="90" width="160" height="9" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[MATERIALES DISPONIBLES]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="344" y="98" width="160" height="32" forecolor="#16233A"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="21"/>
+        </textElement>
+        <textFieldExpression><![CDATA[String.valueOf($P{MATERIALES})]]></textFieldExpression>
+      </textField>
+
+      <line>
+        <reportElement x="0" y="134" width="515" height="1" forecolor="#3B4046"/>
+        <graphicElement>
+          <pen lineWidth="0.4" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <staticText>
+        <reportElement x="0" y="140" width="515" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[Recuentos calculados por la API; los medios de una misma ficha pueden contar en más de una fila.]]></text>
+      </staticText>
+
+      <textField>
+        <reportElement x="0" y="152" width="515" height="10" forecolor="#3B4046"/>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Fuente: " + $P{FUENTE}]]></textFieldExpression>
+      </textField>
+
+      <!-- Galería de retratos, en página propia y solo si hay fichas. -->
+      <break>
+        <reportElement x="0" y="172" width="515" height="1" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+      </break>
+
+      <staticText>
+        <reportElement x="0" y="176" width="320" height="10" forecolor="#3B4046" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[RETRATOS DEL ANUARIO]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="0" y="188" width="515" height="28" forecolor="#16233A" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="18"/>
+        </textElement>
+        <text><![CDATA[Alumnos y personal de Hogwarts]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="218" width="515" height="10" forecolor="#3B4046" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$P{RETRATOS_NOTA}]]></textFieldExpression>
+      </textField>
+      <line>
+        <reportElement x="0" y="234" width="515" height="1" forecolor="#B8874A" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <graphicElement>
+          <pen lineWidth="0.75" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <subreport>
+        <reportElement x="0" y="242" width="515" height="150" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <dataSourceExpression><![CDATA[$P{RETRATOS}]]></dataSourceExpression>
+        <subreportExpression><![CDATA[$P{PLANTILLA_RETRATOS}]]></subreportExpression>
+      </subreport>
+    </band>
+  </summary>
+
+</jasperReport>

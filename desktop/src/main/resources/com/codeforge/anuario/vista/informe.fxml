@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Informe del anuario: agregados del servidor y exportación PDF o CSV. -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.InformeControlador"
+      styleClass="dialogo" prefWidth="640" prefHeight="660">
+
+  <HBox styleClass="dialogo__cabecera" alignment="TOP_LEFT" spacing="12">
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="dialogo__titulo" text="%informe.titulo"/>
+      <Label styleClass="dialogo__subtitulo" text="%informe.nota"/>
+    </VBox>
+    <Button styleClass="dialogo__cerrar" onAction="#cerrar" cancelButton="true"
+            accessibleText="Cerrar los informes">
+      <graphic>
+        <SVGPath styleClass="ico ico--claro" fill="TRANSPARENT" stroke="#F2E8D5" strokeWidth="1.75"
+                 content="M5 5l14 14M19 5 5 19"/>
+      </graphic>
+    </Button>
+  </HBox>
+
+  <VBox styleClass="dialogo__cuerpo" spacing="18" VBox.vgrow="ALWAYS">
+    <HBox styleClass="cifras" alignment="CENTER_LEFT">
+      <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
+        <Label fx:id="total" styleClass="valor" text="—"/>
+        <Label styleClass="rotulo" text="%informe.fichas"/>
+      </VBox>
+      <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
+        <Label fx:id="casas" styleClass="valor" text="—"/>
+        <Label styleClass="rotulo" text="%lateral.casas"/>
+      </VBox>
+      <VBox styleClass="cifra" HBox.hgrow="ALWAYS">
+        <Label fx:id="roles" styleClass="valor" text="—"/>
+        <Label styleClass="rotulo" text="%informe.roles"/>
+      </VBox>
+    </HBox>
+
+    <VBox fx:id="barras" spacing="10" accessibleText="Recuento por casa"/>
+
+    <Label fx:id="detalle" styleClass="campo__ayuda" wrapText="true"
+           text="%informe.consultando"/>
+
+    <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+           accessibleRole="TEXT"/>
+
+    <Region VBox.vgrow="ALWAYS"/>
+  </VBox>
+
+  <HBox styleClass="dialogo__pie" alignment="CENTER_LEFT" spacing="10">
+    <Label styleClass="dialogo__nota" wrapText="true"
+           text="%medios.nota"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                       visible="false"/>
+    <Button styleClass="boton-secundario" text="CSV" onAction="#exportarCsv"
+            accessibleText="Exportar el listado filtrado a CSV"/>
+    <Button styleClass="boton-primario" text="%informe.generar" onAction="#generarPdf"
+            accessibleText="Generar el informe PDF"/>
+  </HBox>
+</VBox>
