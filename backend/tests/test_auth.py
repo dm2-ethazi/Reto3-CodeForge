@@ -86,3 +86,23 @@ def test_el_log_en_fichero_no_guarda_credenciales(cliente: TestClient, ajustes) 
     assert '"evento": "peticion"' in log
     assert ADMIN[1] not in log
     assert token not in log
+
+
+def test_get_logs_solo_para_admin(
+    cliente: TestClient,
+    cabeceras_admin: dict[str, str],
+    cabeceras_auror: dict[str, str],
+    cabeceras_visitante: dict[str, str],
+) -> None:
+    cliente.get("/api/v1/characters")
+
+    respuesta = cliente.get("/api/v1/logs?limite=5", headers=cabeceras_admin)
+    assert respuesta.status_code == 200
+    entradas = respuesta.json()
+    assert 0 < len(entradas) <= 5
+    assert all("evento" in e for e in entradas)
+    assert "Bearer" not in respuesta.text
+
+    assert cliente.get("/api/v1/logs", headers=cabeceras_auror).status_code == 403
+    assert cliente.get("/api/v1/logs", headers=cabeceras_visitante).status_code == 403
+    assert cliente.get("/api/v1/logs").status_code == 401

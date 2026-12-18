@@ -271,6 +271,7 @@ aparecen en el OpenAPI.
 | GET | `/xml/characters` · `/xml/characters/{slug}` | público |
 | PUT | `/xml/characters/{slug}` · POST `/xml/reindexar`, `/xml/validar`, `/xml/consulta` | ADMIN |
 | GET | `/informes/anuario` | AUROR, ADMIN |
+| GET | `/logs?limite=1..200` (últimas líneas de `backend.log`, ya enmascaradas) | ADMIN |
 
 ### Importación bajo demanda
 
