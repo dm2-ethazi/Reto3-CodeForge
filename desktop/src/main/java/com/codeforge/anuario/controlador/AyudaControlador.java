@@ -1,3 +1,6 @@
+/**
+ * @author Alain
+ */
 package com.codeforge.anuario.controlador;
 
 import javafx.event.ActionEvent;

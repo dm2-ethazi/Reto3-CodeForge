@@ -1,3 +1,6 @@
+/**
+ * @author Alain
+ */
 package com.codeforge.anuario.modelo;
 
 import com.codeforge.anuario.utiles.I18n;

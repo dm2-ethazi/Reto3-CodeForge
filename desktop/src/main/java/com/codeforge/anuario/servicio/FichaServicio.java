@@ -1,3 +1,6 @@
+/**
+ * @author Alain
+ */
 package com.codeforge.anuario.servicio;
 
 import com.codeforge.anuario.modelo.DatosFicha;

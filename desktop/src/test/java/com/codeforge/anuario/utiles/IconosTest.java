@@ -1,3 +1,6 @@
+/**
+ * @author Alain
+ */
 package com.codeforge.anuario.utiles;
 
 import javafx.scene.shape.SVGPath;

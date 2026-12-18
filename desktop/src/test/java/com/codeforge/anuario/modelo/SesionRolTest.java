@@ -1,3 +1,6 @@
+/**
+ * @author Alain
+ */
 package com.codeforge.anuario.modelo;
 
 import org.junit.jupiter.api.DisplayName;
