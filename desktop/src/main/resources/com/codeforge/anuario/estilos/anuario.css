@@ -1,0 +1,1810 @@
+/*
+ * Hoja de estilo del Anuario Digital de Hogwarts.
+ *
+ * Reproduce la maqueta del contrato: paleta del §9.1, tipografías Inter,
+ * Source Serif 4 y JetBrains Mono, y las medidas de la ventana de 1280 × 800.
+ * Los tamaños de texto van en em para que la escala del sistema y la propiedad
+ * anuario.texto reescalen todo sin duplicar la hoja.
+ */
+
+.root {
+    -fx-font-family: "Inter";
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+/* --- Iconos ------------------------------------------------------------- */
+
+.ico {
+    -fx-fill: transparent;
+    -fx-stroke-width: 1.75;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.ico--claro {
+    -fx-stroke: #F2E8D5;
+}
+
+.ico--oscuro {
+    -fx-stroke: #3B4046;
+}
+
+.ico--oro {
+    -fx-stroke: #D9B25F;
+}
+
+/* --- Ventana ------------------------------------------------------------ */
+
+.anuario {
+    -fx-background-color: #F2E8D5;
+}
+
+.barra {
+    -fx-background-color: #16233A;
+    -fx-min-height: 66;
+    -fx-pref-height: 66;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 20;
+    -fx-alignment: center-left;
+}
+
+.barra__titulo {
+    -fx-spacing: 3;
+}
+
+.barra__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #D9B25F;
+}
+
+.barra__titulo-texto {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.buscador {
+    -fx-min-width: 330;
+    -fx-pref-width: 330;
+    -fx-max-width: 330;
+    -fx-alignment: center-left;
+}
+
+.buscador .entrada {
+    -fx-background-color: rgba(242, 232, 213, 0.07);
+    -fx-border-color: rgba(242, 232, 213, 0.20);
+    -fx-text-fill: #F2E8D5;
+    -fx-prompt-text-fill: rgba(242, 232, 213, 0.48);
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+    -fx-padding: 0 12 0 44;
+}
+
+.buscador .entrada:focused {
+    -fx-border-color: #D9B25F;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.35), 4, 0, 0, 0);
+}
+
+.barra__acciones {
+    -fx-spacing: 8;
+    -fx-alignment: center-right;
+}
+
+.boton-icono-barra {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(242, 232, 213, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.boton-icono-barra:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.boton-icono-barra:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.barra__usuario {
+    -fx-spacing: 10;
+    -fx-padding: 0 0 0 16;
+    -fx-border-color: transparent transparent transparent rgba(242, 232, 213, 0.16);
+    -fx-border-width: 0 0 0 1;
+    -fx-alignment: center-left;
+}
+
+.barra__usuario .label {
+    -fx-text-fill: #F2E8D5;
+}
+
+.barra__cuenta {
+    -fx-font-size: 0.96em;
+}
+
+.barra__rol {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(242, 232, 213, 0.46);
+    -fx-letter-spacing: 0.06em;
+}
+
+.barra__salir {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+    -fx-font-size: 0.85em;
+    -fx-cursor: hand;
+    -fx-padding: 6 8 6 8;
+}
+
+.barra__salir:hover {
+    -fx-text-fill: #D9B25F;
+    -fx-underline: true;
+}
+
+/* --- Cuerpo de tres columnas -------------------------------------------- */
+
+.cuerpo {
+    -fx-background-color: #F2E8D5;
+    /* Sin mínimo propio: el cuerpo se queda con el hueco que dejan la barra y
+       el pie, en vez de crecer y taparlos cuando la ventana no es maximizada. */
+    -fx-min-height: 0;
+}
+
+.lateral {
+    -fx-min-width: 228;
+    -fx-pref-width: 228;
+    -fx-max-width: 228;
+    -fx-padding: 20 16 20 16;
+    -fx-spacing: 12;
+    -fx-border-color: transparent rgba(59, 64, 70, 0.20) transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+/* Los filtros se desplazan dentro del lateral en vez de estirarlo. */
+.lateral-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-min-height: 0;
+}
+
+.lateral-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.lateral-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8;
+}
+
+.lateral-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(59, 64, 70, 0.22);
+    -fx-background-radius: 4;
+}
+
+.lateral__filtros {
+    -fx-spacing: 22;
+}
+
+.lateral__grupo {
+    -fx-spacing: 4;
+}
+
+.lateral__rotulo {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #2E5247;
+    -fx-padding: 0 0 8 10;
+}
+
+.lateral__nota {
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+    -fx-padding: 12 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.lateral__nota .label {
+    -fx-font-size: 0.95em;
+}
+
+.filtro {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-padding: 0 10 0 10;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
+    -fx-cursor: hand;
+}
+
+.filtro:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+}
+
+.filtro:selected {
+    -fx-background-color: #2E5247;
+}
+
+.filtro .filtro__nombre {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.filtro:selected .filtro__nombre {
+    -fx-text-fill: #F2E8D5;
+}
+
+.filtro .filtro__n {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.filtro:selected .filtro__n {
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.filtro:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.punto {
+    -fx-min-width: 9;
+    -fx-min-height: 9;
+    -fx-pref-width: 9;
+    -fx-pref-height: 9;
+    -fx-max-width: 9;
+    -fx-max-height: 9;
+}
+
+.casa--gryffindor {
+    -fx-background-color: #7A2E33;
+}
+
+.casa--slytherin {
+    -fx-background-color: #2E5247;
+}
+
+.casa--ravenclaw {
+    -fx-background-color: #2C3E63;
+}
+
+.casa--hufflepuff {
+    -fx-background-color: #C9A227;
+}
+
+.casa--sin-casa {
+    -fx-background-color: #3B4046;
+}
+
+.rol-marca {
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+}
+
+.check-rol {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+    -fx-padding: 4 0 4 10;
+    -fx-cursor: hand;
+}
+
+.check-rol .box {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.42);
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-padding: 2;
+}
+
+.check-rol:selected .box {
+    -fx-background-color: #2E5247;
+    -fx-border-color: #2E5247;
+}
+
+.check-rol:selected .mark {
+    -fx-background-color: #F2E8D5;
+}
+
+.check-rol:focused {
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.9), 3, 0, 0, 0);
+}
+
+/* --- Listado ------------------------------------------------------------ */
+
+.listado {
+    -fx-padding: 20 24 0 24;
+    -fx-spacing: 0;
+}
+
+.listado__cabecera {
+    -fx-spacing: 12;
+    -fx-alignment: bottom-left;
+    -fx-padding: 0 0 16 0;
+}
+
+.listado__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.69em;
+    -fx-text-fill: #16233A;
+}
+
+.ficha-n {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.85em;
+    -fx-text-fill: #2E5247;
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-background-radius: 4;
+    -fx-padding: 4 7 4 7;
+}
+
+.listado__herramientas {
+    -fx-spacing: 8;
+    -fx-alignment: center-right;
+}
+
+.listado__herramientas .boton-primario,
+.listado__herramientas .boton-secundario {
+    -fx-min-height: 32;
+    -fx-padding: 0 12 0 12;
+}
+
+.orden {
+    -fx-spacing: 4;
+    -fx-alignment: center-left;
+}
+
+.orden .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.orden .combo {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 0.96em;
+    -fx-padding: 2 4 2 4;
+}
+
+.tabla-marco {
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.tabla {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-cell-size: 50;
+    -fx-padding: 0;
+}
+
+.tabla .column-header-background {
+    -fx-background-color: transparent;
+}
+
+.tabla .column-header,
+.tabla .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-size: 40;
+}
+
+.tabla .column-header .label {
+    -fx-font-family: "Inter";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-alignment: center-left;
+}
+
+.tabla .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.12) transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cursor: hand;
+}
+
+.tabla .table-row-cell:odd {
+    -fx-background-color: transparent;
+}
+
+.tabla .table-row-cell:filled:hover {
+    -fx-background-color: rgba(184, 135, 74, 0.07);
+}
+
+.tabla .table-row-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.13);
+    -fx-border-color: transparent transparent rgba(184, 135, 74, 0.45) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tabla .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #16233A;
+}
+
+.tabla .table-cell {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent;
+}
+
+.tabla .placeholder .label {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+.tabla:focused .table-row-cell:filled:selected {
+    -fx-background-color: rgba(184, 135, 74, 0.18);
+}
+
+.celda__nombre {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.celda__alias {
+    -fx-font-size: 0.85em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.table-row-cell:filled:selected .celda__nombre {
+    -fx-font-weight: 600;
+}
+
+.medallon {
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: 34;
+    -fx-pref-height: 34;
+    -fx-max-width: 34;
+    -fx-max-height: 34;
+    -fx-background-radius: 4;
+    -fx-alignment: center;
+}
+
+.medallon .label {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.08em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.medallon.casa--hufflepuff .label {
+    -fx-text-fill: #16233A;
+}
+
+.celda__casa {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.celda__casa .label {
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.medios-celda {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.medios-celda .guion {
+    -fx-min-width: 12;
+    -fx-max-width: 12;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: rgba(59, 64, 70, 0.20);
+}
+
+.punto-carga {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-color: rgba(59, 64, 70, 0.28);
+    -fx-background-radius: 4;
+}
+
+.listado__pie {
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.listado__pie .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.paginas {
+    -fx-spacing: 12;
+    -fx-alignment: center-right;
+}
+
+.paginas .boton-pagina {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #16233A;
+    -fx-font-size: 0.92em;
+    -fx-padding: 6 8 6 8;
+    -fx-cursor: hand;
+}
+
+.paginas .boton-pagina:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.07);
+    -fx-background-radius: 4;
+}
+
+.paginas .boton-pagina:disabled {
+    -fx-opacity: 0.38;
+}
+
+.paginas .pagina {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+    -fx-text-fill: #16233A;
+}
+
+/* --- Ficha lateral ------------------------------------------------------ */
+
+.ficha-panel {
+    -fx-min-width: 372;
+    -fx-pref-width: 372;
+    -fx-max-width: 372;
+    -fx-border-color: transparent transparent transparent rgba(59, 64, 70, 0.20);
+    -fx-border-width: 0 0 0 1;
+}
+
+.ficha__barra {
+    -fx-min-height: 36;
+    -fx-padding: 0 10 0 18;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.ficha__rotulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.ficha__cerrar {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.24);
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-pref-width: 28;
+    -fx-pref-height: 28;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-content-display: graphic-only;
+    -fx-alignment: center;
+}
+
+.ficha__cerrar:hover {
+    -fx-background-color: #7A2E33;
+    -fx-border-color: #7A2E33;
+}
+.ficha__cerrar:hover .cerrar__aspa { -fx-stroke: #F2E8D5; }
+
+.ficha__cerrar:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.ficha-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.ficha-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.ficha-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+}
+
+.ficha-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(59, 64, 70, 0.22);
+    -fx-background-radius: 5;
+}
+
+.ficha {
+    -fx-background-color: #F2E8D5;
+    -fx-padding: 20 24 0 24;
+    -fx-spacing: 0;
+}
+
+.ficha__vacio {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+.ficha__vacio-corto {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.ficha__cabeza {
+    -fx-spacing: 16;
+    -fx-alignment: top-left;
+}
+
+.retrato {
+    -fx-min-width: 108;
+    -fx-min-height: 108;
+    -fx-pref-width: 108;
+    -fx-pref-height: 108;
+    -fx-max-width: 108;
+    -fx-max-height: 108;
+    -fx-background-color: #7A2E33;
+    -fx-background-radius: 8;
+    -fx-alignment: center;
+}
+
+.retrato--sin-casa {
+    -fx-background-color: #3B4046;
+}
+
+.retrato__iniciales {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2.77em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.retrato__sello {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #F2E8D5;
+    -fx-background-color: rgba(22, 35, 58, 0.45);
+    -fx-padding: 5 4 5 4;
+    -fx-alignment: center;
+}
+
+.ficha__identidad {
+    -fx-spacing: 6;
+}
+
+.ficha__nombre {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.92em;
+    -fx-text-fill: #16233A;
+    -fx-wrap-text: true;
+}
+
+.ficha__meta {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+
+.ficha__meta .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.chip-casa {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+    -fx-font-size: 1em;
+    -fx-text-fill: #16233A;
+}
+
+.ficha__alias {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+.ficha__datos {
+    -fx-padding: 16 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.ficha__datos .dato__etiqueta {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-padding: 2 0 0 0;
+}
+
+.ficha__datos .dato__valor {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+    -fx-wrap-text: true;
+}
+
+.ficha__datos .dato__valor--mono {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+}
+
+.ficha__bloque {
+    -fx-padding: 16 0 0 0;
+    -fx-spacing: 8;
+    -fx-border-color: rgba(59, 64, 70, 0.12) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.ficha__desc {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: rgba(22, 35, 58, 0.86);
+    -fx-wrap-text: true;
+}
+
+.ficha__seccion {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.ficha__editorial {
+    -fx-padding: 2 0 4 0;
+}
+
+.ficha__subseccion {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.68em;
+    -fx-text-fill: rgba(59, 64, 70, 0.55);
+}
+
+.ficha__acciones {
+    -fx-padding: 14 24 16 24;
+    -fx-spacing: 10;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.ficha__fila {
+    -fx-spacing: 8;
+}
+
+.ficha__fila .button {
+    -fx-max-width: infinity;
+}
+
+/* --- Pie de ventana ----------------------------------------------------- */
+
+.pie-ventana {
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-background-color: #16233A;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.pie-ventana .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.pie-ventana .latido {
+    -fx-min-width: 7;
+    -fx-min-height: 7;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
+    -fx-max-width: 7;
+    -fx-max-height: 7;
+    -fx-background-color: #2E5247;
+    -fx-background-radius: 4;
+}
+
+.pie-ventana .pie__mal {
+    -fx-text-fill: #D9B25F;
+}
+
+/* Semáforo de conexión: clase por estado, tamaño fijo de punto. */
+.conexion {
+    -fx-min-width: 8;
+    -fx-min-height: 8;
+    -fx-pref-width: 8;
+    -fx-pref-height: 8;
+    -fx-max-width: 8;
+    -fx-max-height: 8;
+    -fx-background-radius: 4;
+    -fx-background-color: #3B4046;
+}
+
+.conexion--sin {
+    -fx-background-color: #3B4046;
+}
+
+.conexion--bien {
+    -fx-background-color: #2E5247;
+}
+
+.conexion--espera {
+    -fx-background-color: #D9B25F;
+}
+
+.conexion--mal {
+    -fx-background-color: #7A2E33;
+}
+
+/* Acceso: la API aún no se ha probado, ni conectada ni caída. El controlador
+   añade esta clase sobre «conexion--sin» y hace parpadear el punto. */
+.conexion--pendiente {
+    -fx-background-color: #D9B25F;
+}
+
+.pie-ventana__der {
+    -fx-spacing: 20;
+    -fx-alignment: center-right;
+}
+
+.enlace-pie {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 2 0 2 0;
+    -fx-cursor: hand;
+    -fx-underline: true;
+}
+
+.enlace-pie:hover {
+    -fx-text-fill: #D9B25F;
+    -fx-background-color: transparent;
+}
+
+.pie-ventana .enlace-pie:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 1;
+    -fx-border-radius: 3;
+    -fx-padding: 1 4 1 4;
+    -fx-text-fill: #D9B25F;
+}
+
+/* --- Botones ------------------------------------------------------------ */
+
+.boton-primario,
+.boton-secundario,
+.boton-peligro,
+.boton-texto,
+.boton-claro {
+    -fx-font-family: "Inter";
+    -fx-font-size: 1em;
+    -fx-min-height: 36;
+    -fx-padding: 0 16 0 16;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.boton-primario {
+    -fx-background-color: #B8874A;
+    -fx-text-fill: #16233A;
+    -fx-border-color: transparent;
+}
+
+.boton-primario:hover {
+    -fx-background-color: #a8793f;
+}
+
+.boton-secundario {
+    -fx-background-color: transparent;
+    -fx-text-fill: #16233A;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+}
+
+.boton-secundario:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+    -fx-border-color: rgba(59, 64, 70, 0.34);
+}
+
+.boton-peligro {
+    -fx-background-color: #7A2E33;
+    -fx-text-fill: #F2E8D5;
+    -fx-border-color: transparent;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: #69262b;
+}
+
+.boton-texto {
+    -fx-background-color: transparent;
+    -fx-text-fill: #3B4046;
+    -fx-border-color: transparent;
+    -fx-underline: true;
+    -fx-min-height: 24;
+    -fx-padding: 0 2 0 2;
+}
+
+.boton-texto:hover {
+    -fx-text-fill: #16233A;
+}
+
+.boton-claro {
+    -fx-background-color: transparent;
+    -fx-text-fill: #F2E8D5;
+    -fx-border-color: rgba(242, 232, 213, 0.28);
+}
+
+.boton-claro:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.boton-primario:focused,
+.boton-secundario:focused,
+.boton-peligro:focused,
+.boton-texto:focused,
+.boton-claro:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.boton-primario:disabled,
+.boton-secundario:disabled,
+.boton-peligro:disabled,
+.boton-texto:disabled,
+.boton-claro:disabled {
+    -fx-opacity: 0.42;
+}
+
+/* --- Campos ------------------------------------------------------------- */
+
+.campo__etiqueta {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: #3B4046;
+}
+
+.entrada {
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 1.08em;
+    -fx-text-fill: #16233A;
+    -fx-prompt-text-fill: rgba(59, 64, 70, 0.55);
+}
+
+.entrada:focused {
+    -fx-border-color: #16233A;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.9), 3, 0, 0, 0);
+}
+
+.text-area {
+    -fx-background-color: transparent;
+}
+
+.text-area .content,
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.text-area:focused .content {
+    -fx-background-color: transparent;
+}
+
+.entrada--mal {
+    -fx-border-color: #7A2E33;
+}
+
+.combo {
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-size: 1.08em;
+}
+
+.combo:focused {
+    -fx-border-color: #16233A;
+}
+
+.combo .list-cell {
+    -fx-text-fill: #16233A;
+    -fx-background-color: transparent;
+}
+
+.ojo {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.ojo:hover {
+    -fx-background-color: rgba(59, 64, 70, 0.08);
+    -fx-background-radius: 4;
+}
+
+.ojo:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.ojo .ico {
+    -fx-stroke: #3B4046;
+}
+
+.ojo:revelada .ico {
+    -fx-stroke: #2E5247;
+}
+
+/* --- Avisos ------------------------------------------------------------- */
+
+.aviso {
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 10;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.aviso .label {
+    -fx-font-size: 0.96em;
+}
+
+.aviso--ok {
+    -fx-background-color: rgba(46, 82, 71, 0.07);
+    -fx-border-color: rgba(46, 82, 71, 0.32);
+}
+
+.aviso--ok .label {
+    -fx-text-fill: #2E5247;
+}
+
+/* Resultado de la importación: caja verde para que se lea de un vistazo. */
+.dialogo__resumen.aviso--ok {
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color: rgba(46, 82, 71, 0.55);
+    -fx-text-fill: #2E5247;
+    -fx-font-weight: bold;
+}
+
+/* Error de formulario: caja tintada para que no se pierda entre los campos. */
+.aviso--mal {
+    -fx-padding: 9 12 9 12;
+    -fx-background-color: rgba(122, 46, 51, 0.13);
+    -fx-border-color: rgba(122, 46, 51, 0.55);
+    -fx-border-width: 1 1 1 4;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-text-fill: #7A2E33;
+    -fx-font-weight: bold;
+}
+
+.aviso--ojo,
+.aviso {
+    -fx-background-color: rgba(217, 178, 95, 0.14);
+    -fx-border-color: rgba(217, 178, 95, 0.55);
+}
+
+.aviso .aviso__titulo,
+.aviso .aviso__marca {
+    -fx-text-fill: #7a5f21;
+}
+
+.aviso:grave {
+    -fx-background-color: rgba(122, 46, 51, 0.08);
+    -fx-border-color: rgba(122, 46, 51, 0.38);
+}
+
+.aviso:grave .label {
+    -fx-text-fill: #7A2E33;
+}
+
+.aviso__meta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+}
+
+/* --- Diálogos ----------------------------------------------------------- */
+
+.dialogo {
+    -fx-background-color: #F2E8D5;
+    -fx-padding: 0;
+}
+
+.dialogo__cabecera {
+    -fx-background-color: #16233A;
+    -fx-padding: 20 24 20 24;
+    -fx-spacing: 12;
+    -fx-alignment: top-left;
+}
+
+.dialogo__cabecera .dialogo__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.dialogo__cabecera .dialogo__subtitulo {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.dialogo__cerrar {
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-width: 32;
+    -fx-pref-height: 32;
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(242, 232, 213, 0.22);
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+    -fx-content-display: graphic-only;
+    -fx-graphic-text-gap: 0;
+    -fx-alignment: center;
+}
+
+.dialogo__cerrar:hover {
+    -fx-background-color: rgba(242, 232, 213, 0.10);
+}
+
+.dialogo__cerrar:focused {
+    -fx-border-color: #D9B25F;
+    -fx-border-width: 2;
+}
+
+.dialogo__cuerpo {
+    -fx-padding: 24 24 24 24;
+    -fx-spacing: 16;
+}
+
+/* Cuerpo desplazable: el visor hereda el pergamino del diálogo. */
+.dialogo__scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.dialogo__scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dialogo__pie {
+    -fx-padding: 16 24 16 24;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.dialogo__pie .dialogo__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-max-width: 22em;
+    -fx-min-width: 0;
+    -fx-wrap-text: true;
+}
+
+.dialogo__seccion {
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #2E5247;
+}
+
+.dialogo__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+.dialogo__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #D9B25F;
+}
+
+.dialogo__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.54em;
+    -fx-text-fill: #16233A;
+}
+
+/* --- Etiquetas ---------------------------------------------------------- */
+
+.etiqueta {
+    -fx-background-color: rgba(46, 82, 71, 0.10);
+    -fx-text-fill: #2E5247;
+    -fx-font-size: 0.92em;
+    -fx-padding: 5 8 5 8;
+    -fx-background-radius: 4;
+}
+
+.etiqueta .label {
+    -fx-text-fill: #2E5247;
+}
+
+.barra-progreso {
+    -fx-accent: #B8874A;
+    -fx-pref-height: 6;
+    -fx-max-height: 6;
+}
+
+.barra-progreso > .track {
+    -fx-background-color: rgba(59, 64, 70, 0.10);
+    -fx-background-radius: 3;
+}
+
+.barra-progreso > .bar {
+    -fx-background-color: #B8874A;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.etiquetas {
+    -fx-padding: 6;
+    -fx-hgap: 6;
+    -fx-vgap: 6;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.etiquetas .entrada-etiqueta {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-font-size: 1em;
+    -fx-padding: 4;
+}
+
+.etiqueta__quitar {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+/* Slug derivado del nombre: solo lectura, con el trazo discontinuo de la maqueta. */
+.slug {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.92em;
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+    -fx-padding: 0 12 0 12;
+    -fx-background-color: rgba(59, 64, 70, 0.03);
+    -fx-background-radius: 6;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-style: dashed;
+    -fx-border-radius: 6;
+    -fx-text-fill: rgba(59, 64, 70, 0.78);
+}
+
+.slug:focused {
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-effect: null;
+}
+
+/* --- Medios y editorial ------------------------------------------------- */
+
+.media {
+    -fx-spacing: 6;
+}
+
+.media__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #3B4046;
+}
+
+.media__marco {
+    -fx-background-color: rgba(59, 64, 70, 0.06);
+    -fx-border-color: rgba(59, 64, 70, 0.14);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.boton-video {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-radius: 6;
+    -fx-text-fill: #16233A;
+    -fx-cursor: hand;
+}
+
+.editorial__bloque {
+    -fx-spacing: 6;
+}
+
+.editorial__titulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #2E5247;
+}
+
+.editorial__parrafo,
+.editorial__cita,
+.editorial__dato,
+.editorial__revision {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(22, 35, 58, 0.86);
+    -fx-wrap-text: true;
+}
+
+/* --- Acceso ------------------------------------------------------------- */
+
+/* Una sola ventana partida: portada nocturna a la izquierda y formulario. */
+.acceso-ventana {
+    -fx-background-color: #16233A;
+}
+
+.acceso {
+    -fx-background-color: #16233A;
+}
+
+/* Sello grabado: la misma marca que el informe, muy tenue, detrás del titular. */
+.acceso__sello {
+    -fx-opacity: 0.085;
+}
+
+.acceso__cuerpo {
+    -fx-padding: 0 44 0 52;
+}
+
+.lockup__filete {
+    -fx-background-color: rgba(242, 232, 213, 0.20);
+}
+
+.lockup__word {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1em;
+    -fx-text-fill: #D9B25F;
+}
+
+.lockup__sub {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.62em;
+    -fx-text-fill: rgba(242, 232, 213, 0.52);
+}
+
+.acceso__rotulo {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #D9B25F;
+}
+
+.acceso__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 3.1em;
+    -fx-text-fill: #F2E8D5;
+    -fx-line-spacing: -4;
+}
+
+.acceso__lema {
+    -fx-font-size: 1em;
+    -fx-text-fill: rgba(242, 232, 213, 0.68);
+    -fx-line-spacing: 3;
+}
+
+.acceso__colofon {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: rgba(242, 232, 213, 0.42);
+    -fx-line-spacing: 4;
+}
+
+.acceso__form {
+    -fx-padding: 44 0 44 0;
+    -fx-background-color: transparent;
+}
+
+/* Certificado: doble marco de bronce sobre pergamino, como una credencial. */
+.certificado {
+    -fx-background-color: #F2E8D5;
+    -fx-border-color: rgba(184, 135, 74, 0.62);
+    -fx-border-width: 1;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.34), 34, 0, 0, 16);
+}
+
+.certificado__interior {
+    -fx-border-color: rgba(184, 135, 74, 0.42);
+    -fx-border-width: 1;
+    -fx-padding: 26 26 22 26;
+}
+
+.certificado .formulario__titulo {
+    -fx-font-size: 1.6em;
+}
+
+.certificado .entrada {
+    -fx-background-color: #FBF6EA;
+    -fx-border-color: rgba(59, 64, 70, 0.26);
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-padding: 9 11 9 11;
+}
+
+.certificado .entrada:focused {
+    -fx-border-color: #B8874A;
+    -fx-effect: dropshadow(gaussian, rgba(217, 178, 95, 0.42), 8, 0.3, 0, 0);
+}
+
+.acceso__form .entrada {
+    -fx-max-width: infinity;
+}
+
+.certificado .formulario__nota {
+    -fx-font-size: 0.8em;
+    -fx-padding: 14 0 0 0;
+    -fx-border-color: rgba(59, 64, 70, 0.14) transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.atajos {
+    -fx-padding: 12 0 0 0;
+}
+
+.atajos .label {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.6em;
+    -fx-text-fill: rgba(59, 64, 70, 0.66);
+}
+
+.raiz-acceso {
+    -fx-background-color: #16233A;
+}
+
+.marco-acceso {
+    -fx-background-color: #F2E8D5;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 40, 0, 0, 18);
+}
+
+.portada {
+    -fx-background-color: #16233A;
+    -fx-padding: 44 40 32 40;
+    -fx-spacing: 0;
+    -fx-border-color: transparent #B8874A transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.portada__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: #D9B25F;
+}
+
+.portada__sello {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.portada__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2.6em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.portada__lema {
+    -fx-font-size: 1.04em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.portada__colofon {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(242, 232, 213, 0.46);
+}
+
+.sello {
+    -fx-background-color: transparent;
+    -fx-border-color: #B8874A;
+    -fx-border-radius: 30;
+    -fx-border-width: 1;
+    -fx-alignment: center;
+}
+
+.sello .sello__letra {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.23em;
+    -fx-text-fill: #F2E8D5;
+}
+
+.filete {
+    -fx-background-color: #D9B25F;
+}
+
+.formulario {
+    -fx-padding: 40 52 40 52;
+    -fx-spacing: 0;
+}
+
+.formulario__eyebrow {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.73em;
+    -fx-text-fill: #B8874A;
+}
+
+.formulario__titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2em;
+    -fx-text-fill: #16233A;
+}
+
+.formulario__intro {
+    -fx-font-size: 1em;
+    -fx-text-fill: rgba(59, 64, 70, 0.78);
+}
+
+.formulario__nota {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.acceso__pie {
+    -fx-background-color: #16233A;
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+    -fx-padding: 0 24 0 24;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.acceso__pie .label {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(242, 232, 213, 0.72);
+}
+
+.acceso__pie .enlace-pie {
+    -fx-font-size: 0.92em;
+}
+
+/* --- Diálogos del sistema ----------------------------------------------- */
+
+.dialog-pane {
+    -fx-background-color: #F2E8D5;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #16233A;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: #F2E8D5;
+    -fx-font-family: "Source Serif 4";
+}
+
+.dialog-pane .content.label {
+    -fx-text-fill: #16233A;
+}
+
+/* --- Utilidades --------------------------------------------------------- */
+
+.cargando {
+    -fx-progress-color: #D9B25F;
+}
+
+.filete-oro {
+    -fx-background-color: #D9B25F;
+    -fx-min-height: 2;
+    -fx-max-height: 2;
+}
+
+.cifras {
+    -fx-border-color: rgba(59, 64, 70, 0.20) transparent rgba(59, 64, 70, 0.20) transparent;
+    -fx-border-width: 1 0 1 0;
+}
+
+.cifra {
+    -fx-padding: 14 12 12 12;
+}
+
+.cifra .valor {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 2em;
+    -fx-text-fill: #16233A;
+}
+
+.cifra .rotulo {
+    -fx-font-size: 0.77em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.barra-casa {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.barra-casa .nombre {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+}
+
+.barra-casa .pista {
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+    -fx-background-color: rgba(59, 64, 70, 0.10);
+    -fx-background-radius: 3;
+}
+
+.barra-casa .relleno {
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+    -fx-background-color: #B8874A;
+    -fx-background-radius: 3;
+}
+
+.barra-casa .cuenta {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 0.88em;
+    -fx-text-fill: #16233A;
+}
+
+.dato-fila {
+    -fx-spacing: 12;
+    -fx-padding: 10 0 10 0;
+    -fx-border-color: transparent transparent rgba(59, 64, 70, 0.12) transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.dato-fila .rotulo {
+    -fx-min-width: 116;
+    -fx-pref-width: 116;
+    -fx-font-size: 0.81em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+}
+
+.dato-fila .valor {
+    -fx-font-size: 0.96em;
+    -fx-text-fill: #16233A;
+}
+
+.estado-linea {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-font-size: 0.92em;
+    -fx-text-fill: #2E5247;
+}
+
+.vacio {
+    -fx-padding: 26 16 26 16;
+    -fx-spacing: 10;
+    -fx-alignment: center;
+    -fx-border-color: rgba(59, 64, 70, 0.20);
+    -fx-border-style: dashed;
+    -fx-border-radius: 8;
+}
+
+.vacio .titulo {
+    -fx-font-family: "Source Serif 4";
+    -fx-font-size: 1.3em;
+    -fx-text-fill: #16233A;
+}
+
+.vacio .texto {
+    -fx-font-size: 0.92em;
+    -fx-text-fill: rgba(59, 64, 70, 0.62);
+    -fx-wrap-text: true;
+}
+
+/* --- Conmutador de idioma ------------------------------------------------- */
+.idioma { -fx-spacing: 0; -fx-alignment: center-right; }
+.idioma__opcion {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-background-radius: 3;
+  -fx-text-fill: rgba(242, 232, 213, 0.66);
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 9px;
+  -fx-padding: 6 7 6 7;
+  -fx-cursor: hand;
+}
+.idioma__opcion:hover {
+  -fx-text-fill: #F2E8D5;
+  -fx-background-color: rgba(242, 232, 213, 0.07);
+}
+.idioma__opcion:focused {
+  -fx-background-color: transparent;
+  -fx-border-color: #B8874A;
+  -fx-border-width: 1;
+  -fx-border-radius: 3;
+  -fx-text-fill: #F2E8D5;
+}
+.idioma__opcion:activo { -fx-text-fill: #D9B25F; }
+.idioma__punto {
+  -fx-text-fill: rgba(242, 232, 213, 0.26);
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 9px;
+}
+.barra__filete { -fx-background-color: rgba(242, 232, 213, 0.18); }
+
+
+
+/* --- Foto del retrato ----------------------------------------------------- */
+.retrato__ampliar {
+  -fx-background-color: transparent;
+  -fx-background-radius: 8;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+  -fx-cursor: hand;
+}
+.retrato__ampliar:hover {
+  -fx-background-color: rgba(184, 135, 74, 0.16);
+  -fx-border-color: rgba(184, 135, 74, 0.9);
+  -fx-border-radius: 8;
+  -fx-border-width: 1;
+}
+.retrato__ampliar:focused {
+  -fx-background-color: transparent;
+  -fx-border-color: #D9B25F;
+  -fx-border-radius: 8;
+  -fx-border-width: 2;
+}
+.anuario-raiz { -fx-background-color: #F2E8D5; }
+.visor__velo { -fx-background-color: rgba(12, 21, 36, 0.86); }
+.visor__marco {
+  -fx-background-color: #0C1520;
+  -fx-border-color: rgba(184, 135, 74, 0.7);
+  -fx-border-width: 1;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 34, 0.25, 0, 12);
+}
+.visor__pie {
+  -fx-font-family: "JetBrains Mono";
+  -fx-font-size: 0.78em;
+  -fx-text-fill: #F2E8D5;
+  -fx-background-color: rgba(22, 35, 58, 0.92);
+  -fx-padding: 5 10 5 10;
+}
+.visor__cerrar {
+  -fx-background-color: rgba(242, 232, 213, 0.12);
+  -fx-background-radius: 16;
+  -fx-min-width: 32;
+  -fx-min-height: 32;
+  -fx-pref-width: 32;
+  -fx-pref-height: 32;
+  -fx-padding: 0;
+  -fx-cursor: hand;
+  -fx-content-display: graphic-only;
+  -fx-alignment: center;
+}
+.visor__cerrar:hover { -fx-background-color: rgba(184, 135, 74, 0.5); }
+.visor__cerrar:focused {
+  -fx-border-color: #D9B25F;
+  -fx-border-radius: 16;
+  -fx-border-width: 2;
+}

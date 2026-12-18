@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="login_halo_height">320dp</dimen>
+    <dimen name="card_portrait_height">240dp</dimen>
+    <dimen name="login_crest_size">64dp</dimen>
+</resources>
