@@ -40,7 +40,7 @@ public final class MediosControlador {
     private static final long MAX_IMAGEN = 5L * 1024 * 1024;
 
     /** Tamaño máximo del vídeo. */
-    private static final long MAX_VIDEO = 80L * 1024 * 1024;
+    private static final long MAX_VIDEO = 60L * 1024 * 1024;
 
     /** Servicio de escritura. */
     private final FichaServicio servicio;
@@ -171,7 +171,7 @@ public final class MediosControlador {
             return;
         }
         if (archivo.length() > MAX_VIDEO) {
-            mostrarError("El vídeo ocupa " + megas(archivo.length()) + " y el máximo son 80 MB.");
+            mostrarError("El vídeo ocupa " + megas(archivo.length()) + " y el máximo son 60 MiB.");
             return;
         }
         byte[] contenido = leer(archivo);
