@@ -40,9 +40,9 @@
 
   <top>
     <HBox styleClass="barra" alignment="CENTER_LEFT" spacing="20">
-      <ImageView fitWidth="30" fitHeight="30" preserveRatio="true" opacity="0.85">
+      <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
         <image>
-          <Image url="@../marca/sello-noche.png"/>
+          <Image url="@../marca/logo-256.png"/>
         </image>
       </ImageView>
 

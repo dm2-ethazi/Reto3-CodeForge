@@ -38,9 +38,9 @@
     <HBox styleClass="acceso__cuerpo" alignment="CENTER_LEFT" spacing="36">
       <VBox styleClass="acceso__marca" minWidth="376" prefWidth="376" maxWidth="376" spacing="0">
         <HBox styleClass="lockup" alignment="CENTER_LEFT" spacing="11">
-          <ImageView fitWidth="30" fitHeight="30" preserveRatio="true" opacity="0.85">
+          <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
             <image>
-              <Image url="@../marca/sello-noche.png"/>
+              <Image url="@../marca/logo-256.png"/>
             </image>
           </ImageView>
           <Region styleClass="lockup__filete" minWidth="1" prefWidth="1" maxWidth="1"
