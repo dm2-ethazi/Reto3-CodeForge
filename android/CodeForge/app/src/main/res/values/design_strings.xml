@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="identify">Identifícate</string>
+    <string name="app_signature">Reto 3 · CodeForge · v1.0</string>
+    <string name="photo_title">Tu retrato</string>
+    <string name="photo_specs">JPG, PNG o WebP · máximo 5 MiB</string>
+    <string name="location_title">Dónde creciste</string>
+    <string name="location_subtitle">Ubicación precisa o coordenadas manuales</string>
+    <string name="location_eyebrow">Lugar muggle</string>
+    <string name="place_name">Nombre del lugar</string>
+    <string name="manual_coordinates">Escribir coordenadas</string>
+    <string name="location_illustration">Ilustración de ubicación</string>
+    <string name="story_title">Historia</string>
+    <string name="edit_profile">Editar ficha</string>
+    <string name="portrait_short">Retrato</string>
+    <string name="video_short">Vídeo</string>
+    <string name="place_short">Lugar</string>
+    <string name="remove_draft">Quitar selección</string>
+    <string name="email_placeholder">nombre@colegio.es</string>
+    <string name="password_placeholder">••••••••</string>
+</resources>

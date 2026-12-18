@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading_video">Cargando vídeo…</string>
+    <string name="preparing_video">Preparando reproducción…</string>
+    <string name="importing_media">Importando y comprobando el archivo…</string>
+    <string name="saving_media">Guardando en el servidor…</string>
+    <string name="saving_location">Guardando ubicación…</string>
+    <string name="checking_server">Conectando con el servidor…</string>
+    <string name="opening_camera">Preparando cámara…</string>
+    <string name="taking_photo">Capturando fotografía…</string>
+    <string name="starting_recording">Preparando grabación…</string>
+</resources>
