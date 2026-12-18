@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1795058973672968983
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 500
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 28.02
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.110000186
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 227.45
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 90
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8560592317289858058, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.02186
+      objectReference: {fileID: 0}
+    - target: {fileID: -8560592317289858058, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      propertyPath: m_Name
+      value: Nimphadora
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3789359396182404274}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111366089649516103}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4122544639514921264}
+  m_SourcePrefab: {fileID: 100100000, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+--- !u!1 &1452478439002648134 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a05e836f7489c484098f704cff26adbe, type: 3}
+  m_PrefabInstance: {fileID: 1795058973672968983}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &3789359396182404274
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1452478439002648134}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: bdb40b979828350479d3313a5c191b01, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!136 &2111366089649516103
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1452478439002648134}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.004
+  m_Height: 0.02
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.0075, z: 0}
+--- !u!114 &4122544639514921264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1452478439002648134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 774d39d731b449346b0d69239859673c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCInteractuable
+  nombreNPC: Nymphadora Tonks
+  dialogos:
+  - "Mi querido Sirius, \xBFQui\xE9n har\xEDa algo asi? Como pille al que ha robado
+    tu retrato..."
+  - "Mira que v\xED a alguien escondiendose entre las estatuas de los guerreros,
+    pero se esfum\xF3. Me pregunto si se dejar\xEDa algo por ah\xED..."

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  Acceso al anuario, lámina 01 de la maqueta.
+
+  Una sola ventana de 900 × 560 sobre Azul Noche: el sello grabado detrás, el
+  titular a la izquierda y el formulario en un «certificado» con doble marco de
+  bronce a la derecha. El ojo alterna los dos campos enlazados de la contraseña.
+  El pie lleva el semáforo de conexión: el texto y el punto cambian juntos.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.LoginControlador"
+      styleClass="acceso-ventana" prefWidth="900" prefHeight="620">
+
+  <StackPane styleClass="acceso" VBox.vgrow="ALWAYS" minHeight="0">
+    <ImageView styleClass="acceso__sello" fitWidth="470" fitHeight="470" preserveRatio="true"
+               smooth="true" mouseTransparent="true" StackPane.alignment="CENTER_LEFT"
+               translateX="34">
+      <image>
+        <Image url="@../marca/sello-agua.png"/>
+      </image>
+    </ImageView>
+
+    <HBox styleClass="acceso__cuerpo" alignment="CENTER_LEFT" spacing="36">
+      <VBox styleClass="acceso__marca" minWidth="376" prefWidth="376" maxWidth="376" spacing="0">
+        <HBox styleClass="lockup" alignment="CENTER_LEFT" spacing="11">
+          <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+            <image>
+              <Image url="@../marca/logo-256.png"/>
+            </image>
+          </ImageView>
+          <Region styleClass="lockup__filete" minWidth="1" prefWidth="1" maxWidth="1"
+                  minHeight="30" prefHeight="30" maxHeight="30"/>
+          <VBox spacing="5">
+            <Label styleClass="lockup__word" text="CODEFORGE"/>
+            <Label styleClass="lockup__sub" text="%login.marca"/>
+          </VBox>
+        </HBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label styleClass="acceso__rotulo" text="RETO 3 · CLIENTE 1.0"/>
+        <Label styleClass="acceso__titulo" text="%login.entrada">
+          <VBox.margin>
+            <Insets top="12"/>
+          </VBox.margin>
+        </Label>
+        <Region styleClass="filete-oro" minWidth="56" prefWidth="56" maxWidth="56"
+                minHeight="2" prefHeight="2" maxHeight="2">
+          <VBox.margin>
+            <Insets top="20" bottom="16"/>
+          </VBox.margin>
+        </Region>
+        <Label styleClass="acceso__lema" wrapText="true" maxWidth="300"
+               text="%login.leyenda"/>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <Label styleClass="acceso__colofon" wrapText="true"
+               text="%login.pie"/>
+      </VBox>
+
+      <VBox styleClass="acceso__form" HBox.hgrow="ALWAYS" alignment="CENTER">
+        <VBox styleClass="certificado" maxWidth="372" prefWidth="372">
+          <VBox styleClass="certificado__interior">
+            <Label styleClass="formulario__eyebrow" text="%login.acceso"/>
+            <Label styleClass="formulario__titulo" text="%login.titular">
+              <VBox.margin>
+                <Insets top="8" bottom="20"/>
+              </VBox.margin>
+            </Label>
+
+            <VBox spacing="14">
+              <VBox spacing="6">
+                <Label styleClass="campo__etiqueta" text="%login.mnemoCorreo" labelFor="$correo" mnemonicParsing="true"/>
+                <TextField fx:id="correo" styleClass="entrada" promptText="%login.correoPlaceholder"
+                           accessibleText="%login.correo"
+                           accessibleHelp="La cuenta que te entregó el equipo del anuario."/>
+              </VBox>
+
+              <VBox spacing="6">
+                <Label styleClass="campo__etiqueta" text="%login.mnemoContrasena" labelFor="$clave" mnemonicParsing="true"/>
+                <StackPane styleClass="con-ojo" minHeight="40" maxHeight="40">
+                  <PasswordField fx:id="clave" styleClass="entrada" promptText="%login.passwordPlaceholder"
+                                 accessibleText="%login.contrasena"
+                                 accessibleHelp="La contraseña no se guarda: la sesión vive solo en memoria."/>
+                  <TextField fx:id="claveVisible" styleClass="entrada" promptText="%login.passwordPlaceholder"
+                             visible="false" managed="false" accessibleText="Contraseña visible"
+                             accessibleHelp="Contraseña visible; el botón del ojo vuelve a ocultarla."/>
+                  <Button fx:id="ojo" styleClass="ojo" onAction="#alternarClave"
+                          accessibleText="Mostrar la contraseña"
+                          accessibleHelp="Alterna entre ocultar y mostrar la contraseña."
+                          focusTraversable="true"
+                          StackPane.alignment="CENTER_RIGHT">
+                    <StackPane.margin>
+                      <Insets right="4"/>
+                    </StackPane.margin>
+                    <graphic>
+                      <StackPane minWidth="20" minHeight="20" maxWidth="20" maxHeight="20">
+                        <SVGPath fx:id="glifoOjo" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                                 fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
+                                 content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/>
+                        <SVGPath fx:id="glifoOjoTachado" styleClass="ico ico--oscuro" scaleX="0.8" scaleY="0.8"
+                                 fill="TRANSPARENT" stroke="#3B4046" strokeWidth="1.75"
+                                 visible="false" managed="false"
+                                 content="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12Z M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0 M3 3l18 18"/>
+                      </StackPane>
+                    </graphic>
+                  </Button>
+                </StackPane>
+              </VBox>
+            </VBox>
+
+            <HBox fx:id="cajaAviso" styleClass="aviso" spacing="9" visible="false" managed="false">
+              <VBox.margin>
+                <Insets top="14"/>
+              </VBox.margin>
+              <Label styleClass="aviso__marca" text="!"/>
+              <VBox spacing="4">
+                <Label fx:id="aviso" styleClass="aviso__titulo" wrapText="true" maxWidth="286"/>
+                <Label fx:id="avisoMeta" styleClass="aviso__meta" wrapText="true" maxWidth="286"/>
+              </VBox>
+            </HBox>
+
+            <Button fx:id="botonEntrar" styleClass="boton-primario" text="%login.mnemoEntrar" mnemonicParsing="true"
+                    onAction="#entrar" maxWidth="Infinity" minHeight="42" defaultButton="true"
+                    accessibleText="Entrar en el anuario"
+                    accessibleHelp="Alt+E también entra; Intro lo hace desde cualquier campo.">
+              <VBox.margin>
+                <Insets top="18"/>
+              </VBox.margin>
+              <graphic>
+                <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                                   visible="false"/>
+              </graphic>
+            </Button>
+
+            <HBox styleClass="atajos" spacing="10">
+              <Label text="%login.ayudaIntro"/>
+              <Region HBox.hgrow="ALWAYS"/>
+              <Label text="%login.ayuda"/>
+            </HBox>
+
+            <Label styleClass="formulario__nota" wrapText="true" maxWidth="292"
+                   text="%login.nota"/>
+          </VBox>
+        </VBox>
+      </VBox>
+    </HBox>
+  </StackPane>
+
+  <HBox styleClass="acceso__pie" alignment="CENTER_LEFT" spacing="10" minHeight="34" prefHeight="34">
+    <Label fx:id="conexion" styleClass="conexion" accessibleText="Estado de la conexión"/>
+    <Label fx:id="servidor" styleClass="aviso__meta" text=""/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button styleClass="enlace-pie" text="%login.servidor" onAction="#abrirAjustes"
+            accessibleText="%login.servidor"
+            accessibleHelp="Cambia la dirección de la API; se aplica al reiniciar."/>
+    <Button styleClass="enlace-pie" text="%barra.ayuda.atajo" onAction="#abrirAyuda"
+            accessibleText="Abrir la ayuda"/>
+  </HBox>
+</VBox>

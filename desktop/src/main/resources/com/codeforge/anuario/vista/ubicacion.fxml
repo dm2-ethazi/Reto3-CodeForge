@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Lugar muggle de una ficha: un punto y su nombre, para el mapa del anuario.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.codeforge.anuario.controlador.UbicacionControlador"
+      styleClass="dialogo" spacing="14" prefWidth="480" prefHeight="330">
+
+  <VBox spacing="1">
+    <Label styleClass="dialogo__eyebrow" text="%ubicacion.titulo"/>
+    <Label fx:id="subtitulo" styleClass="dialogo__titulo"/>
+  </VBox>
+
+  <VBox spacing="4">
+    <Label styleClass="campo__etiqueta" text="%ubicacion.campoLugar" labelFor="$lugarNombre"/>
+    <TextField fx:id="lugarNombre" styleClass="entrada" promptText="Mould-on-the-Wold"
+               accessibleText="Lugar muggle" accessibleHelp="Obligatorio: el sitio tal y como se diría en una conversación."/>
+  </VBox>
+
+  <HBox spacing="14">
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="%ubicacion.latitud" labelFor="$latitud"/>
+      <TextField fx:id="latitud" styleClass="entrada" promptText="40,4168"
+                 accessibleText="%ubicacion.latitud" accessibleHelp="De -90 a 90; admite coma decimal."/>
+    </VBox>
+    <VBox spacing="4" HBox.hgrow="ALWAYS">
+      <Label styleClass="campo__etiqueta" text="%ubicacion.longitud" labelFor="$longitud"/>
+      <TextField fx:id="longitud" styleClass="entrada" promptText="-3,7038"
+                 accessibleText="%ubicacion.longitud" accessibleHelp="De -180 a 180; admite coma decimal."/>
+    </VBox>
+  </HBox>
+
+  <Label styleClass="dialogo__nota" wrapText="true"
+         text="%ubicacion.nota"/>
+
+  <Label fx:id="error" styleClass="aviso--mal" wrapText="true" visible="false" managed="false"
+         accessibleRole="TEXT" accessibleText="Error del formulario"/>
+
+  <Region VBox.vgrow="ALWAYS"/>
+
+  <HBox spacing="10" alignment="CENTER_RIGHT">
+    <ProgressIndicator fx:id="progreso" styleClass="cargando" prefWidth="14" prefHeight="14"
+                       visible="false" managed="false"/>
+    <Region HBox.hgrow="ALWAYS"/>
+    <Button styleClass="boton-texto" text="%comun.cancelar" onAction="#cancelar" cancelButton="true"
+            accessibleText="Cancelar y cerrar sin guardar"/>
+    <Button fx:id="guardar" styleClass="boton-primario" text="%comun.guardar"
+            onAction="#guardarUbicacion" defaultButton="true" accessibleText="Guardar la ubicación"/>
+  </HBox>
+</VBox>

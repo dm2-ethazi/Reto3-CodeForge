@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.CodeForge" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
+        <item name="colorPrimaryContainer">@color/green</item>
+        <item name="colorOnPrimaryContainer">@color/parchment</item>
+        <item name="colorSecondary">@color/green</item>
+        <item name="colorOnSecondary">@color/parchment</item>
+        <item name="colorSecondaryContainer">@color/green</item>
+        <item name="colorOnSecondaryContainer">@color/parchment</item>
+        <item name="colorSurface">@color/parchment</item>
+        <item name="colorOnSurface">@color/night</item>
+        <item name="colorSurfaceVariant">@color/parchment</item>
+        <item name="colorOnSurfaceVariant">@color/ash</item>
+        <item name="colorSurfaceContainer">@color/parchment</item>
+        <item name="colorSurfaceContainerHigh">@color/parchment</item>
+        <item name="colorOutline">@color/border_strong</item>
+        <item name="colorOutlineVariant">@color/border_subtle</item>
+        <item name="colorError">@color/garnet</item>
+        <item name="colorOnError">@color/parchment</item>
+        <item name="colorErrorContainer">@color/garnet</item>
+        <item name="colorOnErrorContainer">@color/parchment</item>
+        <item name="android:colorBackground">@color/parchment</item>
+        <item name="android:windowBackground">@color/parchment</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="textInputStyle">@style/Widget.CodeForge.TextInput</item>
+        <item name="chipStyle">@style/Widget.CodeForge.Chip</item>
+        <item name="materialCardViewStyle">@style/Widget.CodeForge.Card</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.CodeForge.Dialog</item>
+    </style>
+    <style name="Theme.CodeForge" parent="Base.Theme.CodeForge" />
+    <style name="TextAppearance.CodeForge.Eyebrow" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.16</item>
+        <item name="android:textColor">?attr/colorSecondary</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="TextAppearance.CodeForge.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.CodeForge.FieldLabel" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.CodeForge.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+    <style name="ScreenTitle" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Widget.CodeForge.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.CodeForge.Button</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="Widget.CodeForge.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="strokeColor">@color/border_subtle</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textAppearance">@style/TextAppearance.CodeForge.Button</item>
+    </style>
+    <style name="Widget.CodeForge.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textAppearance">@style/TextAppearance.CodeForge.Button</item>
+    </style>
+    <style name="Widget.CodeForge.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="strokeColor">@color/border_subtle</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+    <style name="Widget.CodeForge.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">14dp</item>
+        <item name="chipMinHeight">28dp</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="chipMinTouchTargetSize">32dp</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipStrokeColor">@color/ash</item>
+        <item name="chipBackgroundColor">?attr/colorSurface</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+    <style name="Widget.CodeForge.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/field_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">?attr/colorSecondary</item>
+        <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+        <item name="startIconTint">?attr/colorSecondary</item>
+        <item name="endIconTint">?attr/colorSecondary</item>
+        <item name="errorTextColor">?attr/colorError</item>
+        <item name="errorIconTint">?attr/colorError</item>
+        <item name="helperTextTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
+        <item name="colorSurface">@color/parchment</item>
+        <item name="colorOnSurface">@color/night</item>
+    </style>
+    <style name="ThemeOverlay.CodeForge.Header" parent="">
+        <item name="colorOnSurface">@color/night</item>
+        <item name="colorOnSurfaceVariant">@color/green</item>
+        <item name="colorSecondary">@color/green</item>
+    </style>
+    <!-- Cabeceras azul noche como la barra y el acceso de desktop, en ambos temas. -->
+    <style name="ThemeOverlay.CodeForge.Toolbar" parent="">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="colorControlNormal">@color/parchment</item>
+        <item name="android:textColorPrimary">@color/parchment</item>
+        <item name="android:textColorSecondary">@color/parchment_muted</item>
+    </style>
+</resources>
