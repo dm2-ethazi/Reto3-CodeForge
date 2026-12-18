@@ -10,6 +10,130 @@ Cada dato tiene un dueño (contrato 4.4): PostgreSQL guarda los hechos y la
 procedencia; BaseX, la ficha editorial (biografía, citas, curiosidades y
 etiquetas) con un espejo de identidad para XQuery.
 
+## Qué hace la API
+
+Es el único punto de entrada a los datos del anuario. Ningún cliente habla con
+PostgreSQL, BaseX ni PotterDB: todos piden a la API y la API decide dónde leer y
+dónde escribir. Sus funciones son:
+
+- **Catálogo de personajes:** listar con búsqueda, filtro por casa y rol, orden y
+  paginación; consultar la ficha; alta, edición parcial y baja lógica.
+- **Relleno desde PotterDB:** trae una ficha (o los candidatos de una búsqueda)
+  de la API pública, la normaliza y la guarda sin pisar lo editado a mano.
+- **Medios:** recibe autorretratos y vídeos de hasta 60 s, los valida por su
+  contenido real y los sirve con `ETag` y `Range`.
+- **Geolocalización muggle:** guarda el lugar favorito que envía la app Android
+  como un tipo compuesto de PostgreSQL.
+- **Ficha editorial en XML:** biografía, citas, curiosidades y etiquetas en
+  BaseX, validadas con XSD y consultables con XQuery.
+- **Intercambio y caché:** exportación e importación CSV, y un sobre binario
+  MessagePack para que los clientes consulten sin conexión.
+- **Informes y revisión:** datos agregados para JasperReports y una cola de datos
+  dudosos de la importación que decide una persona.
+
+## Cómo funciona por dentro
+
+### Capas
+
+```mermaid
+flowchart LR
+    C[Clientes<br/>JavaFX · Unity · Android] -->|HTTP JSON + JWT| M[Middleware<br/>traza y log]
+    M --> R[routers/<br/>validan y serializan]
+    R --> S[servicios/<br/>reglas de negocio]
+    S --> P[repos/<br/>acceso a datos]
+    P --> PG[(PostgreSQL<br/>hechos)]
+    P --> BX[(BaseX<br/>editorial XML)]
+    P --> FS[(datos/medios<br/>binarios)]
+    S --> API[PotterDB]
+```
+
+- **`routers/`** recibe la petición, deja que Pydantic valide el cuerpo y los
+  parámetros, comprueba el rol con una dependencia (`editor`, `solo_admin`) y
+  llama a un servicio. No contiene SQL ni reglas.
+- **`servicios/`** aplica las reglas: normalización, precedencia de lo editado,
+  validación de medios, sincronización con el XML, construcción del CSV y del
+  sobre binario.
+- **`repos/`** habla con cada almacén. Cada repositorio cumple un `Protocol` de
+  `repos/base.py` y tiene dos implementaciones: PostgreSQL/BaseX para
+  despliegue y memoria para pruebas.
+- **`contenedor.py`** construye todo una sola vez al arrancar. Si
+  `ANUARIO_DATABASE_URL` está vacío usa los repositorios en memoria; si
+  `ANUARIO_BASEX_URL` está vacío usa el XML en memoria. Los servicios y los
+  routers no saben cuál tienen detrás.
+
+### Recorrido de una petición
+
+1. `TrazadorMiddleware` asigna un identificador (o reutiliza el `X-Request-Id`
+   del cliente) y lo mete en el contexto de log.
+2. Si la ruta lo exige, `sesion_actual` lee el `Authorization: Bearer`, valida
+   el JWT HS256 y saca el rol que va dentro del token. La API no guarda
+   sesiones.
+3. El router valida la entrada y llama al servicio, que usa los repositorios.
+4. Cualquier error sale por los manejadores de `core/errors.py` con el cuerpo
+   `{codigo, mensaje, traza_id, detalles?}` y nunca con una traza técnica.
+5. El middleware escribe una línea de log con método, ruta, estado, duración y
+   rol, y devuelve `X-Request-Id`.
+
+### Arranque
+
+`main.crear_aplicacion()` configura los logs, construye el contenedor y, en el
+ciclo de vida: crea las carpetas de datos, aplica las migraciones de
+`sql/migraciones` que falten en `schema_version`, siembra las cuentas de la
+demo si no hay ninguna, espera a BaseX y le crea los documentos que falten.
+
+### Recorrido del dato
+
+1. **JSON de PotterDB.** `ClientePotterDB` pide la ficha por slug o por
+   búsqueda, con reintentos y espera creciente solo ante 429 o 5xx.
+2. **Normalización.** `servicios/normalizador.py` limpia HTML y espacios, pasa a
+   NFC, traduce casa y especie, saca el año de nacimiento, convierte la varita
+   en tipo compuesto y manda a `revision_pendiente` lo que no puede decidir
+   solo.
+3. **PostgreSQL.** UPSERT por slug. Si el origen no ha cambiado se reutiliza; si
+   ha cambiado se actualizan solo los campos que no están en
+   `campos_editados`, salvo que se pida `forzarOrigen`.
+4. **BaseX.** Se crea el documento del personaje si falta y después solo se
+   fusiona su identidad (slug, nombre, casa, rol) con XQuery Update; la parte
+   editorial no se toca nunca desde la importación.
+5. **CSV y MessagePack.** Se generan a petición desde PostgreSQL: el CSV para
+   revisar e intercambiar, y el sobre `.anu` (con `version`, `generadoEn`,
+   `total`, `personajes` y `sha256`) como caché de lectura de los clientes.
+
+### Modelo objeto-relacional
+
+`sql/01_tipos.sql` y `sql/02_esquema.sql` usan características propias de
+PostgreSQL en lugar de tablas auxiliares:
+
+| Mecanismo | Uso en el anuario |
+| --- | --- |
+| `CREATE TYPE tipo_ubicacion` | Lugar muggle favorito (latitud, longitud, nombre) como una sola columna |
+| `CREATE TYPE tipo_varita` | Madera, núcleo y longitud de la varita |
+| `CREATE DOMAIN casa_hogwarts` | Lista cerrada de casas validada por la propia base |
+| `TEXT[]` | Alias y `campos_editados` sin tabla de detalle |
+| `INHERITS` | `personal_hogwarts` hereda de `personaje` y añade cargo y departamento |
+| Trigger | Mantiene `actualizado_en` en cada cambio |
+
+El repositorio convierte los modelos de Python a estos tipos con casts
+explícitos (`%s::tipo_ubicacion`), así que la base valida el dato aunque llegue
+desde otro cliente.
+
+### Medios
+
+Los binarios viven en `datos/medios`, nombrados por su SHA-256: subir el mismo
+fichero dos veces no ocupa el doble. PostgreSQL guarda solo la huella en
+`material`. Al subir se comprueba el tipo real; el vídeo se mide con
+`ffprobe` y se rechaza si pasa de 60 s, y se extrae un póster con `ffmpeg`.
+`GET /media/{sha256}` responde con `ETag`, 304 y peticiones parciales `Range`
+para que los clientes reproduzcan el vídeo sin descargarlo entero.
+
+### Logs
+
+Cada evento es una línea JSON (structlog) con `traza_id`, nivel y fecha UTC. Se
+escribe en la salida estándar y en `datos/logs/backend.log`, que rota cada
+noche y guarda 30 días. Las cabeceras y campos sensibles (`authorization`,
+`clave`, `token`...) se enmascaran, y un test comprueba que ni la contraseña ni
+el token llegan al fichero.
+
 ## Arranque en otro equipo con Docker
 
 Requisitos: Docker Desktop (Windows/macOS) o Docker Engine con el plugin

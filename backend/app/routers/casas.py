@@ -13,4 +13,5 @@ router = APIRouter(tags=["casas"])
 
 @router.get("/casas", summary="Listado de casas con recuento")
 def casas(cont: Contenedor = Depends(contenedor)) -> dict[str, object]:
+    """``GET /casas``: las casas con el número de fichas de cada una."""
     return {"casas": resumen_casas(cont.personajes)}

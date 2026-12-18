@@ -19,6 +19,9 @@ router = APIRouter(tags=["salud"])
 
 @router.get("/health", summary="Estado, versión y dependencias")
 def salud(cont: Contenedor = Depends(contenedor)) -> dict[str, object]:
+    """``GET /health``: estado, versión, entorno y qué persistencia, base XML y ffprobe
+    hay.
+    """
     return {
         "estado": "ok",
         "version": cont.ajustes.version,

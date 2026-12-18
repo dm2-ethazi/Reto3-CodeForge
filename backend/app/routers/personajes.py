@@ -35,12 +35,16 @@ def listar(
     page: int = Query(1, ge=1, description="Página, desde 1"),
     tamano: int = Query(20, ge=1, le=100, description="Elementos por página (máximo 100)"),
 ) -> Pagina:
+    """``GET /characters``: página de fichas con búsqueda, filtros por casa y rol, y
+    orden.
+    """
     return cont.servicio_personajes.listar(
         q=q, casa=casa, rol=rol, orden=orden, pagina=page, tamano=tamano
     )
 
 
 def detalle(personaje_id: UUID, cont: Contenedor = Depends(contenedor)) -> Personaje:
+    """``GET /characters/{id}``: ficha completa."""
     return cont.servicio_personajes.obtener(personaje_id)
 
 
@@ -50,6 +54,9 @@ def crear(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> Personaje:
+    """``POST /characters`` (AUROR o ADMIN): alta de ficha; devuelve 201 con
+    ``Location``.
+    """
     creado = cont.servicio_personajes.crear(alta)
     respuesta.headers["Location"] = f"/api/v1/characters/{creado.id}"
     return creado
@@ -61,6 +68,7 @@ def modificar(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> Personaje:
+    """``PATCH /characters/{id}`` (AUROR o ADMIN): cambia solo los campos enviados."""
     return cont.servicio_personajes.actualizar(personaje_id, parche)
 
 
@@ -69,6 +77,7 @@ def eliminar(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> Response:
+    """``DELETE /characters/{id}`` (ADMIN): baja lógica; 204 sin cuerpo."""
     cont.servicio_personajes.eliminar(personaje_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -79,6 +88,9 @@ def ubicacion(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> Personaje:
+    """``PUT /characters/{id}/ubicacion`` (AUROR o ADMIN): lugar muggle favorito con
+    coordenadas GPS.
+    """
     return cont.servicio_personajes.guardar_ubicacion(personaje_id, entrada)
 
 
@@ -88,6 +100,9 @@ def autorretrato(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> Personaje:
+    """``POST /characters/{id}/imagen`` (AUROR o ADMIN): sube el autorretrato y devuelve
+    la ficha.
+    """
     return cont.servicio_medios.guardar_autorretrato(
         personaje_id, archivo.file.read(), archivo.content_type
     )
@@ -99,6 +114,9 @@ def video(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> Personaje:
+    """``POST /characters/{id}/video`` (AUROR o ADMIN): sube el vídeo de presentación
+    (60 s como máximo).
+    """
     return cont.servicio_medios.guardar_video(
         personaje_id, archivo.file.read(), archivo.content_type
     )

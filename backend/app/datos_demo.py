@@ -11,6 +11,7 @@ from app.modelos.dominio import Casa, Personaje, Varita
 
 
 def personajes_demo() -> list[Personaje]:
+    """Seis fichas de ejemplo para arrancar el repositorio en memoria sin PostgreSQL."""
     return [
         Personaje(
             slug="albus-dumbledore",

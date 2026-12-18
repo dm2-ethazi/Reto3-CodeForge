@@ -22,6 +22,9 @@ LOGGER = obtener_logger("anuario.auth")
 
 @router.post("/token", response_model=TokenRespuesta, summary="Login y emisión de JWT")
 def login(datos: TokenEntrada, cont: Contenedor = Depends(contenedor)) -> TokenRespuesta:
+    """``POST /auth/token``: comprueba correo y clave y emite un JWT con el rol; mismo
+    error si falla cualquiera de los dos.
+    """
     usuario = cont.usuarios.obtener_por_correo(datos.correo)
     # Mismo error para usuario inexistente y clave incorrecta: no se filtra cuál falló.
     if usuario is None or not verificar_clave(usuario.hash_clave, datos.clave):
@@ -39,4 +42,5 @@ def login(datos: TokenEntrada, cont: Contenedor = Depends(contenedor)) -> TokenR
 
 @router.get("/yo", response_model=Perfil, summary="Perfil del token actual")
 def yo(sesion: Sesion = Depends(sesion_actual)) -> Perfil:
+    """``GET /auth/yo``: identidad y rol del token enviado."""
     return Perfil(id=sesion.id, correo=sesion.correo, rol=sesion.rol)

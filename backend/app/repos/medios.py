@@ -40,6 +40,9 @@ class AlmacenMedios:
     """Guarda binarios en ``datos/medios/{aa}/{sha256}.{ext}`` y su índice."""
 
     def __init__(self, ajustes: Ajustes) -> None:
+        """Trabaja sobre ``datos/medios`` con un ``indice.json`` de huellas protegido
+        por cerrojo.
+        """
         self._dir = ajustes.medios_dir
         self._indice = self._dir / "indice.json"
         self._ajustes = ajustes
@@ -47,6 +50,9 @@ class AlmacenMedios:
 
     # --- Índice ------------------------------------------------------------
     def _leer_indice(self) -> dict[str, dict[str, object]]:
+        """Lee el índice de medios; si falta o está corrupto devuelve uno vacío y lo
+        avisa en el log.
+        """
         if not self._indice.exists():
             return {}
         try:
@@ -56,10 +62,12 @@ class AlmacenMedios:
             return {}
 
     def _escribir_indice(self, indice: dict[str, dict[str, object]]) -> None:
+        """Escribe el índice completo en JSON legible."""
         self._dir.mkdir(parents=True, exist_ok=True)
         self._indice.write_text(json.dumps(indice, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _registrar(self, material: MaterialInfo) -> MaterialInfo:
+        """Añade o sustituye la entrada del medio en el índice, indexada por SHA-256."""
         with self._lock:
             indice = self._leer_indice()
             indice[material.sha256] = {
@@ -75,6 +83,7 @@ class AlmacenMedios:
         return material
 
     def obtener(self, sha256: str) -> MaterialInfo | None:
+        """Metadatos del medio por su huella, o ``None`` si no está en el índice."""
         with self._lock:
             datos = self._leer_indice().get(sha256)
         if datos is None:
@@ -96,9 +105,11 @@ class AlmacenMedios:
         )
 
     def ruta(self, material: MaterialInfo) -> Path:
+        """Ruta absoluta del binario del medio dentro del volumen."""
         return self._dir / material.ruta
 
     def ruta_miniatura(self, material: MaterialInfo) -> Path | None:
+        """Ruta de la miniatura (imagen) o del póster (vídeo) si existe en disco."""
         for candidato in (material.miniatura, material.poster):
             if candidato:
                 ruta = self._dir / candidato
@@ -214,6 +225,9 @@ class AlmacenMedios:
         return self._registrar(material)
 
     def _duracion(self, ruta: Path) -> float:
+        """Duración real del vídeo en segundos medida con ``ffprobe``; si no se puede
+        medir, lo rechaza.
+        """
         try:
             salida = subprocess.run(  # noqa: S603 - ruta propia, sin entrada del usuario
                 [
@@ -246,6 +260,9 @@ class AlmacenMedios:
             raise ApiError("MEDIO_NO_VALIDO", "No se pudo leer la duración del vídeo.", 415) from exc
 
     def _poster(self, video: Path, sha: str) -> str | None:
+        """Extrae el primer fotograma del vídeo con ``ffmpeg`` como póster JPEG;
+        ``None`` si falla.
+        """
         relativa = f"{sha[:2]}/{sha}.poster.jpg"
         destino = self._dir / relativa
         if destino.exists():

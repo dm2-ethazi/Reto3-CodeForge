@@ -21,6 +21,9 @@ VERSION_ESQUEMA = 1
 
 def _ficha(personaje: Personaje) -> dict[str, object]:
     # ``model_dump_json(by_alias=True)`` deja UUID y fechas como texto JSON.
+    """La ficha como diccionario JSON (UUID y fechas en texto) para meterla en
+    MessagePack.
+    """
     return json.loads(personaje.model_dump_json(by_alias=True))
 
 

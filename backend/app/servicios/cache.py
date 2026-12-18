@@ -31,11 +31,15 @@ class ServicioCache:
         xml: ServicioXml,
         ajustes: Ajustes,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._personajes = personajes
         self._xml = xml
         self._ajustes = ajustes
 
     def _con_editorial(self) -> list[Personaje]:
+        """Catálogo completo con la editorial de BaseX; si BaseX falla, la ficha va sin
+        ella.
+        """
         catalogo: list[Personaje] = []
         for personaje in self._personajes.todas():
             try:
@@ -73,4 +77,5 @@ class ServicioCache:
         return contenido, estado
 
     def etag(self, contenido: bytes) -> str:
+        """``ETag`` HTTP del sobre: su SHA-256 entre comillas."""
         return f'"{huella(contenido)}"'

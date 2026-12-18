@@ -18,4 +18,7 @@ def informe(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(editor),
 ) -> dict[str, Any]:
+    """``GET /informes/anuario`` (AUROR o ADMIN): datos agregados que el cliente pinta
+    con JasperReports.
+    """
     return generar_informe(cont.personajes)

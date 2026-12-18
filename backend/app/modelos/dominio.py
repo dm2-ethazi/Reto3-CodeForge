@@ -63,6 +63,9 @@ class Varita(ModeloAnuario):
     @field_validator("madera", "nucleo", mode="before")
     @classmethod
     def _vacio_a_nulo(cls, valor: object) -> object:
+        """Convierte las cadenas vacías en ``None`` antes de validar (nunca se guarda
+        '').
+        """
         if isinstance(valor, str) and not valor.strip():
             return None
         return valor
@@ -82,6 +85,7 @@ class UbicacionMuggle(ModeloAnuario):
     @field_validator("latitud", "longitud")
     @classmethod
     def _redondear(cls, valor: float) -> float:
+        """Redondea a 6 decimales, la precisión de ``NUMERIC(9,6)`` en PostgreSQL."""
         return round(valor, 6)
 
 
@@ -169,6 +173,7 @@ class PersonajeResumen(ModeloAnuario):
 
     @classmethod
     def desde_personaje(cls, personaje: Personaje) -> PersonajeResumen:
+        """Proyecta la ficha completa en el resumen que se usa en los listados."""
         return cls(
             id=personaje.id,
             slug=personaje.slug,
@@ -279,6 +284,7 @@ class Perfil(ModeloAnuario):
 
 
 class EstadoImportacion(StrEnum):
+    """Estado de una importación registrada: en curso, terminada bien o con error."""
     EN_CURSO = "EN_CURSO"
     OK = "OK"
     ERROR = "ERROR"
@@ -361,6 +367,7 @@ class RevisionResumen(ModeloAnuario):
 
     @classmethod
     def desde_pendiente(cls, pendiente: Pendiente) -> RevisionResumen:
+        """Proyecta un dato pendiente en la forma que devuelve la API de revisiones."""
         return cls(
             id=pendiente.id,
             campo=pendiente.campo,

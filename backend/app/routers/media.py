@@ -40,6 +40,9 @@ def _resolver_rango(cabecera: str | None, tamano: int) -> tuple[int, int] | None
 
 
 def _servir(ruta: Path, mime: str, etiqueta: str, peticion: Request) -> Response:
+    """Sirve un fichero con ``ETag``, caché inmutable, 304 y peticiones parciales
+    ``Range`` (206).
+    """
     headers = {
         "ETag": etiqueta,
         "Accept-Ranges": "bytes",
@@ -69,6 +72,7 @@ def _servir(ruta: Path, mime: str, etiqueta: str, peticion: Request) -> Response
 
 @router.get("/{sha256}", summary="Binario del medio (ETag y Range)")
 def medio(sha256: str, peticion: Request, cont: Contenedor = Depends(contenedor)) -> Response:
+    """``GET /media/{sha256}``: binario original de la imagen o del vídeo."""
     material = cont.medios.obtener(sha256)
     if material is None:
         raise no_encontrado(f"No existe el medio {sha256}.")
@@ -80,6 +84,7 @@ def medio(sha256: str, peticion: Request, cont: Contenedor = Depends(contenedor)
 
 @router.get("/{sha256}/miniatura", summary="Miniatura o póster del medio")
 def miniatura(sha256: str, peticion: Request, cont: Contenedor = Depends(contenedor)) -> Response:
+    """``GET /media/{sha256}/miniatura``: miniatura de la imagen o póster del vídeo."""
     material = cont.medios.obtener(sha256)
     if material is None:
         raise no_encontrado(f"No existe el medio {sha256}.")

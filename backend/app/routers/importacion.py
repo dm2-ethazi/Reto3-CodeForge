@@ -24,6 +24,9 @@ def importar_potterdb(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> ImportacionResultado:
+    """``POST /import/potterdb`` (ADMIN): relleno puntual desde PotterDB por slug o
+    búsqueda.
+    """
     return cont.servicio_importacion.importar(solicitud)
 
 
@@ -32,6 +35,7 @@ def importar_csv(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> dict[str, Any]:
+    """``POST /import/csv`` (ADMIN): carga un CSV corregido con UPSERT por slug."""
     contenido = archivo.file.read().decode("utf-8", errors="replace")
     return cont.servicio_csv.importar(contenido)
 

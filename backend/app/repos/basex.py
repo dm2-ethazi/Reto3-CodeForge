@@ -47,6 +47,9 @@ class BaseXRest:
     nombre = "basex"
 
     def __init__(self, ajustes: Ajustes, cliente: httpx.Client | None = None) -> None:
+        """Prepara el cliente HTTP (10 s de timeout) contra la API REST de BaseX con
+        usuario y clave.
+        """
         self._base = ajustes.basex_url.rstrip("/")
         self._coleccion = ajustes.basex_coleccion
         self._auth = (ajustes.basex_usuario, ajustes.basex_clave)
@@ -55,9 +58,13 @@ class BaseXRest:
 
     # --- Infraestructura ---------------------------------------------------
     def _ruta(self, sufijo: str = "") -> str:
+        """URL absoluta de la API REST de BaseX con el sufijo dado."""
         return f"{self._base}/rest{sufijo}"
 
     def _peticion(self, metodo: str, sufijo: str = "", **kwargs: Any) -> httpx.Response:
+        """Hace la petición a BaseX; si la red falla, registra el error y lanza
+        ``BASE_XML_NO_DISPONIBLE`` (503).
+        """
         try:
             return self._cliente.request(metodo, self._ruta(sufijo), auth=self._auth, **kwargs)
         except httpx.HTTPError as exc:
@@ -69,6 +76,7 @@ class BaseXRest:
             ) from exc
 
     def disponible(self) -> bool:
+        """Indica si BaseX responde 200 en la raíz REST."""
         try:
             return self._peticion("GET").status_code == 200
         except ApiError:
@@ -92,6 +100,9 @@ class BaseXRest:
         self._coleccion_lista = True
 
     def _ruta_documento(self, slug: str) -> str:
+        """Ruta del documento del personaje dentro de la colección:
+        ``personajes/{slug}.xml``.
+        """
         return f"/{self._coleccion}/personajes/{slug}.xml"
 
     def crear_si_falta(self, slug: str, documento: str) -> bool:
@@ -136,6 +147,7 @@ class BaseXRest:
         self._consulta(xquery)
 
     def obtener(self, slug: str) -> str | None:
+        """Lee el documento del personaje; ``None`` si no existe y 503 si BaseX falla."""
         respuesta = self._peticion("GET", self._ruta_documento(slug))
         if respuesta.status_code == 404:
             return None
@@ -146,6 +158,9 @@ class BaseXRest:
         return respuesta.text
 
     def listar(self, casa: str | None, consulta: str | None) -> str:
+        """XQuery sobre la colección: filtra por casa y por nombre sin acentos y
+        devuelve ``<fichas>`` ordenadas.
+        """
         self._asegurar_coleccion()
         condiciones = ["true()"]
         if casa:
@@ -172,6 +187,7 @@ class BaseXRest:
         return self._consulta(xquery)
 
     def consulta(self, xquery: str) -> str:
+        """Ejecuta una XQuery libre ya revisada por el servicio (solo lectura)."""
         return self._consulta(xquery)
 
     def _consulta(self, xquery: str) -> str:
@@ -206,13 +222,16 @@ class XmlMemoria:
     nombre = "memoria"
 
     def __init__(self) -> None:
+        """Documentos XML en un diccionario por slug, protegido con un cerrojo."""
         self._documentos: dict[str, str] = {}
         self._lock = RLock()
 
     def disponible(self) -> bool:
+        """La base en memoria siempre está disponible."""
         return True
 
     def crear_si_falta(self, slug: str, documento: str) -> bool:
+        """Guarda el documento solo si el slug no tiene uno; devuelve si lo ha creado."""
         with self._lock:
             if slug in self._documentos:
                 return False
@@ -220,6 +239,7 @@ class XmlMemoria:
             return True
 
     def fusionar_identidad(self, slug: str, nombre: str, casa: str, rol: str) -> None:
+        """Reescribe casa, rol y nombre con lxml; crea ``<identidad>`` si faltaba."""
         with self._lock:
             documento = self._documentos.get(slug)
             if documento is None:
@@ -237,6 +257,7 @@ class XmlMemoria:
             self._documentos[slug] = etree.tostring(arbol, encoding="unicode")
 
     def guardar_editorial(self, slug: str, fragmento: str) -> None:
+        """Sustituye (o añade) el bloque ``<editorial>`` del documento."""
         with self._lock:
             documento = self._documentos.get(slug)
             if documento is None:
@@ -251,10 +272,12 @@ class XmlMemoria:
             self._documentos[slug] = etree.tostring(arbol, encoding="unicode")
 
     def obtener(self, slug: str) -> str | None:
+        """Documento del personaje, o ``None``."""
         with self._lock:
             return self._documentos.get(slug)
 
     def listar(self, casa: str | None, consulta: str | None) -> str:
+        """Misma salida ``<fichas>`` que BaseX, filtrando en Python por casa y nombre."""
         with self._lock:
             documentos = list(self._documentos.values())
         raiz = etree.Element("fichas")
@@ -274,6 +297,7 @@ class XmlMemoria:
         return etree.tostring(raiz, encoding="unicode")
 
     def consulta(self, xquery: str) -> str:
+        """Sin BaseX no hay XQuery libre: responde ``BASE_XML_NO_DISPONIBLE`` (503)."""
         raise ApiError(
             "BASE_XML_NO_DISPONIBLE",
             "La consulta XQuery libre necesita BaseX; no hay base nativa configurada.",

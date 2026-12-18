@@ -23,6 +23,9 @@ def listar(
     personaje: str | None = Query(None, description="Slug del personaje"),
     estado: EstadoRevision | None = Query(None, description="PENDIENTE, ACEPTADO o DESCARTADO"),
 ) -> list[Pendiente]:
+    """``GET /reviews`` (ADMIN): datos dudosos de la importación, por personaje y
+    estado.
+    """
     return cont.servicio_revision.listar(personaje, estado)
 
 
@@ -32,6 +35,9 @@ def resolver(
     cont: Contenedor = Depends(contenedor),
     sesion: Sesion = Depends(solo_admin),
 ) -> RevisionAplicada:
+    """``PATCH /reviews/{id}`` (ADMIN): acepta o descarta el dato y lo aplica a la
+    ficha.
+    """
     return cont.servicio_revision.resolver(revision_id, decision, sesion.correo)
 
 

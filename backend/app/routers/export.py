@@ -25,6 +25,9 @@ def exportar(
     rol: str | None = Query(None, description="Filtro por rol"),
     orden: str = Query("nombre", description="nombre, -nombre, casa, -casa, actualizado, reciente"),
 ) -> Response:
+    """``GET /export/csv`` (AUROR o ADMIN): CSV del catálogo con los mismos filtros del
+    listado.
+    """
     contenido = cont.servicio_csv.exportar(q=q, casa=casa, rol=rol, orden=orden)
     return Response(
         content=contenido,

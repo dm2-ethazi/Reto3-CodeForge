@@ -94,4 +94,7 @@ def fijar_traza(traza_id: str) -> None:
 
 
 def limpiar_traza() -> None:
+    """Quita la traza del contexto al terminar la petición para que no se mezcle con la
+    siguiente.
+    """
     structlog.contextvars.clear_contextvars()

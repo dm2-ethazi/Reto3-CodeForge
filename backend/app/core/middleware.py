@@ -24,6 +24,9 @@ class TrazadorMiddleware(BaseHTTPMiddleware):
     """Propaga la traza y deja una línea de log por petición."""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        """Asigna la traza, ejecuta la petición, la registra con su duración y devuelve
+        ``X-Request-Id``.
+        """
         traza = request.headers.get("X-Request-Id") or uuid4().hex[:12]
         request.state.traza_id = traza
         fijar_traza(traza)
@@ -45,6 +48,9 @@ class TrazadorMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _registrar(request: Request, estado: int, inicio: float) -> None:
+        """Escribe una línea de log por petición con método, ruta, estado, milisegundos
+        y rol.
+        """
         LOGGER.info(
             "peticion",
             metodo=request.method,

@@ -43,6 +43,7 @@ def listar(
     casa: str | None = Query(None, description="Filtro por casa"),
     q: str | None = Query(None, description="Búsqueda por nombre"),
 ) -> Response:
+    """``GET /xml/characters``: XQuery sobre BaseX filtrando por casa y nombre."""
     return Response(
         content=cont.servicio_xml.listar(casa, q),
         media_type="application/xml; charset=utf-8",
@@ -50,6 +51,7 @@ def listar(
 
 
 def documento(slug: str, cont: Contenedor = Depends(contenedor)) -> Response:
+    """``GET /xml/characters/{slug}``: documento XML del personaje con su ``ETag``."""
     from app.servicios.xml_anuario import etag
 
     contenido = cont.servicio_xml.obtener(slug)
@@ -67,6 +69,9 @@ def modificar(
     cont: Contenedor = Depends(contenedor),
     sesion: Sesion = Depends(solo_admin),
 ) -> Response:
+    """``PUT /xml/characters/{slug}`` (ADMIN): guarda el bloque editorial validado
+    contra el XSD, con ``If-Match``.
+    """
     personaje = cont.servicio_personajes.obtener_por_slug(slug)
     contenido, etiqueta = cont.servicio_xml.actualizar_editorial(
         personaje,
@@ -86,6 +91,9 @@ def reindexar(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> dict[str, Any]:
+    """``POST /xml/reindexar`` (ADMIN): crea los documentos que falten y fusiona la
+    identidad.
+    """
     personajes = cont.servicio_personajes.todos_con_filtro(casa=entrada.casa)
     return cont.servicio_xml.reindexar(personajes)
 
@@ -95,6 +103,7 @@ def validar(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> dict[str, Any]:
+    """``POST /xml/validar`` (ADMIN): valida un documento contra ``anuario.xsd``."""
     cont.servicio_xml.validar(entrada.xml)
     return {"valido": True, "esquema": "anuario.xsd"}
 
@@ -104,6 +113,7 @@ def consulta(
     cont: Contenedor = Depends(contenedor),
     _: Sesion = Depends(solo_admin),
 ) -> Response:
+    """``POST /xml/consulta`` (ADMIN): XQuery libre de solo lectura sobre BaseX."""
     return Response(
         content=cont.servicio_xml.consulta_libre(entrada.xquery),
         media_type="application/xml; charset=utf-8",

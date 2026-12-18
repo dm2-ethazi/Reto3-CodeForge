@@ -40,6 +40,7 @@ PALABRAS_ACTUALIZACION = (
 
 
 def _elemento(padre: etree._Element, nombre: str, texto: str | None = None) -> etree._Element:
+    """Añade un hijo en el espacio de nombres del anuario, con texto opcional."""
     nodo = etree.SubElement(padre, f"{{{NS}}}{nombre}")
     if texto is not None:
         nodo.text = texto
@@ -47,6 +48,7 @@ def _elemento(padre: etree._Element, nombre: str, texto: str | None = None) -> e
 
 
 def _lista(padre: etree._Element, nombre: str, hijo: str, valores: list[str]) -> None:
+    """Añade un contenedor con un hijo por cada valor (citas, curiosidades, etiquetas)."""
     contenedor = _elemento(padre, nombre)
     for valor in valores:
         _elemento(contenedor, hijo, valor)
@@ -135,11 +137,13 @@ class ServicioXml:
     """Orquesta creación, fusión de identidad y edición editorial."""
 
     def __init__(self, almacen: AlmacenXml, directorio_xsd: Path) -> None:
+        """Recibe el almacén XML (BaseX o memoria) y la carpeta del XSD."""
         self._almacen = almacen
         self._directorio_xsd = directorio_xsd
 
     @property
     def almacen(self) -> AlmacenXml:
+        """Almacén XML en uso."""
         return self._almacen
 
     # --- Sincronización desde PostgreSQL -----------------------------------
@@ -186,18 +190,21 @@ class ServicioXml:
 
     # --- Lectura -----------------------------------------------------------
     def obtener(self, slug: str) -> str:
+        """Documento XML del personaje; 404 si no existe."""
         documento = self._almacen.obtener(slug)
         if documento is None:
             raise ApiError("NO_ENCONTRADO", f"No existe el documento XML de «{slug}».", 404)
         return documento
 
     def leer_editorial(self, slug: str) -> Editorial | None:
+        """Bloque editorial del personaje ya leído, o ``None`` si no tiene documento."""
         documento = self._almacen.obtener(slug)
         if documento is None:
             return None
         return leer_editorial(documento)
 
     def listar(self, casa: str | None, consulta: str | None) -> str:
+        """Fichas XML filtradas por casa y nombre."""
         return self._almacen.listar(casa, consulta)
 
     # --- Edición editorial -------------------------------------------------
@@ -251,4 +258,5 @@ class ServicioXml:
 
 
 def _normalizar_etag(valor: str) -> str:
+    """Quita ``W/`` y comillas para comparar el ``If-Match`` con el ``ETag``."""
     return valor.strip().removeprefix("W/").strip('"')

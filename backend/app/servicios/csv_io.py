@@ -45,6 +45,7 @@ _CASAS = {casa.value.casefold(): casa for casa in Casa}
 
 
 def _celda(valor: object) -> str:
+    """Valor de celda CSV: los nulos se escriben vacíos, nunca como ``None``."""
     return "" if valor is None else str(valor)
 
 
@@ -137,6 +138,7 @@ class ServicioCsv:
         personajes: ServicioPersonajes,
         xml: ServicioXml,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._repositorio = repositorio
         self._personajes = personajes
         self._xml = xml
@@ -148,6 +150,7 @@ class ServicioCsv:
         rol: str | None = None,
         orden: str = "nombre",
     ) -> str:
+        """Genera el CSV de las fichas que cumplen los filtros y lo registra en el log."""
         seleccion = self._personajes.todos_con_filtro(q=q, casa=casa, rol=rol, orden=orden)
         LOGGER.info("csv_exportado", registros=len(seleccion))
         return exportar(seleccion)

@@ -52,6 +52,7 @@ incluye `X-Request-Id` para seguir la traza en los logs.
 
 
 def _preparar_directorios(cont: Contenedor) -> None:
+    """Crea las carpetas de medios, instantáneas y exportaciones si no existen."""
     for ruta in (
         cont.ajustes.medios_dir,
         cont.ajustes.instantaneas_dir,
@@ -132,6 +133,9 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def ciclo(_: FastAPI) -> AsyncIterator[None]:
+        """Ciclo de vida: prepara carpetas, migra, siembra usuarios y demo, enlaza BaseX
+        y registra el arranque y la parada.
+        """
         _preparar_directorios(cont)
         aplicar_migraciones(ajustes)
         _sembrar_usuarios(cont)

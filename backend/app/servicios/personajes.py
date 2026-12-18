@@ -52,6 +52,7 @@ class ServicioPersonajes:
         xml: ServicioXml | None = None,
         medios: AlmacenMedios | None = None,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._repositorio = repositorio
         self._xml = xml
         self._medios = medios
@@ -93,6 +94,7 @@ class ServicioPersonajes:
         pagina: int = 1,
         tamano: int = 20,
     ) -> Pagina:
+        """Página de fichas resumidas con el total y el número de páginas."""
         filtro = self._filtro(q, casa, rol, orden, pagina, tamano)
         personajes, total = self._repositorio.listar(filtro)
         return Pagina(
@@ -126,12 +128,14 @@ class ServicioPersonajes:
         return personajes
 
     def obtener(self, personaje_id: UUID) -> Personaje:
+        """Ficha completa con su editorial XML; 404 si no existe."""
         personaje = self._repositorio.obtener(personaje_id)
         if personaje is None:
             raise no_encontrado(f"No existe el personaje {personaje_id}.")
         return self._con_editorial(personaje)
 
     def obtener_por_slug(self, slug: str) -> Personaje:
+        """Ficha completa por slug con su editorial XML; 404 si no existe."""
         personaje = self._repositorio.obtener_por_slug(slug)
         if personaje is None:
             raise no_encontrado(f"No existe el personaje «{slug}».")
@@ -139,6 +143,7 @@ class ServicioPersonajes:
 
     # --- Escritura ---------------------------------------------------------
     def crear(self, alta: PersonajeAlta) -> Personaje:
+        """Normaliza slug y alias, da de alta la ficha y crea su documento XML."""
         slug = slugify(alta.slug or alta.nombre)
         personaje = Personaje(
             slug=slug,
@@ -164,6 +169,7 @@ class ServicioPersonajes:
         return creado
 
     def actualizar(self, personaje_id: UUID, parche: PersonajeParche) -> Personaje:
+        """Aplica solo los campos enviados, normalizados, y sincroniza el XML."""
         cambios: dict[str, Any] = parche.model_dump(exclude_unset=True)
         if not cambios:
             return self.obtener(personaje_id)
@@ -182,6 +188,7 @@ class ServicioPersonajes:
         return actualizado
 
     def eliminar(self, personaje_id: UUID) -> None:
+        """Baja lógica de la ficha y liberación de sus medios en disco."""
         eliminado = self._repositorio.eliminar(personaje_id)
         if eliminado is None:
             raise no_encontrado(f"No existe el personaje {personaje_id}.")
@@ -189,6 +196,7 @@ class ServicioPersonajes:
         LOGGER.info("personaje_eliminado", slug=eliminado.slug)
 
     def guardar_ubicacion(self, personaje_id: UUID, entrada: UbicacionEntrada) -> Personaje:
+        """Guarda el lugar muggle favorito (tipo compuesto) y sincroniza el XML."""
         self.obtener(personaje_id)
         actualizado = self._repositorio.guardar_ubicacion(
             personaje_id,
@@ -223,6 +231,7 @@ class ServicioPersonajes:
         return personaje.model_copy(update={"editorial": editorial})
 
     def _sincronizar_xml(self, personaje: Personaje) -> None:
+        """Refresca la identidad del documento XML, si hay base XML."""
         if self._xml is not None:
             self._xml.sincronizar(personaje)
 

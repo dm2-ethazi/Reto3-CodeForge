@@ -42,65 +42,95 @@ class MaterialInfo:
 class RepositorioPersonajes(Protocol):
     """Operaciones del catálogo, con baja lógica y UPSERT por slug."""
 
-    def insertar(self, personaje: Personaje) -> Personaje: ...
+    def insertar(self, personaje: Personaje) -> Personaje:
+        """Da de alta la ficha; lanza ``CONFLICTO_SLUG`` (409) si el slug ya existe."""
 
-    def obtener(self, personaje_id: UUID) -> Personaje | None: ...
+    def obtener(self, personaje_id: UUID) -> Personaje | None:
+        """Devuelve la ficha por id, o ``None`` si no existe o está dada de baja."""
 
-    def obtener_por_slug(self, slug: str) -> Personaje | None: ...
+    def obtener_por_slug(self, slug: str) -> Personaje | None:
+        """Devuelve la ficha por su slug, o ``None`` si no existe o está dada de baja."""
 
-    def listar(self, filtro: FiltroPersonajes) -> tuple[list[Personaje], int]: ...
+    def listar(self, filtro: FiltroPersonajes) -> tuple[list[Personaje], int]:
+        """Aplica búsqueda, filtros, orden y paginación; devuelve la página y el total
+        sin paginar.
+        """
 
-    def actualizar(self, personaje_id: UUID, cambios: dict[str, object]) -> Personaje | None: ...
+    def actualizar(self, personaje_id: UUID, cambios: dict[str, object]) -> Personaje | None:
+        """Aplica los cambios, marca los campos editados y devuelve la ficha, o ``None``
+        si no existe.
+        """
 
-    def eliminar(self, personaje_id: UUID) -> Personaje | None: ...
+    def eliminar(self, personaje_id: UUID) -> Personaje | None:
+        """Baja lógica: marca la ficha como eliminada y suelta sus medios; ``None`` si
+        no existe.
+        """
 
-    def todas(self) -> list[Personaje]: ...
+    def todas(self) -> list[Personaje]:
+        """Todas las fichas activas, sin paginar (caché binaria, XML e informes)."""
 
-    def upsert_importado(self, personaje: Personaje, forzar_origen: bool = False) -> str: ...
+    def upsert_importado(self, personaje: Personaje, forzar_origen: bool = False) -> str:
+        """Alta o reimportación por slug respetando ``campos_editados``; devuelve
+        ``creado``, ``actualizado`` o ``conservado``.
+        """
 
-    def asociar_medio(self, personaje_id: UUID, tipo: str, material: MaterialInfo) -> Personaje | None: ...
+    def asociar_medio(self, personaje_id: UUID, tipo: str, material: MaterialInfo) -> Personaje | None:
+        """Enlaza un medio ya guardado (retrato, autorretrato o vídeo) con la ficha."""
 
-    def guardar_ubicacion(self, personaje_id: UUID, ubicacion: UbicacionMuggle) -> Personaje | None: ...
+    def guardar_ubicacion(self, personaje_id: UUID, ubicacion: UbicacionMuggle) -> Personaje | None:
+        """Guarda la ubicación muggle como valor compuesto y la marca como editada."""
 
-    def contar_por_casa(self) -> dict[str, int]: ...
+    def contar_por_casa(self) -> dict[str, int]:
+        """Número de fichas activas por casa."""
 
 
 class RepositorioUsuarios(Protocol):
     """Cuentas de la API para el login por JWT."""
 
-    def obtener_por_correo(self, correo: str) -> Usuario | None: ...
+    def obtener_por_correo(self, correo: str) -> Usuario | None:
+        """Busca la cuenta por correo sin distinguir mayúsculas."""
 
-    def crear(self, usuario: Usuario) -> Usuario: ...
+    def crear(self, usuario: Usuario) -> Usuario:
+        """Guarda una cuenta nueva con la contraseña ya cifrada."""
 
-    def hay_usuarios(self) -> bool: ...
+    def hay_usuarios(self) -> bool:
+        """Indica si ya existe alguna cuenta (para sembrar solo la primera vez)."""
 
 
 class RepositorioImportaciones(Protocol):
     """Trabajos de ingesta con checkpoint por página."""
 
-    def crear(self, importacion: Importacion) -> Importacion: ...
+    def crear(self, importacion: Importacion) -> Importacion:
+        """Registra una importación nueva."""
 
-    def obtener(self, importacion_id: UUID) -> Importacion | None: ...
+    def obtener(self, importacion_id: UUID) -> Importacion | None:
+        """Devuelve una importación por id, o ``None``."""
 
-    def actualizar(self, importacion_id: UUID, cambios: dict[str, object]) -> Importacion | None: ...
+    def actualizar(self, importacion_id: UUID, cambios: dict[str, object]) -> Importacion | None:
+        """Aplica cambios (estado, recuentos, fin) a una importación registrada."""
 
-    def en_curso(self) -> Importacion | None: ...
+    def en_curso(self) -> Importacion | None:
+        """Devuelve la importación que sigue en curso, si hay alguna."""
 
 
 class RepositorioRevisiones(Protocol):
     """Datos dudosos de la importación pendientes de una persona."""
 
-    def guardar(self, pendiente: Pendiente) -> Pendiente: ...
+    def guardar(self, pendiente: Pendiente) -> Pendiente:
+        """Guarda un dato dudoso para revisión humana."""
 
-    def obtener(self, revision_id: UUID) -> Pendiente | None: ...
+    def obtener(self, revision_id: UUID) -> Pendiente | None:
+        """Devuelve una revisión por id, o ``None``."""
 
     def listar(
         self,
         personaje_id: UUID | None = None,
         estado: EstadoRevision | None = None,
-    ) -> list[Pendiente]: ...
+    ) -> list[Pendiente]:
+        """Revisiones filtradas por personaje y por estado (ambos opcionales)."""
 
-    def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]: ...
+    def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]:
+        """Revisiones todavía pendientes de un personaje."""
 
     def resolver(
         self,
@@ -108,7 +138,8 @@ class RepositorioRevisiones(Protocol):
         estado: EstadoRevision,
         valor: str | None,
         usuario: str,
-    ) -> Pendiente | None: ...
+    ) -> Pendiente | None:
+        """Acepta o descarta una revisión, con el valor final y quién la resolvió."""
 
 
 class AlmacenXml(Protocol):
@@ -121,16 +152,27 @@ class AlmacenXml(Protocol):
 
     nombre: str
 
-    def crear_si_falta(self, slug: str, documento: str) -> bool: ...
+    def crear_si_falta(self, slug: str, documento: str) -> bool:
+        """Guarda el documento si el slug aún no tiene uno; devuelve si lo ha creado."""
 
-    def fusionar_identidad(self, slug: str, nombre: str, casa: str, rol: str) -> None: ...
+    def fusionar_identidad(self, slug: str, nombre: str, casa: str, rol: str) -> None:
+        """Actualiza solo slug, nombre, casa y rol del documento; la parte editorial no
+        se toca.
+        """
 
-    def guardar_editorial(self, slug: str, fragmento: str) -> None: ...
+    def guardar_editorial(self, slug: str, fragmento: str) -> None:
+        """Sustituye el bloque ``<editorial>`` del documento por el fragmento dado."""
 
-    def obtener(self, slug: str) -> str | None: ...
+    def obtener(self, slug: str) -> str | None:
+        """Devuelve el documento XML de un personaje, o ``None``."""
 
-    def listar(self, casa: str | None, consulta: str | None) -> str: ...
+    def listar(self, casa: str | None, consulta: str | None) -> str:
+        """Devuelve las fichas como un documento ``<fichas>``, filtradas por casa o
+        texto.
+        """
 
-    def consulta(self, xquery: str) -> str: ...
+    def consulta(self, xquery: str) -> str:
+        """Ejecuta una XQuery de solo lectura y devuelve el resultado como texto."""
 
-    def disponible(self) -> bool: ...
+    def disponible(self) -> bool:
+        """Indica si la base XML responde."""

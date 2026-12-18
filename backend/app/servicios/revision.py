@@ -54,6 +54,7 @@ class ServicioRevision:
         repositorio: RepositorioRevisiones,
         personajes: ServicioPersonajes,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._repositorio = repositorio
         self._personajes = personajes
 
@@ -62,6 +63,7 @@ class ServicioRevision:
         personaje_slug: str | None = None,
         estado: EstadoRevision | None = None,
     ) -> list[Pendiente]:
+        """Revisiones filtradas por slug del personaje y estado."""
         personaje_id: UUID | None = None
         if personaje_slug:
             personaje_id = self._personajes.obtener_por_slug(personaje_slug).id
@@ -73,6 +75,9 @@ class ServicioRevision:
         decision: RevisionDecision,
         usuario: str,
     ) -> RevisionAplicada:
+        """Acepta (aplicando el valor a la ficha) o descarta un dato; 409 si ya estaba
+        resuelto.
+        """
         pendiente = self._repositorio.obtener(revision_id)
         if pendiente is None:
             raise no_encontrado(f"No existe el dato pendiente {revision_id}.")

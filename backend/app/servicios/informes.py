@@ -14,6 +14,9 @@ from app.servicios.casas import resumen_casas
 
 
 def generar_informe(repositorio: RepositorioPersonajes) -> dict[str, object]:
+    """Totales del anuario por casa y rol, y cuántas fichas tienen retrato, vídeo,
+    ubicación y varita.
+    """
     personajes = repositorio.todas()
     roles = Counter(p.rol for p in personajes if p.rol)
     return {

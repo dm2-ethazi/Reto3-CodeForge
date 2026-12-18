@@ -40,6 +40,9 @@ def contenedor(request: Request) -> Contenedor:
 
 
 def ajustes(request: Request) -> Ajustes:
+    """Dependencia de FastAPI que devuelve los ajustes con los que se creó la
+    aplicación.
+    """
     config: Ajustes = request.app.state.ajustes
     return config
 
@@ -61,6 +64,9 @@ def requiere_roles(*permitidos: Rol):
     """Fábrica de dependencias que exige uno de los roles indicados."""
 
     def _dependencia(sesion: Sesion = Depends(sesion_actual)) -> Sesion:
+        """Comprueba que el rol de la sesión está entre los permitidos y devuelve la
+        sesión.
+        """
         exigir_rol(sesion.rol, permitidos)
         return sesion
 

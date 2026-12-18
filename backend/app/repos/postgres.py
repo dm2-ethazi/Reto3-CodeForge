@@ -167,13 +167,20 @@ class PersonajesPostgres:
     """Catálogo sobre PostgreSQL 16 con tipos compuestos, arrays y dominio."""
 
     def __init__(self, ajustes: Ajustes) -> None:
+        """Guarda la cadena de conexión; cada operación abre y cierra su propia
+        conexión.
+        """
         self._dsn = ajustes.database_url
 
     def _conexion(self) -> psycopg.Connection[dict[str, Any]]:
+        """Abre una conexión nueva con psycopg 3 que devuelve las filas como
+        diccionarios.
+        """
         return psycopg.connect(self._dsn, row_factory=dict_row)
 
     # --- Lectura -----------------------------------------------------------
     def obtener(self, personaje_id: UUID) -> Personaje | None:
+        """``SELECT`` de la ficha activa por id, o ``None``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 f"SELECT {COLUMNAS} FROM personaje WHERE id = %s AND NOT eliminado",
@@ -182,6 +189,7 @@ class PersonajesPostgres:
         return fila_a_personaje(fila) if fila else None
 
     def obtener_por_slug(self, slug: str) -> Personaje | None:
+        """``SELECT`` de la ficha activa por slug, o ``None``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 f"SELECT {COLUMNAS} FROM personaje WHERE slug = %s AND NOT eliminado",
@@ -190,6 +198,7 @@ class PersonajesPostgres:
         return fila_a_personaje(fila) if fila else None
 
     def todas(self) -> list[Personaje]:
+        """Todas las fichas activas ordenadas por nombre sin distinguir mayúsculas."""
         with self._conexion() as conexion:
             filas = conexion.execute(
                 f"SELECT {COLUMNAS} FROM personaje WHERE NOT eliminado ORDER BY lower(nombre)"
@@ -197,6 +206,9 @@ class PersonajesPostgres:
         return [fila_a_personaje(fila) for fila in filas]
 
     def listar(self, filtro: FiltroPersonajes) -> tuple[list[Personaje], int]:
+        """Dos consultas: ``count(*)`` con el filtro y la página con ``ORDER BY``,
+        ``LIMIT`` y ``OFFSET``.
+        """
         donde, valores = _filtro_sql(filtro)
         orden = ORDENES.get(filtro.orden, ORDENES["nombre"])
         with self._conexion() as conexion:
@@ -210,6 +222,7 @@ class PersonajesPostgres:
         return [fila_a_personaje(fila) for fila in filas], int(total["total"]) if total else 0
 
     def contar_por_casa(self) -> dict[str, int]:
+        """``GROUP BY casa`` sobre las fichas activas."""
         with self._conexion() as conexion:
             filas = conexion.execute(
                 "SELECT casa, count(*) AS total FROM personaje WHERE NOT eliminado GROUP BY casa"
@@ -218,6 +231,9 @@ class PersonajesPostgres:
 
     # --- Escritura ---------------------------------------------------------
     def insertar(self, personaje: Personaje) -> Personaje:
+        """``INSERT`` con varita y ubicación como tipos compuestos; 409
+        ``CONFLICTO_SLUG`` si el slug existe.
+        """
         if self.obtener_por_slug(personaje.slug) is not None:
             raise ApiError(
                 "CONFLICTO_SLUG",
@@ -262,6 +278,9 @@ class PersonajesPostgres:
         return fila_a_personaje(fila)
 
     def actualizar(self, personaje_id: UUID, cambios: dict[str, object]) -> Personaje | None:
+        """``UPDATE`` dinámico: convierte varita y ubicación a sus tipos compuestos y
+        marca los campos editados.
+        """
         if not cambios:
             return self.obtener(personaje_id)
         asignaciones: list[str] = []
@@ -297,6 +316,9 @@ class PersonajesPostgres:
         return fila_a_personaje(fila) if fila else None
 
     def eliminar(self, personaje_id: UUID) -> Personaje | None:
+        """Baja lógica con ``UPDATE``: marca ``eliminado`` y suelta las huellas de los
+        medios.
+        """
         with self._conexion() as conexion:
             fila = conexion.execute(
                 f"""
@@ -311,6 +333,9 @@ class PersonajesPostgres:
         return fila_a_personaje(fila) if fila else None
 
     def asociar_medio(self, personaje_id: UUID, tipo: str, material: MaterialInfo) -> Personaje | None:
+        """Registra la huella en ``material`` (sin duplicar) y la enlaza en la columna
+        del medio.
+        """
         columna = COLUMNA_MEDIO[tipo]
         with self._conexion() as conexion:
             # La FK de personaje apunta a material: primero la huella.
@@ -337,6 +362,7 @@ class PersonajesPostgres:
         return fila_a_personaje(fila) if fila else None
 
     def guardar_ubicacion(self, personaje_id: UUID, ubicacion: UbicacionMuggle) -> Personaje | None:
+        """``UPDATE`` de ``ubicacion_muggle`` como valor ``tipo_ubicacion``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 f"UPDATE personaje SET ubicacion_muggle = %s::tipo_ubicacion, actualizado_en = now() "
@@ -447,12 +473,19 @@ class UsuariosPostgres:
     """Cuentas de la API en la tabla ``usuario``."""
 
     def __init__(self, ajustes: Ajustes) -> None:
+        """Guarda la cadena de conexión; cada operación abre y cierra su propia
+        conexión.
+        """
         self._dsn = ajustes.database_url
 
     def _conexion(self) -> psycopg.Connection[dict[str, Any]]:
+        """Abre una conexión nueva con psycopg 3 que devuelve las filas como
+        diccionarios.
+        """
         return psycopg.connect(self._dsn, row_factory=dict_row)
 
     def obtener_por_correo(self, correo: str) -> Usuario | None:
+        """Busca la cuenta comparando ``lower(correo)``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 "SELECT id, correo, hash_clave, rol, creado_en FROM usuario WHERE lower(correo) = lower(%s)",
@@ -469,6 +502,7 @@ class UsuariosPostgres:
         )
 
     def crear(self, usuario: Usuario) -> Usuario:
+        """``INSERT`` de la cuenta; si el correo ya existe no hace nada."""
         with self._conexion() as conexion:
             conexion.execute(
                 "INSERT INTO usuario (id, correo, hash_clave, rol) VALUES (%s, %s, %s, %s) "
@@ -478,6 +512,7 @@ class UsuariosPostgres:
         return usuario
 
     def hay_usuarios(self) -> bool:
+        """Indica si la tabla ``usuario`` tiene alguna fila."""
         with self._conexion() as conexion:
             fila = conexion.execute("SELECT 1 AS existe FROM usuario LIMIT 1").fetchone()
         return fila is not None
@@ -487,13 +522,20 @@ class ImportacionesPostgres:
     """Trabajos de ingesta con checkpoint persistente."""
 
     def __init__(self, ajustes: Ajustes) -> None:
+        """Guarda la cadena de conexión; cada operación abre y cierra su propia
+        conexión.
+        """
         self._dsn = ajustes.database_url
 
     def _conexion(self) -> psycopg.Connection[dict[str, Any]]:
+        """Abre una conexión nueva con psycopg 3 que devuelve las filas como
+        diccionarios.
+        """
         return psycopg.connect(self._dsn, row_factory=dict_row)
 
     @staticmethod
     def _fila(fila: dict[str, Any]) -> Importacion:
+        """Convierte una fila de ``importacion`` en el modelo ``Importacion``."""
         return Importacion(
             id=fila["id"],
             iniciada_en=fila["iniciada_en"],
@@ -505,6 +547,7 @@ class ImportacionesPostgres:
         )
 
     def crear(self, importacion: Importacion) -> Importacion:
+        """``INSERT`` de la importación con su estado inicial."""
         with self._conexion() as conexion:
             conexion.execute(
                 "INSERT INTO importacion (id, estado) VALUES (%s, %s)",
@@ -513,6 +556,7 @@ class ImportacionesPostgres:
         return importacion
 
     def obtener(self, importacion_id: UUID) -> Importacion | None:
+        """Importación por id, o ``None``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 "SELECT * FROM importacion WHERE id = %s", (importacion_id,)
@@ -520,6 +564,7 @@ class ImportacionesPostgres:
         return self._fila(fila) if fila else None
 
     def actualizar(self, importacion_id: UUID, cambios: dict[str, object]) -> Importacion | None:
+        """``UPDATE`` de las columnas indicadas y relectura de la fila."""
         campos = dict(cambios.items())
         if not campos:
             return self.obtener(importacion_id)
@@ -536,6 +581,7 @@ class ImportacionesPostgres:
         return self._fila(fila) if fila else None
 
     def en_curso(self) -> Importacion | None:
+        """La importación ``EN_CURSO`` más reciente, si existe."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 "SELECT * FROM importacion WHERE estado = 'EN_CURSO' ORDER BY iniciada_en DESC LIMIT 1"
@@ -547,13 +593,20 @@ class RevisionesPostgres:
     """Pendientes de revisión en la tabla ``revision_pendiente``."""
 
     def __init__(self, ajustes: Ajustes) -> None:
+        """Guarda la cadena de conexión; cada operación abre y cierra su propia
+        conexión.
+        """
         self._dsn = ajustes.database_url
 
     def _conexion(self) -> psycopg.Connection[dict[str, Any]]:
+        """Abre una conexión nueva con psycopg 3 que devuelve las filas como
+        diccionarios.
+        """
         return psycopg.connect(self._dsn, row_factory=dict_row)
 
     @staticmethod
     def _fila(fila: dict[str, Any]) -> Pendiente:
+        """Convierte una fila de ``revision_pendiente`` en el modelo ``Pendiente``."""
         return Pendiente(
             id=fila["id"],
             personaje_id=fila["personaje_id"],
@@ -569,6 +622,9 @@ class RevisionesPostgres:
         )
 
     def guardar(self, pendiente: Pendiente) -> Pendiente:
+        """``INSERT`` de la revisión; si ya hay una igual (personaje, campo, valor) no
+        la duplica.
+        """
         with self._conexion() as conexion:
             fila = conexion.execute(
                 """
@@ -599,6 +655,7 @@ class RevisionesPostgres:
         return self._fila(fila)
 
     def obtener(self, revision_id: UUID) -> Pendiente | None:
+        """Revisión por id, o ``None``."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 "SELECT * FROM revision_pendiente WHERE id = %s", (revision_id,)
@@ -610,6 +667,7 @@ class RevisionesPostgres:
         personaje_id: UUID | None = None,
         estado: EstadoRevision | None = None,
     ) -> list[Pendiente]:
+        """Revisiones filtradas por personaje y estado."""
         condiciones = ["true"]
         valores: list[object] = []
         if personaje_id is not None:
@@ -627,6 +685,7 @@ class RevisionesPostgres:
         return [self._fila(fila) for fila in filas]
 
     def pendientes_de(self, personaje_id: UUID) -> list[Pendiente]:
+        """Revisiones en estado ``PENDIENTE`` de un personaje."""
         return self.listar(personaje_id, EstadoRevision.PENDIENTE)
 
     def resolver(
@@ -636,6 +695,7 @@ class RevisionesPostgres:
         valor: str | None,
         usuario: str,
     ) -> Pendiente | None:
+        """``UPDATE`` con el estado, el valor final, quién resolvió y cuándo."""
         with self._conexion() as conexion:
             fila = conexion.execute(
                 """
@@ -653,12 +713,16 @@ class RevisionesPostgres:
 
 
 def _varita_param(varita: Varita | None) -> tuple[str | None, str | None, float | None] | None:
+    """Tupla (madera, núcleo, longitud) para el tipo ``tipo_varita``; ``None`` si la
+    varita está vacía.
+    """
     if varita is None or not varita.util():
         return None
     return varita.madera, varita.nucleo, varita.longitud_cm
 
 
 def _ubicacion_param(ubicacion: UbicacionMuggle | None) -> tuple[float, float, str] | None:
+    """Tupla (latitud, longitud, nombre) para el tipo ``tipo_ubicacion``."""
     if ubicacion is None:
         return None
     return ubicacion.latitud, ubicacion.longitud, ubicacion.nombre_lugar

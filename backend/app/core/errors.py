@@ -32,6 +32,9 @@ class ApiError(Exception):
         estado: int = 400,
         detalles: list[dict[str, Any]] | None = None,
     ) -> None:
+        """Guarda el código estable, el mensaje para el usuario, el estado HTTP y los
+        detalles por campo.
+        """
         super().__init__(mensaje)
         self.codigo = codigo
         self.mensaje = mensaje
@@ -43,18 +46,22 @@ class ApiError(Exception):
 
 
 def no_encontrado(mensaje: str = "El recurso no existe.") -> ApiError:
+    """Error 404 ``NO_ENCONTRADO`` para un recurso que no existe."""
     return ApiError("NO_ENCONTRADO", mensaje, 404)
 
 
 def no_autenticado(mensaje: str = "Token ausente, caducado o inválido.") -> ApiError:
+    """Error 401 ``NO_AUTENTICADO``: falta el token, ha caducado o no es válido."""
     return ApiError("NO_AUTENTICADO", mensaje, 401)
 
 
 def sin_permiso(mensaje: str = "El rol del token no permite esta operación.") -> ApiError:
+    """Error 403 ``SIN_PERMISO``: el rol del token no puede hacer esta operación."""
     return ApiError("SIN_PERMISO", mensaje, 403)
 
 
 def validacion(mensaje: str, detalles: list[dict[str, Any]] | None = None) -> ApiError:
+    """Error 422 ``VALIDACION`` con la lista de campos rechazados en ``detalles``."""
     return ApiError("VALIDACION", mensaje, 422, detalles)
 
 
@@ -62,6 +69,9 @@ def validacion(mensaje: str, detalles: list[dict[str, Any]] | None = None) -> Ap
 
 
 def cuerpo_error(codigo: str, mensaje: str, traza_id: str, detalles: list[dict[str, Any]] | None) -> dict[str, Any]:
+    """Construye el cuerpo JSON común a todos los errores; ``detalles`` solo aparece si
+    hay.
+    """
     cuerpo: dict[str, Any] = {"codigo": codigo, "mensaje": mensaje, "traza_id": traza_id}
     if detalles:
         cuerpo["detalles"] = detalles
@@ -69,11 +79,17 @@ def cuerpo_error(codigo: str, mensaje: str, traza_id: str, detalles: list[dict[s
 
 
 def _traza(request: Request) -> str:
+    """Identificador de traza de la petición, o ``-`` si el middleware no llegó a
+    fijarlo.
+    """
     return str(getattr(request.state, "traza_id", "-"))
 
 
 def _respuesta(request: Request, error: ApiError) -> JSONResponse:
     # Los 4xx se registran como aviso; los 5xx ya se registran como error.
+    """Registra el error (aviso si es 4xx, error si es 5xx) y lo convierte en la
+    respuesta JSON del contrato.
+    """
     nivel = "warning" if error.estado < 500 else "error"
     getattr(LOGGER, nivel)(
         "error_api",
@@ -92,11 +108,15 @@ def _respuesta(request: Request, error: ApiError) -> JSONResponse:
 
 
 async def _manejar_api_error(request: Request, exc: Exception) -> JSONResponse:
+    """Manejador de los errores de negocio lanzados como ``ApiError``."""
     assert isinstance(exc, ApiError)
     return _respuesta(request, exc)
 
 
 async def _manejar_validacion(request: Request, exc: Exception) -> JSONResponse:
+    """Traduce los errores de esquema de Pydantic a ``VALIDACION`` con un detalle por
+    campo.
+    """
     assert isinstance(exc, RequestValidationError)
     detalles = [
         {
@@ -109,6 +129,9 @@ async def _manejar_validacion(request: Request, exc: Exception) -> JSONResponse:
 
 
 async def _manejar_http(request: Request, exc: Exception) -> JSONResponse:
+    """Traduce las excepciones HTTP de Starlette (404 de ruta, 405...) a los códigos del
+    contrato.
+    """
     assert isinstance(exc, StarletteHTTPException)
     codigos = {401: "NO_AUTENTICADO", 403: "SIN_PERMISO", 404: "NO_ENCONTRADO", 405: "METODO_NO_PERMITIDO"}
     codigo = codigos.get(exc.status_code, "ERROR_HTTP")
@@ -117,6 +140,9 @@ async def _manejar_http(request: Request, exc: Exception) -> JSONResponse:
 
 
 async def _manejar_inesperado(request: Request, exc: Exception) -> JSONResponse:
+    """Último recurso: registra la excepción y responde 500 ``ERROR_INTERNO`` sin
+    filtrar la traza técnica.
+    """
     LOGGER.error(
         "error_interno",
         ruta=request.url.path,

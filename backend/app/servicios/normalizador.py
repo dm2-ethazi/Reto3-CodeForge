@@ -205,10 +205,12 @@ class ResultadoNormalizacion:
 
 
 def _nfc(texto: str) -> str:
+    """Forma Unicode NFC, para que una misma letra acentuada se guarde siempre igual."""
     return unicodedata.normalize("NFC", texto)
 
 
 def _texto(valor: object) -> str | None:
+    """Texto limpio (sin HTML, espacios colapsados, NFC) o ``None`` si queda vacío."""
     if not isinstance(valor, str):
         return None
     limpio = limpiar_html(valor)
@@ -235,6 +237,7 @@ def _pendiente(
     motivo: MotivoRevision,
     sugerencias: tuple[str, ...] | list[str] = (),
 ) -> Pendiente:
+    """Crea un dato pendiente de revisión humana para un campo dudoso."""
     return Pendiente(
         personaje_id=personaje_id,
         campo=campo,
@@ -280,6 +283,9 @@ def _anio(texto: str | None) -> tuple[int | None, MotivoRevision | None, str | N
 
 
 def _categoria_rol(texto: str) -> str | None:
+    """Clasifica un texto de PotterDB en una categoría de rol por palabras clave;
+    ``None`` si no encaja.
+    """
     minusculas = texto.casefold()
     for categoria, claves in _ROL_CLAVES:
         if any(clave in minusculas for clave in claves):

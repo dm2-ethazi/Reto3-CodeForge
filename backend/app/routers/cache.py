@@ -23,6 +23,9 @@ router = APIRouter(prefix="/cache", tags=["caché"])
     responses={200: {"content": {"application/octet-stream": {}}}},
 )
 def sobre(request: Request, cont: Contenedor = Depends(contenedor)) -> Response:
+    """``GET /cache/anu``: sobre MessagePack del catálogo con ``ETag``; responde 304 si
+    el cliente ya lo tiene.
+    """
     contenido, estado = cont.servicio_cache.construir()
     etiqueta = cont.servicio_cache.etag(contenido)
     if request.headers.get("if-none-match") == etiqueta:
@@ -44,5 +47,8 @@ def sobre(request: Request, cont: Contenedor = Depends(contenedor)) -> Response:
     summary="Versión, fecha, total y huella del sobre actual",
 )
 def estado(cont: Contenedor = Depends(contenedor)) -> CacheEstado:
+    """``GET /cache/anu/estado``: versión, fecha, total y SHA-256 para decidir si hay
+    que descargar.
+    """
     _, resumen = cont.servicio_cache.construir()
     return resumen

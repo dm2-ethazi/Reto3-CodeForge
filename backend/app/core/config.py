@@ -87,20 +87,25 @@ class Ajustes(BaseSettings):
 
     @cached_property
     def instantaneas_dir(self) -> Path:
+        """Carpeta de las instantáneas JSON que deja cada importación de PotterDB."""
         return self.datos_dir / "instantaneas"
 
     @cached_property
     def exportaciones_dir(self) -> Path:
+        """Carpeta de los CSV exportados y del sobre binario ``anuario.anu``."""
         return self.datos_dir / "exportaciones"
 
     @cached_property
     def logs_fichero(self) -> Path:
+        """Fichero de log JSON que rota cada noche; vive en el volumen de datos."""
         return self.datos_dir / "logs" / "backend.log"
 
     @property
     def usa_postgres(self) -> bool:
+        """Indica si hay URL de PostgreSQL; sin ella se usa el repositorio en memoria."""
         return bool(self.database_url.strip())
 
     @property
     def usa_basex(self) -> bool:
+        """Indica si hay URL de BaseX; sin ella el XML se guarda en memoria."""
         return bool(self.basex_url.strip())

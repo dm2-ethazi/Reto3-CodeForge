@@ -54,10 +54,14 @@ class ClientePotterDB:
     """Cliente HTTP de PotterDB con reintentos y ritmo limitado."""
 
     def __init__(self, ajustes: Ajustes, cliente: httpx.Client | None = None) -> None:
+        """Cliente HTTP hacia PotterDB con el timeout de los ajustes."""
         self._ajustes = ajustes
         self._cliente = cliente or httpx.Client(timeout=ajustes.potterdb_imagen_timeout_s)
 
     def _leer(self, url: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """GET JSON con reintentos y espera creciente solo ante 429 o 5xx; si se agotan,
+        ``UPSTREAM`` 502.
+        """
         ultimo_error = ""
         for intento in range(1, self._ajustes.potterdb_reintentos + 1):
             try:
@@ -172,6 +176,7 @@ class ServicioImportacion:
         medios: ServicioMedios | None = None,
         revisiones: RepositorioRevisiones | None = None,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._repositorio = repositorio
         self._xml = xml
         self._cliente = cliente
@@ -180,6 +185,9 @@ class ServicioImportacion:
         self._revisiones = revisiones
 
     def importar(self, solicitud: ImportacionSolicitud) -> ImportacionResultado:
+        """Relleno puntual: por slug guarda una ficha; por búsqueda guarda una o
+        devuelve los candidatos sin guardar.
+        """
         resultado = ImportacionResultado()
         if solicitud.slug:
             item = self._cliente.detalle(solicitud.slug)
@@ -218,6 +226,9 @@ class ServicioImportacion:
 
     # --- Auxiliares --------------------------------------------------------
     def _guardar(self, item: dict[str, Any], forzar_origen: bool, resultado: ImportacionResultado) -> None:
+        """Normaliza el registro, lo reutiliza si no ha cambiado o hace UPSERT, y apunta
+        retrato, XML y revisiones.
+        """
         normalizado = normalizar(item)
         personaje = normalizado.personaje
         if personaje is None:
@@ -304,6 +315,9 @@ class ServicioImportacion:
         return personaje
 
     def _sincronizar_xml(self, personaje: Personaje) -> None:
+        """Lleva la ficha a BaseX; si falla, solo lo avisa en el log para no tumbar la
+        importación.
+        """
         try:
             self._xml.sincronizar(personaje)
         except ApiError as exc:  # el XML no debe tumbar la ingesta

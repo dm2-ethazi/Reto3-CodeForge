@@ -20,6 +20,7 @@ LOGGER = obtener_logger("anuario.medios")
 
 
 def _mime(cabecera: str | None) -> str:
+    """Tipo MIME de la cabecera ``Content-Type`` sin parámetros y en minúsculas."""
     return (cabecera or "").split(";")[0].strip().lower()
 
 
@@ -32,11 +33,13 @@ class ServicioMedios:
         almacen: AlmacenMedios,
         xml: ServicioXml | None = None,
     ) -> None:
+        """Recibe sus dependencias ya construidas (las crea ``app.contenedor``)."""
         self._repositorio = repositorio
         self._almacen = almacen
         self._xml = xml
 
     def _personaje(self, personaje_id: UUID) -> Personaje:
+        """Ficha del personaje o 404 si no existe."""
         personaje = self._repositorio.obtener(personaje_id)
         if personaje is None:
             raise no_encontrado(f"No existe el personaje {personaje_id}.")
@@ -45,6 +48,9 @@ class ServicioMedios:
     def guardar_autorretrato(
         self, personaje_id: UUID, contenido: bytes, content_type: str | None
     ) -> Personaje:
+        """Valida el tipo (415 si no es imagen), guarda la imagen por huella y la enlaza
+        a la ficha.
+        """
         self._personaje(personaje_id)
         if _mime(content_type) not in MIMES_IMAGEN:
             raise ApiError(
@@ -82,6 +88,9 @@ class ServicioMedios:
     def guardar_video(
         self, personaje_id: UUID, contenido: bytes, content_type: str | None
     ) -> Personaje:
+        """Valida el tipo, mide la duración con ffprobe, guarda el vídeo por huella y lo
+        enlaza a la ficha.
+        """
         self._personaje(personaje_id)
         if _mime(content_type) not in MIMES_VIDEO:
             raise ApiError("MEDIO_NO_VALIDO", "El vídeo debe ser MP4 (H.264/AAC).", 415)
@@ -99,5 +108,6 @@ class ServicioMedios:
         return actualizado
 
     def _sincronizar_xml(self, personaje: Personaje) -> None:
+        """Refresca la identidad del documento XML tras el cambio, si hay base XML."""
         if self._xml is not None:
             self._xml.sincronizar(personaje)

@@ -23,6 +23,9 @@ LOGGER = obtener_logger("anuario.volcado")
 
 
 def main(paginas: int = 0) -> int:
+    """Vuelca PotterDB en PostgreSQL desde la línea de comandos; devuelve el código de
+    salida del proceso.
+    """
     ajustes = Ajustes()
     configurar_logs(ajustes.logs_nivel)
     if not ajustes.usa_postgres:
