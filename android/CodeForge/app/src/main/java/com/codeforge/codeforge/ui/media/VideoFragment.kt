@@ -115,9 +115,11 @@ class VideoFragment : ApiAccessFragment() {
         val videoPlayer = createVideoPlayer(
             form,
             onLoading = { loading ->
+                val waitingForPreview =
+                    loading && !playerPrepared && videoThumbnail?.drawable == null
                 videoStatus?.showStatus(
-                    if (loading) getString(R.string.preparing_video) else "",
-                    loading = loading,
+                    if (waitingForPreview) getString(R.string.preparing_video) else "",
+                    loading = waitingForPreview,
                 )
             },
             onPrepared = {
