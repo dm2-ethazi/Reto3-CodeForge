@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1746700783157184731
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 450
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 450
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 450
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.83379334
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.10000078
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 64.50822
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 180
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7755565610856515541, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4cbbb43b227872a4589fa45021da1da9, type: 2}
+    - target: {fileID: 880779018130322406, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ee0a4273c87379b41bccc8138b20fe95, type: 2}
+    - target: {fileID: 919132149155446097, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: m_Name
+      value: Albus
+      objectReference: {fileID: 0}
+    - target: {fileID: 2773569521466683436, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ce44d8948e957d747b36ae8b5351f42c, type: 2}
+    - target: {fileID: 6410600098096802744, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b271c3491ff67d459f13d17fbfff1d7, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7009989100163054157}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1650941964473798472}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4489765325658322233}
+  m_SourcePrefab: {fileID: 100100000, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+--- !u!1 &1512346128269849994 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 33ca38f578c10fa4a9b59f7b26f98ab3, type: 3}
+  m_PrefabInstance: {fileID: 1746700783157184731}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &7009989100163054157
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512346128269849994}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ce198ed29a0e4aa4cb2f489d07b167c7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!136 &1650941964473798472
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512346128269849994}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.006
+  m_Height: 0.03
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.01, z: 0}
+--- !u!114 &4489765325658322233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1512346128269849994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 774d39d731b449346b0d69239859673c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCInteractuable
+  nombreNPC: Albus Percival Wulfric Brian Dumbledore
+  dialogos:
+  - "Bienvenido al museo. Me alegra verte por aqu\xED."
+  - "Algunos de nuestros retratos han desaparecido misteriosamente. \xBFPodr\xEDas
+    ayudarme a encontralos?"
+  - "Utilizar el hechizo Revelio para descubrir las pinturas robadas escondidas.
+    Al utilizarlo brillar\xE1n y ser\xE1n mas f\xE1ciles de encontrar. Tambi\xE9n
+    puedes preguntar a ver si alguien ha visto algo."
+  - Cuando encuentres alguna pintura, apunta bien con tu varita y utiliza el hechizo
+    Accio para recogerla y devolverla a su lugar.
+  - 'Gracias por tu ayuda, Hogwarts te lo agradece.
+
+'
