@@ -7,8 +7,12 @@ import com.codeforge.anuario.servicio.ApiCliente;
 import com.codeforge.anuario.servicio.SesionServicio;
 import com.codeforge.anuario.utiles.Fuentes;
 import com.codeforge.anuario.utiles.I18n;
+import java.util.List;
 import javafx.application.Application;
+import javafx.collections.ListChangeListener;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 /**
  * Aplicación JavaFX del Anuario Digital de Hogwarts.
@@ -22,6 +26,9 @@ import javafx.stage.Stage;
  * reto. Se puede cambiar con {@code -Danuario.api=http://host:puerto/api/v1}.</p>
  */
 public final class AnuarioApp extends Application {
+
+    /** Prefijo del icono de la aplicación; existe en 32 y 256 px. */
+    private static final String LOGO = "/com/codeforge/anuario/marca/logo-";
 
     /** Coordina las pantallas sobre la ventana principal. */
     private Navegacion navegacion;
@@ -50,6 +57,19 @@ public final class AnuarioApp extends Application {
      */
     @Override
     public void start(Stage escenario) {
+        // Todas las ventanas (principal, diálogos y avisos) llevan el escudo de CodeForge.
+        List<Image> iconos = List.of(
+                new Image(AnuarioApp.class.getResourceAsStream(LOGO + "32.png")),
+                new Image(AnuarioApp.class.getResourceAsStream(LOGO + "256.png")));
+        Window.getWindows().addListener((ListChangeListener<Window>) cambio -> {
+            while (cambio.next()) {
+                for (Window ventana : cambio.getAddedSubList()) {
+                    if (ventana instanceof Stage stage && stage.getIcons().isEmpty()) {
+                        stage.getIcons().setAll(iconos);
+                    }
+                }
+            }
+        });
         navegacion.conectar(escenario);
         navegacion.mostrarAcceso();
         escenario.show();
