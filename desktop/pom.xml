@@ -101,9 +101,32 @@
     </dependency>
   </dependencies>
 
+  <!--
+    Repositorio dentro del proyecto con la extensión anuario-ciclo-jar
+    (fuente en herramientas/ciclo-jar). No necesita red ni instalar nada.
+  -->
+  <pluginRepositories>
+    <pluginRepository>
+      <id>anuario-local</id>
+      <url>${project.baseUri}.mvn/repositorio</url>
+    </pluginRepository>
+  </pluginRepositories>
+
   <build>
     <!-- El JAR dice en su nombre para qué sistema lleva los nativos. -->
     <finalName>anuario-desktop-${desktop.platform}</finalName>
+    <!--
+      `mvn jar:jar` suelto no compila y, sin target/, deja un JAR vacío. La
+      extensión cambia ese goal por la fase package, que compila y genera el
+      JAR ejecutable con Shade; así jar:jar empaqueta igual con o sin target/.
+    -->
+    <extensions>
+      <extension>
+        <groupId>com.codeforge</groupId>
+        <artifactId>anuario-ciclo-jar</artifactId>
+        <version>1.0.0</version>
+      </extension>
+    </extensions>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
