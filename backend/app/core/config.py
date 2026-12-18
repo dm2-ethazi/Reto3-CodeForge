@@ -93,6 +93,10 @@ class Ajustes(BaseSettings):
     def exportaciones_dir(self) -> Path:
         return self.datos_dir / "exportaciones"
 
+    @cached_property
+    def logs_fichero(self) -> Path:
+        return self.datos_dir / "logs" / "backend.log"
+
     @property
     def usa_postgres(self) -> bool:
         return bool(self.database_url.strip())

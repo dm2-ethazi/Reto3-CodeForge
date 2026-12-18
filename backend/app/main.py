@@ -127,7 +127,7 @@ def _sincronizar_xml(cont: Contenedor) -> None:
 def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
     """Fábrica de la aplicación; las pruebas le pasan sus propios ajustes."""
     ajustes = config or Ajustes()
-    configurar_logs(ajustes.logs_nivel)
+    configurar_logs(ajustes.logs_nivel, ajustes.logs_fichero)
     cont = construir_contenedor(ajustes)
 
     @asynccontextmanager

@@ -76,3 +76,13 @@ def test_el_auror_puede_crear_pero_no_borrar(
     )
     assert borrado.status_code == 403
     assert borrado.json()["codigo"] == "SIN_PERMISO"
+
+
+def test_el_log_en_fichero_no_guarda_credenciales(cliente: TestClient, ajustes) -> None:
+    token = cliente.post("/api/v1/auth/token", json={"correo": ADMIN[0], "clave": ADMIN[1]}).json()["access_token"]
+    cliente.get("/api/v1/auth/yo", headers={"Authorization": f"Bearer {token}"})
+
+    log = ajustes.logs_fichero.read_text(encoding="utf-8")
+    assert '"evento": "peticion"' in log
+    assert ADMIN[1] not in log
+    assert token not in log

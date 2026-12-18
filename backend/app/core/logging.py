@@ -1,15 +1,18 @@
 """Logs estructurados en JSON con identificador de traza.
 
-El contrato (apartados 15.1 y 15.2) exige JSON en la salida estándar, un
-``traza_id`` que correlacione la petición completa y la prohibición absoluta de
-registrar credenciales. Aquí se resuelven las tres cosas: el formateador, el
-contexto de la traza y la función de enmascarado que usa el middleware.
+El contrato (apartados 15.1 y 15.2) exige JSON en la salida estándar y en
+``datos/logs/backend.log``, un ``traza_id`` que correlacione la petición
+completa y la prohibición absoluta de registrar credenciales. Aquí se
+resuelven las tres cosas: el formateador, el contexto de la traza y la
+función de enmascarado que usa el middleware.
 """
 
 from __future__ import annotations
 
 import logging
 import sys
+from logging.handlers import TimedRotatingFileHandler
+from pathlib import Path
 
 import structlog
 
@@ -43,11 +46,28 @@ def enmascarar(datos: dict[str, object]) -> dict[str, object]:
     return limpio
 
 
-def configurar_logs(nivel: str = "INFO") -> None:
-    """Configura structlog para emitir una línea JSON por evento."""
+def _fichero_rotado(fichero: Path) -> TimedRotatingFileHandler:
+    """``backend.log`` rota a medianoche y guarda 30 días (contrato, apartado 10)."""
+    fichero.parent.mkdir(parents=True, exist_ok=True)
+    manejador = TimedRotatingFileHandler(fichero, when="midnight", backupCount=30, encoding="utf-8", delay=True)
+    manejador.setFormatter(logging.Formatter("%(message)s"))
+    manejador.set_name("anuario-fichero")
+    return manejador
+
+
+def configurar_logs(nivel: str = "INFO", fichero: Path | None = None) -> None:
+    """Configura structlog: una línea JSON por evento en consola y en ``fichero``."""
     nivel_numerico = getattr(logging, nivel.upper(), logging.INFO)
 
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=nivel_numerico)
+    raiz = logging.getLogger()
+    raiz.setLevel(nivel_numerico)
+    # Cada app (y cada test) trae su propio fichero: se cierra el anterior.
+    for previo in [h for h in raiz.handlers if h.get_name() == "anuario-fichero"]:
+        raiz.removeHandler(previo)
+        previo.close()
+    if fichero is not None:
+        raiz.addHandler(_fichero_rotado(fichero))
 
     structlog.configure(
         processors=[
@@ -58,7 +78,7 @@ def configurar_logs(nivel: str = "INFO") -> None:
             structlog.processors.JSONRenderer(ensure_ascii=False),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(nivel_numerico),
-        logger_factory=structlog.PrintLoggerFactory(file=sys.stdout),
+        logger_factory=structlog.stdlib.LoggerFactory(),
         cache_logger_on_first_use=True,
     )
 

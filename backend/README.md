@@ -102,7 +102,7 @@ documenta las claves sin valores reales.
 | `ANUARIO_DATABASE_URL` | DSN de PostgreSQL | vacío: memoria |
 | `ANUARIO_BASEX_URL` / `_USUARIO` / `_CLAVE` | BaseX REST | vacío: memoria |
 | `ANUARIO_BASEX_ESPERA_S` | Margen de espera al enlazar BaseX | 40 |
-| `ANUARIO_DATOS_DIR` | Medios, instantáneas, caché y exportaciones | `datos` |
+| `ANUARIO_DATOS_DIR` | Medios, instantáneas, caché, exportaciones y `logs/backend.log` (rota cada noche, 30 días) | `datos` |
 | `ANUARIO_ADMIN_CORREO` / `_CLAVE` | Cuenta ADMIN sembrada al arrancar | `admin@anuario.test` |
 | `ANUARIO_AUROR_CORREO` / `_CLAVE` | Cuenta AUROR sembrada al arrancar | `auror@anuario.test` |
 | `ANUARIO_SEMBRAR_DEMO` | Seis personajes de ejemplo sin PostgreSQL | `true` |
