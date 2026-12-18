@@ -1,0 +1,106 @@
+
+# ==========================================
+# UNITY
+# ==========================================
+
+[Ll]ibrary/
+[Tt]emp/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Carpetas de compilacion solo en la raiz del proyecto Unity
+/unity/Build/
+/unity/Builds/
+/unity/Obj/
+
+# ==========================================
+# IDE
+# ==========================================
+
+.vs/
+.idea/
+.vscode/
+.gradle/
+.consulo/
+
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+*.unityproj
+*.slnx
+
+# ==========================================
+# TEMPORALES
+# ==========================================
+
+*.tmp
+*.orig
+*.swp
+*.swo
+*.stackdump
+sysinfo.txt
+
+# ==========================================
+# COMPILADOS
+# ==========================================
+
+*.apk
+*.aab
+*.app
+*.exe
+*.x86
+*.x86_64
+*.dll.mdb
+
+# ==========================================
+# SISTEMA
+# ==========================================
+
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# VARIABLES Y SECRETOS
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# BACKEND PYTHON
+# ==========================================
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# ==========================================
+# GIT
+# ==========================================
+
+# Mantener los archivos .meta de Unity.
+# No ignorar *.meta.

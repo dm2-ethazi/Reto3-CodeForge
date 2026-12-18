@@ -11,6 +11,7 @@ on:
       - feature/backend
       - feature/desktop
       - feature/unity
+      - feature/android
   pull_request:
     branches:
       - main
@@ -19,6 +20,7 @@ on:
       - feature/backend
       - feature/desktop
       - feature/unity
+      - feature/android
   workflow_dispatch:
 
 concurrency:
