@@ -72,22 +72,27 @@ fun LinearLayout.label(value: CharSequence, heading: Boolean = false): TextView 
  * Añade y devuelve un botón con tamaño táctil mínimo, estilo según la acción y callback de
  * pulsación.
  */
-fun LinearLayout.action(title: Int, onClick: () -> Unit): MaterialButton =
+fun LinearLayout.action(
+    title: Int,
+    sameColor: Boolean = false,
+    onClick: () -> Unit,
+): MaterialButton =
     MaterialButton(context).also {
         it.setText(title)
         it.minHeight = context.dp(MIN_TOUCH_HEIGHT_DP)
         val primary =
-            title in
-                setOf(
-                    R.string.save,
-                    R.string.photo_capture,
-                    R.string.record_video,
-                    R.string.send_photo,
-                    R.string.send_video,
-                    R.string.save_location,
-                    R.string.photo_gallery,
-                    R.string.edit_profile,
-                )
+            sameColor ||
+                title in
+                    setOf(
+                        R.string.save,
+                        R.string.photo_capture,
+                        R.string.record_video,
+                        R.string.send_photo,
+                        R.string.send_video,
+                        R.string.save_location,
+                        R.string.photo_gallery,
+                        R.string.edit_profile,
+                    )
         it.insetTop = 0
         it.insetBottom = 0
         it.strokeWidth = if (primary) 0 else context.dp(1)

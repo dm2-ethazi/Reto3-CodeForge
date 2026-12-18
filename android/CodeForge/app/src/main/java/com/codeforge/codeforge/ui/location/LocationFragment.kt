@@ -90,7 +90,7 @@ class LocationFragment : ApiAccessFragment() {
         val coordinates = form.coordinateLabel()
         precision = form.loadingStatus()
         form
-            .action(R.string.gps_toggle) { toggleLocation() }
+            .action(R.string.gps_toggle, sameColor = true) { toggleLocation() }
             .setIconResource(R.drawable.ic_location)
         form.eyebrow(R.string.manual_coordinates)
         val numberType =
@@ -127,7 +127,10 @@ class LocationFragment : ApiAccessFragment() {
         longitude.doAfterTextChanged { model.update("longitude", it?.toString().orEmpty()) }
         place.doAfterTextChanged { model.update("place", it?.toString().orEmpty()) }
         val message = form.loadingStatus()
-        val save = form.action(R.string.save_location) { withApiAccess { model.save() } }
+        val save =
+            form.action(R.string.save_location, sameColor = true) {
+                withApiAccess { model.save() }
+            }
         viewLifecycleOwnerLiveSetup = {
             observeDraft(latitude to longitude, place, coordinates, message, save)
         }
