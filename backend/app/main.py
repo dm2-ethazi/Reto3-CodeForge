@@ -30,6 +30,7 @@ from app.routers import (
     export,
     importacion,
     informes,
+    logs,
     media,
     personajes,
     revision,
@@ -195,6 +196,7 @@ def crear_aplicacion(config: Ajustes | None = None) -> FastAPI:
         informes,
         cache,
         revision,
+        logs,
     ):
         api.include_router(modulo.router)
     # Alias en castellano: siguen funcionando pero no ensucian el OpenAPI.
