@@ -34,6 +34,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.codeforge.codeforge.R
 import com.codeforge.codeforge.data.common.clientResult
+import com.codeforge.codeforge.data.logging.AppFileLogger
 import com.codeforge.codeforge.data.media.MediaPolicy
 import com.codeforge.codeforge.ui.common.ApiAccessFragment
 import com.codeforge.codeforge.ui.common.CAPTURE_PREVIEW_HEIGHT_DP
@@ -63,6 +64,8 @@ class VideoFragment : ApiAccessFragment() {
     private var player: VideoView? = null
     private var videoThumbnail: ImageView? = null
     private var thumbnailJob: kotlinx.coroutines.Job? = null
+    private var playbackTimeoutJob: kotlinx.coroutines.Job? = null
+    private var playerPrepared = false
     private var status: LoadingStatusView? = null
     private var videoStatus: LoadingStatusView? = null
     private var discardRecording = false
@@ -117,11 +120,25 @@ class VideoFragment : ApiAccessFragment() {
                     loading = loading,
                 )
             },
-            onError = {
+            onPrepared = {
+                playerPrepared = true
+                playbackTimeoutJob?.cancel()
                 videoStatus?.showStatus("")
+            },
+            onError = { what, extra ->
+                playerPrepared = false
+                playbackTimeoutJob?.cancel()
+                videoStatus?.showStatus("")
+                AppFileLogger.warn(
+                    "VideoPreview",
+                    "MediaPlayer error (what=$what, extra=$extra)",
+                )
                 status?.showStatus(getString(R.string.media_error))
             },
-            onFirstFrame = { videoThumbnail?.isVisible = false },
+            onFirstFrame = {
+                videoThumbnail?.isVisible = false
+                AppFileLogger.info("VideoPreview", "First video frame rendered")
+            },
         )
         playerContainer = videoPlayer.container
         player = videoPlayer.player
@@ -171,6 +188,8 @@ class VideoFragment : ApiAccessFragment() {
                     model.selected.collect { path ->
                         updateRecordButton()
                         thumbnailJob?.cancel()
+                        playbackTimeoutJob?.cancel()
+                        playerPrepared = false
                         preview?.isVisible = false
                         playerContainer?.isVisible = path != null
                         videoThumbnail?.apply {
@@ -185,11 +204,36 @@ class VideoFragment : ApiAccessFragment() {
                             provider?.unbindAll()
                             player?.stopPlayback()
                             player?.setVideoPath(path)
+                            playbackTimeoutJob =
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    kotlinx.coroutines.delay(PLAYBACK_PREPARATION_TIMEOUT_MILLIS)
+                                    if (model.selected.value == path && !playerPrepared) {
+                                        videoStatus?.showStatus("")
+                                        AppFileLogger.warn(
+                                            "VideoPreview",
+                                            "Playback preparation timed out; thumbnail remains visible",
+                                        )
+                                    }
+                                }
                             thumbnailJob =
                                 viewLifecycleOwner.lifecycleScope.launch {
                                     val bitmap = extractVideoThumbnail(path)
-                                    if (model.selected.value == path)
+                                    if (model.selected.value == path) {
                                         videoThumbnail?.setImageBitmap(bitmap)
+                                        videoStatus?.showStatus("")
+                                        if (bitmap == null) {
+                                            AppFileLogger.warn(
+                                                "VideoPreview",
+                                                "Could not extract a video thumbnail",
+                                            )
+                                            status?.showStatus(getString(R.string.media_error))
+                                        } else {
+                                            AppFileLogger.info(
+                                                "VideoPreview",
+                                                "Video thumbnail extracted",
+                                            )
+                                        }
+                                    }
                                 }
                             status?.showStatus(getString(R.string.video_preview))
                         } else {
@@ -410,6 +454,7 @@ class VideoFragment : ApiAccessFragment() {
         updateRecordButton()
         player?.stopPlayback()
         thumbnailJob?.cancel()
+        playbackTimeoutJob?.cancel()
         status?.stopLoading()
         videoStatus?.showStatus("")
         super.onStop()
@@ -423,6 +468,8 @@ class VideoFragment : ApiAccessFragment() {
         player = null
         videoThumbnail = null
         thumbnailJob = null
+        playbackTimeoutJob = null
+        playerPrepared = false
         status = null
         videoStatus = null
         super.onDestroyView()
@@ -458,7 +505,8 @@ private data class VideoPlayerViews(
 private fun createVideoPlayer(
     form: LinearLayout,
     onLoading: (Boolean) -> Unit,
-    onError: () -> Unit,
+    onPrepared: () -> Unit,
+    onError: (Int, Int) -> Unit,
     onFirstFrame: () -> Unit,
 ): VideoPlayerViews {
     val container =
@@ -481,6 +529,7 @@ private fun createVideoPlayer(
             )
             setOnPreparedListener { mediaPlayer ->
                 mediaPlayer.isLooping = true
+                onPrepared()
                 onLoading(false)
                 start()
             }
@@ -492,9 +541,9 @@ private fun createVideoPlayer(
                 }
                 false
             }
-            setOnErrorListener { _, _, _ ->
+            setOnErrorListener { _, what, extra ->
                 onLoading(false)
-                onError()
+                onError(what, extra)
                 true
             }
         }
@@ -539,3 +588,5 @@ private suspend fun extractVideoThumbnail(path: String): Bitmap? =
             retriever.release()
         }
     }
+
+private const val PLAYBACK_PREPARATION_TIMEOUT_MILLIS = 8_000L

@@ -96,6 +96,7 @@ class MediaDraftViewModel(app: Application, private val saved: SavedStateHandle)
                                         uri,
                                         if (video) MediaPolicy.VIDEO_MAX_BYTES
                                         else MediaPolicy.IMAGE_MAX_BYTES,
+                                        extension = if (video) "mp4" else "bin",
                                     )
                                 clientResult {
                                         if (video) LocalMedia.videoMetadata(copied)
