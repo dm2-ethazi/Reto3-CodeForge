@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Descriptor de la extensión ya compilada en .mvn/repositorio; la construye construir.sh. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.codeforge</groupId>
+  <artifactId>anuario-ciclo-jar</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+</project>

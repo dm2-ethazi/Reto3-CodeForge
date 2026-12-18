@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Familias tipográficas del informe, apuntando a las fuentes que ya viajan en
+  el JAR. La codificación y la incrustación se declaran en la familia (no en
+  cada variante) para que el PDF lleve las fuentes dentro y se vea igual en
+  cualquier equipo.
+-->
+<fontFamilies>
+
+  <fontFamily name="Source Serif 4">
+    <normal>
+      <ttf>com/codeforge/anuario/fuentes/SourceSerif4-Semibold.ttf</ttf>
+    </normal>
+    <pdfEncoding>Identity-H</pdfEncoding>
+    <pdfEmbedded>true</pdfEmbedded>
+  </fontFamily>
+
+  <fontFamily name="Inter">
+    <normal>
+      <ttf>com/codeforge/anuario/fuentes/Inter-Regular.ttf</ttf>
+    </normal>
+    <bold>
+      <ttf>com/codeforge/anuario/fuentes/Inter-SemiBold.ttf</ttf>
+    </bold>
+    <pdfEncoding>Identity-H</pdfEncoding>
+    <pdfEmbedded>true</pdfEmbedded>
+  </fontFamily>
+
+  <fontFamily name="JetBrains Mono">
+    <normal>
+      <ttf>com/codeforge/anuario/fuentes/JetBrainsMono-Regular.ttf</ttf>
+    </normal>
+    <pdfEncoding>Identity-H</pdfEncoding>
+    <pdfEmbedded>true</pdfEmbedded>
+  </fontFamily>
+
+</fontFamilies>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hogwartseko Urtekaria</string>
+    <string name="brand">HOGWARTS · CODEFORGE</string>
+    <string name="welcome">Urtekaria,\nbeti zurekin.</string>
+    <string name="sign_in">Hasi saioa</string>
+    <string name="email">Helbide elektronikoa</string>
+    <string name="password">Pasahitza</string>
+    <string name="guest">Bisitari gisa kontsultatu</string>
+    <string name="settings">Ezarpenak</string>
+    <string name="language">Hizkuntza</string>
+    <string name="language_es">Español</string>
+    <string name="language_en">English</string>
+    <string name="language_eu">Euskara</string>
+    <string name="server">API zerbitzaria</string>
+    <string name="server_help">Zerbitzari lehenetsia: https://anuario-api.tailcfa8c2.ts.net/api/v1/\nDokumentazioa: https://anuario-api.tailcfa8c2.ts.net/docs\nBeste zerbitzari bat erabiltzeko, erabili haren HTTPS helbidea.</string>
+    <string name="server_hint">https://anuario-api.tailcfa8c2.ts.net/api/v1/</string>
+    <string name="server_note">Helbidea eta portua bakarrik idatz ditzakezu; /api/v1/ gehituko dugu. Zerbitzaria aldatzean saioa itxiko da.</string>
+    <string name="save">Gorde zerbitzaria</string>
+    <string name="server_invalid">Sartu baliozko HTTP edo HTTPS URL bat, kredentzial, parametro eta zati gabe.</string>
+    <string name="server_saved">Zerbitzaria gordeta. Orain saioa has dezakezu.</string>
+    <string name="back">Atzera</string>
+    <string name="yearbook_eyebrow">Urtekari digitala</string>
+    <string name="yearbook_title">Gure mundu magikoa</string>
+    <string name="yearbook_subtitle">Pertsonaiak, istorioak eta etxeak</string>
+    <string name="search">Bilatu urtekarian</string>
+    <string name="all_houses">Denak</string>
+    <string name="no_house">Etxerik gabe</string>
+    <string name="sign_out">Itxi saioa</string>
+    <string name="refresh">Eguneratu urtekaria</string>
+    <string name="loading">Urtekaria kargatzen…</string>
+    <string name="loading_more">Pertsonai gehiago kargatzen…</string>
+    <string name="retry">Saiatu berriro</string>
+    <string name="empty">Ez dago pertsonairik bilaketa honetarako.</string>
+    <string name="network_error">Ezin izan da APIarekin konektatu. Egiaztatu zerbitzariaren helbidea eta konexioa.</string>
+    <string name="generic_error">Ezin izan da eragiketa osatu. Saiatu berriro.</string>
+    <string name="http_error">APIak errore bat itzuli du (%1$d). Saiatu berriro.</string>
+    <string name="unauthorized">Saioa iraungi da edo kredentzialak ez dira baliozkoak. Hasi saioa berriro.</string>
+    <string name="required">Eremu hau derrigorrezkoa da.</string>
+    <string name="email_invalid">Sartu baliozko helbide elektroniko bat.</string>
+    <string name="portrait_description">Honen erretratua: %1$s</string>
+    <string name="role_unknown">Rola adierazi gabe</string>
+    <string name="session_expired">Saioa iraungi da. Hasi saioa berriro.</string>
+    <string name="local_network_denied">Zure ordenagailuko APIarekin konektatzeko, baimendu sare lokalaren sarbidea Androiden ezarpenetan. Urruneko zerbitzari bat ere konfigura dezakezu.</string>
+    <string name="android_settings">Android ezarpenak</string>
+    <plurals name="displayed_count">
+        <item quantity="one">%1$d pertsonaia kargatuta</item>
+        <item quantity="other">%1$d pertsonaia kargatuta</item>
+    </plurals>
+    <string name="check_server">Zerbitzaria egiaztatu</string>
+    <string name="video_play_pause">Bideoa erreproduzitu edo pausatu</string>
+    <string name="video_fullscreen">Bideoa pantaila osoan ireki</string>
+    <string name="video_exit_fullscreen">Pantaila osotik irten</string>
+</resources>

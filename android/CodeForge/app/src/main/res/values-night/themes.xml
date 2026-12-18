@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.CodeForge" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
+        <item name="colorPrimaryContainer">@color/green</item>
+        <item name="colorOnPrimaryContainer">@color/parchment</item>
+        <item name="colorSecondary">@color/gold</item>
+        <item name="colorOnSecondary">@color/night</item>
+        <item name="colorSecondaryContainer">@color/green</item>
+        <item name="colorOnSecondaryContainer">@color/parchment</item>
+        <item name="colorSurface">@color/night</item>
+        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorSurfaceVariant">@color/night</item>
+        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
+        <item name="colorSurfaceContainer">@color/ash</item>
+        <item name="colorSurfaceContainerHigh">@color/ash</item>
+        <item name="colorOutline">@color/border_strong</item>
+        <item name="colorOutlineVariant">@color/border_subtle</item>
+        <item name="colorError">@color/gold</item>
+        <item name="colorOnError">@color/night</item>
+        <item name="colorErrorContainer">@color/garnet</item>
+        <item name="colorOnErrorContainer">@color/parchment</item>
+        <item name="android:colorBackground">@color/night</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="textInputStyle">@style/Widget.CodeForge.TextInput</item>
+        <item name="chipStyle">@style/Widget.CodeForge.Chip</item>
+        <item name="materialCardViewStyle">@style/Widget.CodeForge.Card</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.CodeForge.Dialog</item>
+    </style>
+    <style name="Theme.CodeForge" parent="Base.Theme.CodeForge" />
+    <style name="ThemeOverlay.CodeForge.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/bronze</item>
+        <item name="colorOnPrimary">@color/night</item>
+        <item name="colorSurface">@color/ash</item>
+        <item name="colorOnSurface">@color/parchment</item>
+    </style>
+    <style name="ThemeOverlay.CodeForge.Header" parent="">
+        <item name="colorOnSurface">@color/parchment</item>
+        <item name="colorOnSurfaceVariant">@color/parchment_muted</item>
+        <item name="colorSecondary">@color/parchment</item>
+    </style>
+</resources>
