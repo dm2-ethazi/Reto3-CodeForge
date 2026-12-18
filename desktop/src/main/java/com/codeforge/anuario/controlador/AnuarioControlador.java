@@ -671,7 +671,7 @@ public final class AnuarioControlador implements AutoCloseable {
         alerta.setContentText(I18n.t("borrado.nota"));
         ButtonType borrar = new ButtonType(I18n.t("borrado.accion"), ButtonBar.ButtonData.OK_DONE);
         alerta.getButtonTypes().setAll(ButtonType.CANCEL, borrar);
-        estilizar(alerta);
+        Dialogos.estilizar(alerta);
         Button cancelar = (Button) alerta.getDialogPane().lookupButton(ButtonType.CANCEL);
         if (cancelar != null) {
             cancelar.setText(I18n.t("comun.cancelar"));
@@ -902,19 +902,6 @@ public final class AnuarioControlador implements AutoCloseable {
      */
     private Window ventana() {
         return tabla.getScene() == null ? null : tabla.getScene().getWindow();
-    }
-
-    /**
-     * Aplica la hoja de estilo a un diálogo del sistema.
-     *
-     * @param alerta diálogo que se va a mostrar
-     */
-    private void estilizar(Alert alerta) {
-        var hoja = AnuarioControlador.class.getResource("/com/codeforge/anuario/estilos/anuario.css");
-        if (hoja != null) {
-            alerta.getDialogPane().getStylesheets().add(hoja.toExternalForm());
-        }
-        alerta.getDialogPane().getStyleClass().add("dialogo");
     }
 
     // --- Carga --------------------------------------------------------------
@@ -1312,7 +1299,7 @@ public final class AnuarioControlador implements AutoCloseable {
         alerta.setHeaderText(titulo);
         alerta.setContentText(texto == null || texto.isBlank() ? titulo : texto);
         alerta.getDialogPane().setMinWidth(520);
-        estilizar(alerta);
+        Dialogos.estilizar(alerta);
         alerta.showAndWait();
     }
 

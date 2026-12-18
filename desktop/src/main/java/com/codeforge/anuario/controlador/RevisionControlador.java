@@ -1,6 +1,7 @@
 package com.codeforge.anuario.controlador;
 
 import com.codeforge.anuario.modelo.PendienteRevision;
+import com.codeforge.anuario.navegacion.Dialogos;
 import com.codeforge.anuario.servicio.FichaServicio;
 import com.codeforge.anuario.servicio.ValidacionRevision;
 import com.codeforge.anuario.utiles.Avisos;
@@ -301,6 +302,7 @@ public final class RevisionControlador {
         ButtonType si = new ButtonType(I18n.t("revision.confirmar.si"), ButtonBar.ButtonData.OK_DONE);
         ButtonType no = new ButtonType(I18n.t("revision.confirmar.no"), ButtonBar.ButtonData.CANCEL_CLOSE);
         alerta.getButtonTypes().setAll(si, no);
+        Dialogos.estilizar(alerta);
         return alerta.showAndWait().filter(elegida -> elegida == si).isPresent();
     }
 

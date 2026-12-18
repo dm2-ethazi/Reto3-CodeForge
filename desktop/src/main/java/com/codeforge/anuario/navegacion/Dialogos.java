@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -39,6 +40,20 @@ public final class Dialogos {
     private static final String ESTILOS = "/com/codeforge/anuario/estilos/anuario.css";
 
     private Dialogos() {
+    }
+
+    /**
+     * Da a un aviso la hoja de estilo de la aplicación, para que no aparezca
+     * con el aspecto por defecto de JavaFX.
+     *
+     * @param alerta aviso aún sin mostrar
+     */
+    public static void estilizar(Alert alerta) {
+        URL hoja = Dialogos.class.getResource(ESTILOS);
+        if (hoja != null) {
+            alerta.getDialogPane().getStylesheets().add(hoja.toExternalForm());
+        }
+        alerta.getDialogPane().getStyleClass().add("dialogo");
     }
 
     /**
