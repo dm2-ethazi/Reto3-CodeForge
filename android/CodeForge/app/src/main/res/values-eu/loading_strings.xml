@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading_video">Bideoa kargatzen…</string>
+    <string name="preparing_video">Erreprodukzioa prestatzen…</string>
+    <string name="importing_media">Fitxategia inportatzen eta egiaztatzen…</string>
+    <string name="saving_media">Zerbitzarian gordetzen…</string>
+    <string name="saving_location">Kokapena gordetzen…</string>
+    <string name="checking_server">Zerbitzariarekin konektatzen…</string>
+    <string name="opening_camera">Kamera prestatzen…</string>
+    <string name="taking_photo">Argazkia ateratzen…</string>
+    <string name="starting_recording">Grabazioa prestatzen…</string>
+</resources>
