@@ -2,10 +2,13 @@ package com.codeforge.codeforge.ui.media
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.MediaController
 import android.widget.VideoView
@@ -43,7 +46,9 @@ import com.codeforge.codeforge.ui.common.label
 import com.codeforge.codeforge.ui.common.loadingStatus
 import com.codeforge.codeforge.ui.common.scroll
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Graba o importa un vídeo de presentación, muestra su borrador y coordina el envío con límite de un minuto. */
 class VideoFragment : ApiAccessFragment() {
@@ -54,7 +59,10 @@ class VideoFragment : ApiAccessFragment() {
     private var recordingTimer: kotlinx.coroutines.Job? = null
     private var timeLimitReached = false
     private var preview: PreviewView? = null
+    private var playerContainer: FrameLayout? = null
     private var player: VideoView? = null
+    private var videoThumbnail: ImageView? = null
+    private var thumbnailJob: kotlinx.coroutines.Job? = null
     private var status: LoadingStatusView? = null
     private var videoStatus: LoadingStatusView? = null
     private var discardRecording = false
@@ -92,6 +100,7 @@ class VideoFragment : ApiAccessFragment() {
             PreviewView(requireContext()).also {
                 it.setBackgroundResource(R.drawable.bg_media_frame)
                 it.clipToOutline = true
+                it.isVisible = false
                 it.layoutParams =
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -100,7 +109,7 @@ class VideoFragment : ApiAccessFragment() {
                 it.contentDescription = getString(R.string.camera_preview)
                 form.addView(it)
             }
-        player = createVideoPlayer(
+        val videoPlayer = createVideoPlayer(
             form,
             onLoading = { loading ->
                 videoStatus?.showStatus(
@@ -112,7 +121,11 @@ class VideoFragment : ApiAccessFragment() {
                 videoStatus?.showStatus("")
                 status?.showStatus(getString(R.string.media_error))
             },
+            onFirstFrame = { videoThumbnail?.isVisible = false },
         )
+        playerContainer = videoPlayer.container
+        player = videoPlayer.player
+        videoThumbnail = videoPlayer.thumbnail
         videoStatus = form.loadingStatus()
         form.action(R.string.video_camera_start, sameColor = true) { requestCamera() }
         recordButton =
@@ -126,6 +139,7 @@ class VideoFragment : ApiAccessFragment() {
             recording = null
             provider?.unbindAll()
             recorder = null
+            preview?.isVisible = false
             updateRecordButton()
             gallery.launch(
                 androidx.activity.result.PickVisualMediaRequest(
@@ -156,16 +170,30 @@ class VideoFragment : ApiAccessFragment() {
                 launch {
                     model.selected.collect { path ->
                         updateRecordButton()
-                        player?.isVisible = path != null
-                        preview?.isVisible = path == null
+                        thumbnailJob?.cancel()
+                        preview?.isVisible = false
+                        playerContainer?.isVisible = path != null
+                        videoThumbnail?.apply {
+                            setImageDrawable(null)
+                            isVisible = path != null
+                        }
                         videoStatus?.showStatus(
                             if (path != null) getString(R.string.preparing_video) else "",
                             loading = path != null,
                         )
                         if (path != null) {
                             provider?.unbindAll()
+                            player?.stopPlayback()
                             player?.setVideoPath(path)
+                            thumbnailJob =
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val bitmap = extractVideoThumbnail(path)
+                                    if (model.selected.value == path)
+                                        videoThumbnail?.setImageBitmap(bitmap)
+                                }
                             status?.showStatus(getString(R.string.video_preview))
+                        } else {
+                            player?.stopPlayback()
                         }
                     }
                 }
@@ -228,6 +256,7 @@ class VideoFragment : ApiAccessFragment() {
                         )
                 )
                     return@addListener
+                preview?.isVisible = true
                 clientResult {
                         provider = future.get().also { it.unbindAll() }
                         val live =
@@ -256,6 +285,7 @@ class VideoFragment : ApiAccessFragment() {
                         updateRecordButton()
                     }
                     .getOrElse { error ->
+                        preview?.isVisible = false
                         status?.showStatus(getString(R.string.camera_unavailable))
                     }
             },
@@ -379,6 +409,7 @@ class VideoFragment : ApiAccessFragment() {
         recorder = null
         updateRecordButton()
         player?.stopPlayback()
+        thumbnailJob?.cancel()
         status?.stopLoading()
         videoStatus?.showStatus("")
         super.onStop()
@@ -388,7 +419,10 @@ class VideoFragment : ApiAccessFragment() {
     override fun onDestroyView() {
         recordButton = null
         preview = null
+        playerContainer = null
         player = null
+        videoThumbnail = null
+        thumbnailJob = null
         status = null
         videoStatus = null
         super.onDestroyView()
@@ -408,43 +442,100 @@ private const val MILLIS_PER_SECOND = 1000L
 private const val TIMER_TICK_MILLIS = 250L
 
 /**
- * Añade un reproductor de borrador con controles nativos y notificaciones de preparación y buffering.
+ * Añade un reproductor de borrador, una imagen de respaldo y controles nativos con notificaciones.
  *
  * @param form Contenedor al que se añade el reproductor con las dimensiones comunes de vista previa.
  * @param onLoading Recibe true al comenzar el buffering y false al terminar o quedar preparado el vídeo.
  * @param onError Presenta el fallo y detiene cualquier indicador de espera asociado a la vista previa.
- * @return Reproductor añadido al formulario, listo para recibir la ruta del borrador seleccionado.
+ * @return Vistas del reproductor y su imagen inicial, listas para recibir la ruta del borrador.
  */
+private data class VideoPlayerViews(
+    val container: FrameLayout,
+    val player: VideoView,
+    val thumbnail: ImageView,
+)
+
 private fun createVideoPlayer(
     form: LinearLayout,
     onLoading: (Boolean) -> Unit,
     onError: () -> Unit,
-): VideoView =
-    VideoView(form.context).also { video ->
-        video.setBackgroundResource(R.drawable.bg_media_frame)
-        video.clipToOutline = true
-        video.layoutParams =
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                form.context.dp(CAPTURE_PREVIEW_HEIGHT_DP),
+    onFirstFrame: () -> Unit,
+): VideoPlayerViews {
+    val container =
+        FrameLayout(form.context).apply {
+            setBackgroundResource(R.drawable.bg_media_frame)
+            clipToOutline = true
+            clipChildren = true
+            isVisible = false
+            layoutParams =
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    form.context.dp(CAPTURE_PREVIEW_HEIGHT_DP),
+                )
+        }
+    val video =
+        VideoView(form.context).apply {
+            contentDescription = form.context.getString(R.string.video_preview)
+            setMediaController(
+                MediaController(form.context).also { controller -> controller.setAnchorView(this) }
             )
-        video.contentDescription = form.context.getString(R.string.video_preview)
-        video.setMediaController(MediaController(form.context).apply { setAnchorView(video) })
-        video.setOnPreparedListener { mediaPlayer ->
-            mediaPlayer.isLooping = true
-            onLoading(false)
-            video.start()
-        }
-        video.setOnInfoListener { _, what, _ ->
-            when (what) {
-                android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START -> onLoading(true)
-                android.media.MediaPlayer.MEDIA_INFO_BUFFERING_END -> onLoading(false)
+            setOnPreparedListener { mediaPlayer ->
+                mediaPlayer.isLooping = true
+                onLoading(false)
+                start()
             }
-            false
+            setOnInfoListener { _, what, _ ->
+                when (what) {
+                    android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START -> onLoading(true)
+                    android.media.MediaPlayer.MEDIA_INFO_BUFFERING_END -> onLoading(false)
+                    android.media.MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START -> onFirstFrame()
+                }
+                false
+            }
+            setOnErrorListener { _, _, _ ->
+                onLoading(false)
+                onError()
+                true
+            }
         }
-        video.setOnErrorListener { _, _, _ ->
-            onError()
-            true
+    val thumbnail =
+        ImageView(form.context).apply {
+            isVisible = false
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = form.context.getString(R.string.video_preview)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        form.addView(video)
+    container.addView(
+        video,
+        FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        ),
+    )
+    container.addView(
+        thumbnail,
+        FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        ),
+    )
+    form.addView(container)
+    return VideoPlayerViews(container, video, thumbnail)
+}
+
+/** Extrae en IO el primer fotograma para que el borrador tenga una vista visible mientras se prepara. */
+private suspend fun extractVideoThumbnail(path: String): Bitmap? =
+    withContext(Dispatchers.IO) {
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(path)
+            retriever.getFrameAtTime(
+                0L,
+                android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+            )
+        } catch (_: RuntimeException) {
+            null
+        } finally {
+            retriever.release()
+        }
     }
