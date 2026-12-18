@@ -99,7 +99,9 @@ de la rama `feature/desktop`: cabeceras azul noche, fondo pergamino, botones bro
 selecciones verdes y foco dorado. Las casas se distinguen con puntos y franjas;
 las tarjetas mantienen superficies neutras y texto legible en ambos temas.
 
-Configuración permite tema claro, oscuro o del sistema e idioma es/en/eu. Se
+Configuración permite tema claro, oscuro o del sistema e idioma es/en/eu. El icono
+adaptativo del launcher usa el escudo del emblema CodeForge sobre un fondo azul
+noche; Android recibe también variantes redondas y monocromas. Se
 conserva la identidad del anuario, colores por casa y tipografías alternativas
 serif/sans/monospace. Incluye texto escalable, objetivos de 48 dp, etiquetas,
 encabezados para lectores de pantalla y estados accesibles sin depender del color.
@@ -109,6 +111,23 @@ Las subidas muestran progreso real; las esperas sin porcentaje usan un indicador
 indeterminado. El componente adapta sus colores al tema claro u oscuro.
 Una auditoría manual completa con TalkBack y dispositivo físico sigue siendo
 necesaria para certificar la accesibilidad del conjunto.
+
+## Registros locales
+
+La app escribe eventos de inicio, errores de consulta y excepciones no capturadas
+en `files/logs/codeforge.log`, dentro del almacenamiento privado de la app. Cada
+archivo ocupa como máximo 512 KiB; al rotar, el anterior se conserva como
+`codeforge-previous.log`. Los registros omiten credenciales, contenido de
+peticiones y mensajes de excepciones.
+
+Para copiar el registro actual desde un dispositivo conectado:
+
+```powershell
+adb exec-out run-as com.codeforge.codeforge cat files/logs/codeforge.log > codeforge.log
+```
+
+Android Studio Device Explorer también permite consultar ambos archivos en el
+directorio privado de la aplicación.
 
 ## Arquitectura y pruebas
 

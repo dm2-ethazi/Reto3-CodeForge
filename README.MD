@@ -6,6 +6,8 @@ la cuenta. El servidor de la API se puede cambiar desde la propia aplicación.
 
 Este README describe el contenido de la rama `feature/android`.
 
+![Icono de la aplicación CodeForge](android/CodeForge/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png)
+
 ## Funcionalidades
 
 - Inicio de sesión contra la API configurada y consulta como visitante. El token
@@ -20,6 +22,7 @@ Este README describe el contenido de la rama `feature/android`.
 - Temas claro, oscuro y del sistema; idiomas español, inglés y euskera.
 - Transiciones entre pantallas y estados de carga animados para GPS, medios,
   subidas y comprobación del servidor.
+- Icono adaptativo del launcher con el emblema heráldico de CodeForge.
 
 ## Requisitos
 
@@ -99,6 +102,24 @@ adb shell am instrument -w -e class com.codeforge.codeforge.LoadingFeedbackTest 
 Las pruebas instrumentadas requieren instalar también el APK de la aplicación.
 La [guía de Android](android/CodeForge/README.md) explica el resto de escenarios,
 sus requisitos y los informes de cobertura.
+
+## Registros de diagnóstico
+
+La aplicación guarda eventos de inicio, fallos de consulta y excepciones no
+capturadas en el almacenamiento privado del dispositivo, en
+`files/logs/codeforge.log`. Al superar 512 KiB, conserva el registro anterior en
+`files/logs/codeforge-previous.log`. No incluye credenciales, contenido de
+peticiones ni mensajes de excepciones.
+
+Con el dispositivo conectado, se puede copiar el registro actual a la carpeta
+local con:
+
+```powershell
+adb exec-out run-as com.codeforge.codeforge cat files/logs/codeforge.log > codeforge.log
+```
+
+Los dos archivos también se pueden consultar desde Android Studio Device Explorer,
+dentro del directorio privado de la aplicación.
 
 ## Organización
 

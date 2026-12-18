@@ -1,6 +1,7 @@
 <resources>
     <!-- Paleta compartida con desktop: estilos/anuario.css de feature/desktop. -->
     <color name="night">#16233A</color>
+    <color name="launcher_background">#011533</color>
     <color name="green">#2E5247</color>
     <color name="bronze">#B8874A</color>
     <color name="gold">#D9B25F</color>

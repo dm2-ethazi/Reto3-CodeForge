@@ -4,6 +4,7 @@ import android.app.Application
 import com.codeforge.codeforge.data.cache.AnuCache
 import com.codeforge.codeforge.data.cache.sha256
 import com.codeforge.codeforge.data.common.clientResult
+import com.codeforge.codeforge.data.logging.AppFileLogger
 import com.codeforge.codeforge.data.remote.AnuarioApi
 import com.codeforge.codeforge.data.remote.createApi
 import com.codeforge.codeforge.data.repository.CharacterRepository
@@ -27,6 +28,7 @@ class AnuarioApplication : Application() {
         applicationScope.launch {
             clientResult { snapshot.refresh(service, true) }
                 .getOrElse { error ->
+                    AppFileLogger.warn("Cache", "Refresh after server mutation failed", error)
                     snapshot.use.value = snapshot.use.value.copy(warning = error.message)
                 }
         }
@@ -34,9 +36,10 @@ class AnuarioApplication : Application() {
 
     val networkRecovered = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Restaura la apariencia elegida y registra la notificación de disponibilidad de red. */
+    /** Inicializa la bitácora, restaura la apariencia elegida y registra la disponibilidad de red. */
     override fun onCreate() {
         super.onCreate()
+        AppFileLogger.initialize(filesDir)
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
             getSharedPreferences("appearance", MODE_PRIVATE)
                 .getInt("night_mode", androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES)
@@ -46,6 +49,7 @@ class AnuarioApplication : Application() {
             object : android.net.ConnectivityManager.NetworkCallback() {
                 /** Emite una señal de disponibilidad de red para que las pantallas puedan reintentar consultas. */
                 override fun onAvailable(network: android.net.Network) {
+                    AppFileLogger.info("Network", "Network became available")
                     networkRecovered.tryEmit(Unit)
                 }
             }

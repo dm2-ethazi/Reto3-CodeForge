@@ -1,5 +1,6 @@
 package com.codeforge.codeforge.data.common
 
+import com.codeforge.codeforge.data.logging.AppFileLogger
 import com.codeforge.codeforge.data.model.ScreenState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,8 +35,10 @@ class RequestController<T>(private val scope: CoroutineScope) {
                             if (current == generation) mutable.value = ScreenState(data = data)
                         }
                         .getOrElse { error ->
-                            if (current == generation)
+                            if (current == generation) {
+                                AppFileLogger.warn("RequestController", "Data request failed", error)
                                 mutable.value = state.value.copy(loading = false, error = error)
+                            }
                         }
                 } catch (cancelled: CancellationException) {
                     if (current == generation) mutable.value = state.value.copy(loading = false)
