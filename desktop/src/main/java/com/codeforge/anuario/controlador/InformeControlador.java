@@ -145,7 +145,8 @@ public final class InformeControlador {
             @Override
             protected Void call() throws Exception {
                 InformeAnuario datos = api.informe();
-                new InformeServicio().guardar(datos, api.origen(), destino.toPath());
+                new InformeServicio().guardar(datos, api.origen(),
+                        InformeServicio.galeria(api, filtro), destino.toPath());
                 return null;
             }
         };

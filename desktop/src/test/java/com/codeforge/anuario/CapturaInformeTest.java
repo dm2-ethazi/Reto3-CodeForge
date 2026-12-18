@@ -6,6 +6,9 @@ import com.codeforge.anuario.servicio.InformeServicio;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,8 +54,22 @@ class CapturaInformeTest {
                         new InformeAnuario.TotalRol("Profesor de Pociones", 1)),
                 0, 2, 0, 0, 4);
 
+        // Fotos de muestra en vertical, como las de PotterDB; Dobby sin foto para ver el hueco.
+        List<InformeServicio.Retrato> retratos = List.of(
+                retrato("Albus Dumbledore", "Gryffindor", "Director", new Color(0x7A2E33)),
+                retrato("Dobby", "Sin casa", "Elfo doméstico", null),
+                retrato("Harry Potter", "Gryffindor", "Head of British Auror Office (formerly)",
+                        new Color(0x7A2E33)),
+                retrato("Hermione Granger", "Gryffindor", "Estudiante", new Color(0x7A2E33)),
+                retrato("Luna Lovegood", "Ravenclaw", "Estudiante", new Color(0x2C3E63)),
+                retrato("Minerva McGonagall", "Gryffindor", "Profesora de Transformaciones",
+                        new Color(0x7A2E33)),
+                retrato("Newt Scamander", "Hufflepuff", "Magizoólogo", new Color(0xC9A227)),
+                retrato("Severus Snape", "Slytherin", "Profesor de Pociones", new Color(0x2E5247)),
+                retrato("Argus Filch", "Sin casa", "Practicante", new Color(0x3B4046)));
         byte[] pdf = new InformeServicio().pdf(informe,
-                "https://anuario-api.tailcfa8c2.ts.net/api/v1");
+                "https://anuario-api.tailcfa8c2.ts.net/api/v1", retratos,
+                "9 fichas con los filtros del listado");
         Path destino = Path.of("target", "capturas", "informe.pdf");
         Files.createDirectories(destino.getParent());
         Files.write(destino, pdf);
@@ -60,5 +77,29 @@ class CapturaInformeTest {
         assertEquals("%PDF-", new String(pdf, 0, 5, StandardCharsets.US_ASCII));
         assertTrue(Files.size(destino) > 5000,
                 "informe.pdf con " + Files.size(destino) + " bytes");
+    }
+
+    /**
+     * Ficha de muestra con un retrato vertical del color de su casa.
+     *
+     * @param nombre nombre del personaje
+     * @param casa   casa escrita
+     * @param rol    rol
+     * @param color  fondo del retrato, o {@code null} para una ficha sin foto
+     * @return ficha para la galería
+     */
+    private static InformeServicio.Retrato retrato(String nombre, String casa, String rol, Color color) {
+        if (color == null) {
+            return new InformeServicio.Retrato(nombre, casa, rol, null);
+        }
+        BufferedImage foto = new BufferedImage(240, 320, BufferedImage.TYPE_INT_RGB);
+        Graphics2D lienzo = foto.createGraphics();
+        lienzo.setColor(color);
+        lienzo.fillRect(0, 0, 240, 320);
+        lienzo.setColor(new Color(0xF2E8D5));
+        lienzo.fillOval(70, 60, 100, 100);
+        lienzo.fillRoundRect(40, 180, 160, 160, 80, 80);
+        lienzo.dispose();
+        return new InformeServicio.Retrato(nombre, casa, rol, foto);
     }
 }

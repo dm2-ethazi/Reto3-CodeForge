@@ -19,7 +19,8 @@
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="informe-anuario" language="java" pageWidth="595" pageHeight="842"
-              columnWidth="515" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="32">
+              columnWidth="515" leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="32"
+              isSummaryWithPageHeaderAndFooter="true">
 
   <parameter name="TOTAL" class="java.lang.Integer"/>
   <parameter name="GENERADO" class="java.lang.String"/>
@@ -34,6 +35,16 @@
   <parameter name="SELLO_NOCHE" class="java.io.InputStream"/>
   <parameter name="SELLO_MARCA" class="java.io.InputStream"/>
   <parameter name="SELLO_AGUA" class="java.io.InputStream"/>
+
+  <!-- Galería de retratos: subinforme retratos.jrxml con las fichas y sus fotos. -->
+  <parameter name="PLANTILLA_RETRATOS" class="net.sf.jasperreports.engine.JasperReport"/>
+  <parameter name="RETRATOS" class="net.sf.jasperreports.engine.JRDataSource"/>
+  <parameter name="RETRATOS_TOTAL" class="java.lang.Integer">
+    <defaultValueExpression><![CDATA[0]]></defaultValueExpression>
+  </parameter>
+  <parameter name="RETRATOS_NOTA" class="java.lang.String">
+    <defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+  </parameter>
 
   <field name="apartado" class="java.lang.String"/>
   <field name="detalle" class="java.lang.String"/>
@@ -235,7 +246,7 @@
 
   <!-- Cierre: las seis cifras del catálogo en rejilla de tres columnas. -->
   <summary>
-    <band height="172">
+    <band height="392" splitType="Immediate">
       <line>
         <reportElement x="0" y="8" width="515" height="1" forecolor="#B8874A"/>
         <graphicElement>
@@ -363,6 +374,57 @@
         </textElement>
         <textFieldExpression><![CDATA["Fuente: " + $P{FUENTE}]]></textFieldExpression>
       </textField>
+
+      <!-- Galería de retratos, en página propia y solo si hay fichas. -->
+      <break>
+        <reportElement x="0" y="172" width="515" height="1" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+      </break>
+
+      <staticText>
+        <reportElement x="0" y="176" width="320" height="10" forecolor="#3B4046" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6" isBold="true"/>
+        </textElement>
+        <text><![CDATA[RETRATOS DEL ANUARIO]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="0" y="188" width="515" height="28" forecolor="#16233A" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="Source Serif 4" size="18"/>
+        </textElement>
+        <text><![CDATA[Alumnos y personal de Hogwarts]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="0" y="218" width="515" height="10" forecolor="#3B4046" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <textElement verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$P{RETRATOS_NOTA}]]></textFieldExpression>
+      </textField>
+      <line>
+        <reportElement x="0" y="234" width="515" height="1" forecolor="#B8874A" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <graphicElement>
+          <pen lineWidth="0.75" lineStyle="Solid"/>
+        </graphicElement>
+      </line>
+
+      <subreport>
+        <reportElement x="0" y="242" width="515" height="150" isRemoveLineWhenBlank="true">
+          <printWhenExpression><![CDATA[$P{RETRATOS_TOTAL} > 0]]></printWhenExpression>
+        </reportElement>
+        <dataSourceExpression><![CDATA[$P{RETRATOS}]]></dataSourceExpression>
+        <subreportExpression><![CDATA[$P{PLANTILLA_RETRATOS}]]></subreportExpression>
+      </subreport>
     </band>
   </summary>
 
