@@ -161,7 +161,6 @@ class VideoFragment : ApiAccessFragment() {
         form.action(R.string.send_video, sameColor = true) {
             withApiAccess { model.uploadVideo() }
         }
-        form.action(R.string.cancel_upload, sameColor = true) { model.cancelOperation() }.tag = "cancel"
         return requireContext().scroll(form)
     }
 
@@ -481,9 +480,10 @@ class VideoFragment : ApiAccessFragment() {
 
     /** Distingue grabar y detener, y bloquea la captura mientras la cámara o el borrador no estén listos. */
     private fun updateRecordButton() {
-        cameraButton?.isEnabled =
-            recorder == null && !cameraStarting && !model.operation.value.busy &&
-                model.selected.value == null && application.session.canEdit
+        cameraButton?.isVisible =
+            recorder == null && recording == null && !starting && !cameraStarting &&
+                !model.operation.value.busy && model.selected.value == null &&
+                application.session.canEdit
         recordButton?.apply {
             setText(if (recording != null) R.string.stop_recording else R.string.record_video)
             isEnabled = recorder != null && !starting && !model.operation.value.busy &&
