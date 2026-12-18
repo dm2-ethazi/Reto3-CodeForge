@@ -81,7 +81,7 @@ class VideoFragment : ApiAccessFragment() {
     ): View {
         val form = requireContext().form()
         form
-            .action(R.string.back) {
+            .action(R.string.back, sameColor = true) {
                 model.cancelOperation()
                 findNavController().popBackStack()
             }
@@ -114,11 +114,12 @@ class VideoFragment : ApiAccessFragment() {
             },
         )
         videoStatus = form.loadingStatus()
-        form.action(R.string.video_camera_start) { requestCamera() }
-        recordButton = form.action(R.string.record_video) { toggleRecording() }.apply {
-            isEnabled = false
-        }
-        form.action(R.string.video_gallery) {
+        form.action(R.string.video_camera_start, sameColor = true) { requestCamera() }
+        recordButton =
+            form.action(R.string.record_video, sameColor = true) { toggleRecording() }.apply {
+                isEnabled = false
+            }
+        form.action(R.string.video_gallery, sameColor = true) {
             discardRecording = true
             recording?.stop()
             recording?.close()
@@ -132,14 +133,16 @@ class VideoFragment : ApiAccessFragment() {
                 )
             )
         }
-        form.action(R.string.retake_video) {
+        form.action(R.string.retake_video, sameColor = true) {
             discardRecording = true
             recording?.stop()
             model.clear()
             requestCamera()
         }
-        form.action(R.string.send_video) { withApiAccess { model.uploadVideo() } }
-        form.action(R.string.cancel_upload) { model.cancelOperation() }.tag = "cancel"
+        form.action(R.string.send_video, sameColor = true) {
+            withApiAccess { model.uploadVideo() }
+        }
+        form.action(R.string.cancel_upload, sameColor = true) { model.cancelOperation() }.tag = "cancel"
         return requireContext().scroll(form)
     }
 
@@ -427,7 +430,11 @@ private fun createVideoPlayer(
             )
         video.contentDescription = form.context.getString(R.string.video_preview)
         video.setMediaController(MediaController(form.context).apply { setAnchorView(video) })
-        video.setOnPreparedListener { onLoading(false) }
+        video.setOnPreparedListener { mediaPlayer ->
+            mediaPlayer.isLooping = true
+            onLoading(false)
+            video.start()
+        }
         video.setOnInfoListener { _, what, _ ->
             when (what) {
                 android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START -> onLoading(true)
