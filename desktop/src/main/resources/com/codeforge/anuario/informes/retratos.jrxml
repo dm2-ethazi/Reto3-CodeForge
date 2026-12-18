@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Galería de retratos del informe: subinforme en rejilla de cuatro columnas que
+  se rellena de izquierda a derecha. Cada celda lleva la foto de la ficha (la
+  subida a mano gana al retrato importado), el nombre y la casa con el rol.
+
+  La foto se encaja en un cuadro fijo de 96 pt sin deformarla; si la ficha no
+  tiene foto, o no se pudo descargar, el cuadro queda en Pergamino con el texto
+  «Sin foto», para que la rejilla no se descuadre.
+-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="retratos-anuario" language="java" columnCount="4" printOrder="Horizontal"
+              pageWidth="515" pageHeight="842" columnWidth="128" columnSpacing="1"
+              leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+
+  <field name="nombre" class="java.lang.String"/>
+  <field name="casa" class="java.lang.String"/>
+  <field name="rol" class="java.lang.String"/>
+  <field name="foto" class="java.awt.Image"/>
+
+  <detail>
+    <band height="150" splitType="Prevent">
+      <rectangle>
+        <reportElement x="16" y="6" width="96" height="96" mode="Opaque"
+                       forecolor="#B8874A" backcolor="#F2E8D5"/>
+        <graphicElement>
+          <pen lineWidth="0.5"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="16" y="6" width="96" height="96" forecolor="#3B4046">
+          <printWhenExpression><![CDATA[$F{foto} == null]]></printWhenExpression>
+        </reportElement>
+        <textElement textAlignment="Center" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <text><![CDATA[SIN FOTO]]></text>
+      </staticText>
+      <image scaleImage="RetainShape" hAlign="Center" vAlign="Middle" onErrorType="Blank">
+        <reportElement x="16" y="6" width="96" height="96">
+          <printWhenExpression><![CDATA[$F{foto} != null]]></printWhenExpression>
+        </reportElement>
+        <imageExpression><![CDATA[$F{foto}]]></imageExpression>
+      </image>
+
+      <textField textAdjust="ScaleFont">
+        <reportElement x="4" y="108" width="120" height="22" forecolor="#16233A"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle">
+          <font fontName="Inter" size="8.5" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
+      </textField>
+      <textField textAdjust="ScaleFont">
+        <reportElement x="4" y="130" width="120" height="16" forecolor="#3B4046"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle">
+          <font fontName="JetBrains Mono" size="6"/>
+        </textElement>
+        <textFieldExpression><![CDATA[($F{casa} == null ? "" : $F{casa}.toUpperCase())
+            + ($F{rol} == null || $F{rol}.isBlank() ? "" : " · " + $F{rol}.toUpperCase())]]></textFieldExpression>
+      </textField>
+    </band>
+  </detail>
+</jasperReport>

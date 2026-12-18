@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cliente de escritorio del Anuario Digital de Hogwarts (Reto 3, CodeForge).
+
+  El proyecto es no modular a propósito: JavaFX viaja como dependencia normal y
+  el punto de entrada es Lanzador, que arranca AnuarioApp. Así el mismo código
+  funciona con `mvnw javafx:run` en desarrollo y dentro del JAR con todas las
+  dependencias que genera Shade.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.codeforge</groupId>
+  <artifactId>anuario-desktop</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>Anuario Digital de Hogwarts · cliente de escritorio</name>
+  <description>Cliente JavaFX que consume la API del Anuario Digital de Hogwarts.</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+
+    <javafx.version>21.0.4</javafx.version>
+    <jackson.version>2.17.2</jackson.version>
+    <junit.version>5.11.0</junit.version>
+    <jacoco.version>0.8.12</jacoco.version>
+    <jasper.version>6.21.3</jasper.version>
+    <ecj.version>3.37.0</ecj.version>
+    <msgpack.version>0.9.8</msgpack.version>
+
+    <!--
+      Nativos de JavaFX que viajan en el fat JAR. El valor por defecto es win;
+      los perfiles linux y macos lo cambian al compilar en esos sistemas. El
+      nombre del artefacto incluye la plataforma para que no se confundan.
+    -->
+    <javafx.platform>win</javafx.platform>
+    <desktop.platform>${javafx.platform}</desktop.platform>
+  </properties>
+
+  <dependencies>
+    <!-- Interfaz: controles, FXML y el motor de escenas. -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-media</artifactId>
+      <version>${javafx.version}</version>
+      <classifier>${javafx.platform}</classifier>
+    </dependency>
+
+    <!-- JSON del contrato: camelCase en las respuestas, snake_case en el token. -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+
+    <!-- Sobre binario .anu: MessagePack estándar, no un formato propio. -->
+    <dependency>
+      <groupId>org.msgpack</groupId>
+      <artifactId>jackson-dataformat-msgpack</artifactId>
+      <version>${msgpack.version}</version>
+    </dependency>
+
+    <!-- Informe PDF del anuario. -->
+    <dependency>
+      <groupId>net.sf.jasperreports</groupId>
+      <artifactId>jasperreports</artifactId>
+      <version>${jasper.version}</version>
+    </dependency>
+    <!-- Compilador que usa JasperReports en caliente para las expresiones. -->
+    <dependency>
+      <groupId>org.eclipse.jdt</groupId>
+      <artifactId>ecj</artifactId>
+      <version>${ecj.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <!--
+    Repositorio dentro del proyecto con la extensión anuario-ciclo-jar
+    (fuente en herramientas/ciclo-jar). No necesita red ni instalar nada.
+  -->
+  <pluginRepositories>
+    <pluginRepository>
+      <id>anuario-local</id>
+      <url>${project.baseUri}.mvn/repositorio</url>
+    </pluginRepository>
+  </pluginRepositories>
+
+  <build>
+    <!-- El JAR dice en su nombre para qué sistema lleva los nativos. -->
+    <finalName>anuario-desktop-${desktop.platform}</finalName>
+    <!--
+      `mvn jar:jar` suelto no compila y, sin target/, deja un JAR vacío. La
+      extensión cambia ese goal por la fase package, que compila y genera el
+      JAR ejecutable con Shade; así jar:jar empaqueta igual con o sin target/.
+    -->
+    <extensions>
+      <extension>
+        <groupId>com.codeforge</groupId>
+        <artifactId>anuario-ciclo-jar</artifactId>
+        <version>1.0.0</version>
+      </extension>
+    </extensions>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+          <encoding>UTF-8</encoding>
+          <compilerArgs>
+            <arg>-parameters</arg>
+            <arg>-Xlint:all</arg>
+          </compilerArgs>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <!--
+            @{argLine} lo rellena JaCoCo; el resto fija la codificación y el
+            idioma. Los textos de la interfaz siguen al idioma del sistema, así
+            que sin fijarlo una máquina en inglés cambiaría las etiquetas que
+            comparan las pruebas y el resultado dependería del runner.
+          -->
+          <argLine>@{argLine} -Dfile.encoding=UTF-8 -Duser.language=es -Duser.country=ES</argLine>
+        </configuration>
+      </plugin>
+
+      <!-- Ejecuta la aplicación en desarrollo: ./mvnw javafx:run -->
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>com.codeforge.anuario.Lanzador</mainClass>
+          <options>
+            <option>-Dfile.encoding=UTF-8</option>
+          </options>
+        </configuration>
+      </plugin>
+
+      <!--
+        Cobertura del 80 % sobre la lógica: modelo, servicios y utilidades.
+
+        La capa JavaFX (AnuarioApp, controladores y navegación) queda fuera de
+        la medida porque sus pruebas necesitan un servidor gráfico; se valida
+        con las capturas de CapturaAnuarioTest y la comprobación manual del
+        teclado y del lector de pantalla. El umbral es bloqueante: `verify`
+        falla si la lógica baja del 80 % de líneas.
+      -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <configuration>
+          <excludes>
+            <exclude>com/codeforge/anuario/AnuarioApp*</exclude>
+            <exclude>com/codeforge/anuario/Lanzador*</exclude>
+            <exclude>com/codeforge/anuario/controlador/**</exclude>
+            <exclude>com/codeforge/anuario/navegacion/**</exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <id>agente</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>informe</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+            <configuration>
+              <formats>
+                <format>HTML</format>
+                <format>XML</format>
+                <format>CSV</format>
+              </formats>
+            </configuration>
+          </execution>
+          <execution>
+            <id>umbral</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>0.80</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- JAR con todas las dependencias, incluidas las librerías nativas de JavaFX. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <!-- El artefacto principal es el JAR con todas las dependencias. -->
+              <shadedArtifactAttached>false</shadedArtifactAttached>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                    <exclude>module-info.class</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>com.codeforge.anuario.Lanzador</mainClass>
+                </transformer>
+                <!--
+                  El registro de extensiones del motor es un único archivo: el de
+                  las tipografías del informe se suma al que trae JasperReports en
+                  lugar de sustituirlo.
+                -->
+                <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                  <resource>jasperreports_extension.properties</resource>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <!--
+    Un solo POM, dos exportaciones. El código no cambia: el clasificador de
+    JavaFX elige los nativos y el nombre del JAR dice para qué sistema es.
+  -->
+  <profiles>
+    <profile>
+      <id>linux</id>
+      <activation>
+        <os>
+          <family>unix</family>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>linux</javafx.platform>
+      </properties>
+    </profile>
+    <profile>
+      <id>macos</id>
+      <activation>
+        <os>
+          <family>mac</family>
+        </os>
+      </activation>
+      <properties>
+        <javafx.platform>mac</javafx.platform>
+      </properties>
+    </profile>
+  </profiles>
+</project>
