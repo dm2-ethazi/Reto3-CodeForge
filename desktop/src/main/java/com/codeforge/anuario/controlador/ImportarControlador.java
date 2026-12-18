@@ -292,6 +292,7 @@ public final class ImportarControlador {
         aviso.setTitle(I18n.t("importar.conservado.titulo"));
         aviso.setHeaderText(I18n.t("importar.conservado.titulo"));
         aviso.setContentText(I18n.t("importar.conservado.cuerpo", cuantos));
+        Dialogos.estilizar(aviso);
         aviso.showAndWait();
     }
 
