@@ -7,11 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.MediaController
-import android.widget.VideoView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
@@ -60,16 +56,15 @@ class VideoFragment : ApiAccessFragment() {
     private var recordingTimer: kotlinx.coroutines.Job? = null
     private var timeLimitReached = false
     private var preview: PreviewView? = null
-    private var playerContainer: FrameLayout? = null
-    private var player: VideoView? = null
-    private var videoThumbnail: ImageView? = null
+    private var draftPlayer: DraftVideoPlayer? = null
     private var thumbnailJob: kotlinx.coroutines.Job? = null
     private var playbackTimeoutJob: kotlinx.coroutines.Job? = null
-    private var playerPrepared = false
     private var status: LoadingStatusView? = null
     private var videoStatus: LoadingStatusView? = null
     private var discardRecording = false
     private var starting = false
+    private var cameraStarting = false
+    private var cameraButton: com.google.android.material.button.MaterialButton? = null
     private var recordButton: com.google.android.material.button.MaterialButton? = null
     private val gallery =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -77,8 +72,12 @@ class VideoFragment : ApiAccessFragment() {
         }
     private val permission =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            cameraStarting = false
             if (hasRecordingPermissions()) startCamera()
-            else status?.showStatus(getString(R.string.video_permission_help))
+            else {
+                status?.showStatus(getString(R.string.video_permission_help))
+                updateRecordButton()
+            }
         }
 
     /**
@@ -112,41 +111,28 @@ class VideoFragment : ApiAccessFragment() {
                 it.contentDescription = getString(R.string.camera_preview)
                 form.addView(it)
             }
-        val videoPlayer = createVideoPlayer(
-            form,
-            onLoading = { loading ->
-                val waitingForPreview =
-                    loading && !playerPrepared && videoThumbnail?.drawable == null
-                videoStatus?.showStatus(
-                    if (waitingForPreview) getString(R.string.preparing_video) else "",
-                    loading = waitingForPreview,
-                )
-            },
-            onPrepared = {
-                playerPrepared = true
-                playbackTimeoutJob?.cancel()
-                videoStatus?.showStatus("")
-            },
-            onError = { what, extra ->
-                playerPrepared = false
-                playbackTimeoutJob?.cancel()
-                videoStatus?.showStatus("")
-                AppFileLogger.warn(
-                    "VideoPreview",
-                    "MediaPlayer error (what=$what, extra=$extra)",
-                )
-                status?.showStatus(getString(R.string.media_error))
-            },
-            onFirstFrame = {
-                videoThumbnail?.isVisible = false
-                AppFileLogger.info("VideoPreview", "First video frame rendered")
-            },
-        )
-        playerContainer = videoPlayer.container
-        player = videoPlayer.player
-        videoThumbnail = videoPlayer.thumbnail
+        val videoPlayer =
+            DraftVideoPlayer(
+                requireContext(),
+                onLoading = { loading ->
+                    if (!loading) playbackTimeoutJob?.cancel()
+                    videoStatus?.showStatus(
+                        if (loading) getString(R.string.preparing_video) else "",
+                        loading = loading,
+                    )
+                },
+                onError = {
+                    playbackTimeoutJob?.cancel()
+                    AppFileLogger.warn("VideoPreview", "MediaPlayer could not prepare the draft")
+                    videoStatus?.showStatus("")
+                    status?.showStatus(getString(R.string.media_error))
+                },
+                onFirstFrame = { AppFileLogger.info("VideoPreview", "First video frame rendered") },
+            )
+        draftPlayer = videoPlayer
+        form.addView(videoPlayer)
         videoStatus = form.loadingStatus()
-        form.action(R.string.video_camera_start, sameColor = true) { requestCamera() }
+        cameraButton = form.action(R.string.video_camera_start, sameColor = true) { requestCamera() }
         recordButton =
             form.action(R.string.record_video, sameColor = true) { toggleRecording() }.apply {
                 isEnabled = false
@@ -188,41 +174,37 @@ class VideoFragment : ApiAccessFragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     model.selected.collect { path ->
-                        updateRecordButton()
                         thumbnailJob?.cancel()
                         playbackTimeoutJob?.cancel()
-                        playerPrepared = false
-                        preview?.isVisible = false
-                        playerContainer?.isVisible = path != null
-                        videoThumbnail?.apply {
-                            setImageDrawable(null)
-                            isVisible = path != null
-                        }
-                        videoStatus?.showStatus(
-                            if (path != null) getString(R.string.preparing_video) else "",
-                            loading = path != null,
-                        )
                         if (path != null) {
                             provider?.unbindAll()
-                            player?.stopPlayback()
-                            player?.setVideoPath(path)
+                            provider = null
+                            recorder = null
+                            cameraStarting = false
+                        }
+                        preview?.isVisible = false
+                        updateRecordButton()
+                        if (path != null) {
                             playbackTimeoutJob =
                                 viewLifecycleOwner.lifecycleScope.launch {
                                     kotlinx.coroutines.delay(PLAYBACK_PREPARATION_TIMEOUT_MILLIS)
-                                    if (model.selected.value == path && !playerPrepared) {
+                                    if (
+                                        model.selected.value == path &&
+                                            draftPlayer?.isPrepared != true
+                                    ) {
                                         videoStatus?.showStatus("")
                                         AppFileLogger.warn(
                                             "VideoPreview",
-                                            "Playback preparation timed out; thumbnail remains visible",
+                                            "Draft playback preparation timed out; thumbnail remains visible",
                                         )
                                     }
                                 }
+                            draftPlayer?.load(path)
                             thumbnailJob =
                                 viewLifecycleOwner.lifecycleScope.launch {
                                     val bitmap = extractVideoThumbnail(path)
                                     if (model.selected.value == path) {
-                                        videoThumbnail?.setImageBitmap(bitmap)
-                                        videoStatus?.showStatus("")
+                                        draftPlayer?.setThumbnail(bitmap)
                                         if (bitmap == null) {
                                             AppFileLogger.warn(
                                                 "VideoPreview",
@@ -239,7 +221,7 @@ class VideoFragment : ApiAccessFragment() {
                                 }
                             status?.showStatus(getString(R.string.video_preview))
                         } else {
-                            player?.stopPlayback()
+                            draftPlayer?.load(null)
                         }
                     }
                 }
@@ -283,14 +265,25 @@ class VideoFragment : ApiAccessFragment() {
             status?.showStatus(getString(R.string.edit_unavailable))
             return
         }
+        if (model.selected.value != null || recorder != null || cameraStarting) return
         if (hasRecordingPermissions()) startCamera()
-        else
+        else {
+            cameraStarting = true
+            updateRecordButton()
             permission.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO))
+        }
     }
 
     /** Vincula cámara frontal, vista previa y grabador SD al ciclo de vida si la pantalla sigue activa. */
     private fun startCamera() {
-        if (view == null || recording != null) return
+        if (
+            view == null || recording != null || recorder != null || cameraStarting ||
+                model.selected.value != null
+        ) return
+        cameraStarting = true
+        updateRecordButton()
+        preview?.isVisible = false
+        draftPlayer?.isVisible = false
         status?.showStatus(getString(R.string.opening_camera), loading = true)
         val future = ProcessCameraProvider.getInstance(requireContext())
         future.addListener(
@@ -300,9 +293,11 @@ class VideoFragment : ApiAccessFragment() {
                         !viewLifecycleOwner.lifecycle.currentState.isAtLeast(
                             Lifecycle.State.STARTED
                         )
-                )
+                ) {
+                    cameraStarting = false
+                    updateRecordButton()
                     return@addListener
-                preview?.isVisible = true
+                }
                 clientResult {
                         provider = future.get().also { it.unbindAll() }
                         val live =
@@ -325,14 +320,20 @@ class VideoFragment : ApiAccessFragment() {
                             live,
                             VideoCapture.withOutput(output),
                         )
+                        cameraStarting = false
                         preview?.isVisible = true
-                        player?.isVisible = false
+                        draftPlayer?.isVisible = false
                         status?.showStatus(getString(R.string.camera_ready))
                         updateRecordButton()
                     }
                     .getOrElse { error ->
+                        cameraStarting = false
+                        provider?.unbindAll()
+                        provider = null
+                        recorder = null
                         preview?.isVisible = false
                         status?.showStatus(getString(R.string.camera_unavailable))
+                        updateRecordButton()
                     }
             },
             ContextCompat.getMainExecutor(requireContext()),
@@ -452,9 +453,11 @@ class VideoFragment : ApiAccessFragment() {
         recording?.close()
         recording = null
         provider?.unbindAll()
+        provider = null
         recorder = null
+        cameraStarting = false
         updateRecordButton()
-        player?.stopPlayback()
+        draftPlayer?.stopPlayback()
         thumbnailJob?.cancel()
         playbackTimeoutJob?.cancel()
         status?.stopLoading()
@@ -465,13 +468,12 @@ class VideoFragment : ApiAccessFragment() {
     /** Libera referencias a la previsualización, al reproductor y al texto de estado. */
     override fun onDestroyView() {
         recordButton = null
+        cameraButton = null
         preview = null
-        playerContainer = null
-        player = null
-        videoThumbnail = null
+        draftPlayer?.dispose()
+        draftPlayer = null
         thumbnailJob = null
         playbackTimeoutJob = null
-        playerPrepared = false
         status = null
         videoStatus = null
         super.onDestroyView()
@@ -479,6 +481,9 @@ class VideoFragment : ApiAccessFragment() {
 
     /** Distingue grabar y detener, y bloquea la captura mientras la cámara o el borrador no estén listos. */
     private fun updateRecordButton() {
+        cameraButton?.isEnabled =
+            recorder == null && !cameraStarting && !model.operation.value.busy &&
+                model.selected.value == null && application.session.canEdit
         recordButton?.apply {
             setText(if (recording != null) R.string.stop_recording else R.string.record_video)
             isEnabled = recorder != null && !starting && !model.operation.value.busy &&
@@ -489,90 +494,6 @@ class VideoFragment : ApiAccessFragment() {
 
 private const val MILLIS_PER_SECOND = 1000L
 private const val TIMER_TICK_MILLIS = 250L
-
-/**
- * Añade un reproductor de borrador, una imagen de respaldo y controles nativos con notificaciones.
- *
- * @param form Contenedor al que se añade el reproductor con las dimensiones comunes de vista previa.
- * @param onLoading Recibe true al comenzar el buffering y false al terminar o quedar preparado el vídeo.
- * @param onError Presenta el fallo y detiene cualquier indicador de espera asociado a la vista previa.
- * @return Vistas del reproductor y su imagen inicial, listas para recibir la ruta del borrador.
- */
-private data class VideoPlayerViews(
-    val container: FrameLayout,
-    val player: VideoView,
-    val thumbnail: ImageView,
-)
-
-private fun createVideoPlayer(
-    form: LinearLayout,
-    onLoading: (Boolean) -> Unit,
-    onPrepared: () -> Unit,
-    onError: (Int, Int) -> Unit,
-    onFirstFrame: () -> Unit,
-): VideoPlayerViews {
-    val container =
-        FrameLayout(form.context).apply {
-            setBackgroundResource(R.drawable.bg_media_frame)
-            clipToOutline = true
-            clipChildren = true
-            isVisible = false
-            layoutParams =
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    form.context.dp(CAPTURE_PREVIEW_HEIGHT_DP),
-                )
-        }
-    val video =
-        VideoView(form.context).apply {
-            contentDescription = form.context.getString(R.string.video_preview)
-            setMediaController(
-                MediaController(form.context).also { controller -> controller.setAnchorView(this) }
-            )
-            setOnPreparedListener { mediaPlayer ->
-                mediaPlayer.isLooping = true
-                onPrepared()
-                onLoading(false)
-                start()
-            }
-            setOnInfoListener { _, what, _ ->
-                when (what) {
-                    android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START -> onLoading(true)
-                    android.media.MediaPlayer.MEDIA_INFO_BUFFERING_END -> onLoading(false)
-                    android.media.MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START -> onFirstFrame()
-                }
-                false
-            }
-            setOnErrorListener { _, what, extra ->
-                onLoading(false)
-                onError(what, extra)
-                true
-            }
-        }
-    val thumbnail =
-        ImageView(form.context).apply {
-            isVisible = false
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = form.context.getString(R.string.video_preview)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-    container.addView(
-        video,
-        FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-        ),
-    )
-    container.addView(
-        thumbnail,
-        FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-        ),
-    )
-    form.addView(container)
-    return VideoPlayerViews(container, video, thumbnail)
-}
 
 /** Extrae en IO el primer fotograma para que el borrador tenga una vista visible mientras se prepara. */
 private suspend fun extractVideoThumbnail(path: String): Bitmap? =
