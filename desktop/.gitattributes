@@ -5,3 +5,9 @@ mvnw.cmd text eol=crlf
 
 # Tipografías empaquetadas: no se tocan.
 *.ttf binary
+
+# Extensión anuario-ciclo-jar ya compilada: sus .sha1 valen solo byte a byte.
+.mvn/repositorio/** binary
+
+# Script de shell para regenerar la extensión.
+herramientas/ciclo-jar/construir.sh text eol=lf
